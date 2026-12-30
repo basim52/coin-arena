@@ -107,6 +107,19 @@ body.inmenu .hud,body.inmenu #heatWrap,body.inmenu #order,body.inmenu #choices,b
 .ordProg.low{background:#c0392b;animation:pulse .5s ease-in-out infinite alternate}
 #order .sdot.sweet{background:#fff3d6;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
 .choice .sweetIco{font-size:34px;line-height:1.15}
+
+#map{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 14px);background:linear-gradient(180deg,rgba(247,236,215,.96),rgba(168,220,210,.94))}
+#map h1{font-size:min(11vw,52px)}
+#mapGrid{width:min(94vw,560px);overflow-y:auto;flex:1;padding:4px 2px 18px;scrollbar-width:thin}
+.worldHd{font-weight:1000;font-size:18px;color:#174a45;margin:14px 4px 8px;text-align:start}
+.lvlGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lvlBtn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 2px 9px;border-radius:18px;font-size:20px;background:linear-gradient(180deg,#fffaf0,#f7ecd7);color:#174a45;border:2px solid rgba(217,164,65,.9)}
+.lvlBtn small{font-size:13px;color:#d9930d;letter-spacing:2px}
+.lvlBtn.locked{opacity:.45;filter:grayscale(.6)}
+.lvlBtn.current{outline:4px solid #e76f51;animation:pulse .8s ease-in-out infinite alternate}
+.lvlBtn.finale{background:linear-gradient(180deg,#ffd94d,#f2a65a);color:#5a3418}
+#doneStars{font-size:56px;color:#f2a65a;text-shadow:0 3px 14px rgba(217,164,65,.8);letter-spacing:8px;line-height:1}
+@media (orientation:landscape) and (max-height:620px){.lvlGrid{grid-template-columns:repeat(6,1fr);gap:7px}.lvlBtn{padding:7px 2px 5px;font-size:16px}.worldHd{margin:8px 4px 5px;font-size:15px}#map h1{font-size:min(9vh,36px)}#doneStars{font-size:36px}}
 </style></head><body>
 <div id="gl"></div>
 <div class="hud" id="hud">
@@ -127,6 +140,7 @@ body.inmenu .hud,body.inmenu #heatWrap,body.inmenu #order,body.inmenu #choices,b
 <div class="sub" id="menuSub">Stack the tower, balance it, serve before it goes cold!</div>
 <div class="sub" id="howLbl" style="font-size:15px;opacity:.92"></div>
 <button class="big" id="playBtn">▶ Play</button>
+<button id="mapBtn">🗺 Levels</button>
 <button id="menuLang">العربية</button>
 <div class="sub" id="bestLbl" style="font-size:15px"></div>
 <div class="sub" style="font-size:11px;opacity:.75">Characters: Microsoft Rocketbox (MIT)</div>
@@ -136,7 +150,23 @@ body.inmenu .hud,body.inmenu #heatWrap,body.inmenu #order,body.inmenu #choices,b
 <div class="sub" id="overSub"></div>
 <button class="big" id="adRevive">🎥 Ad · Revive 🔥</button>
 <button id="againBtn">↻ Play again</button>
+<button id="overMapBtn">🗺 Levels</button>
 <button id="overMenuBtn">⌂ Menu</button>
+</div>
+<div class="overlay hidden" id="done">
+<h1 id="doneTitle" style="font-size:min(13vw,64px)">Level Complete!</h1>
+<div id="doneStars">★★★</div>
+<div class="sub" id="doneSub"></div>
+<button class="big" id="nextBtn">▶ Next Level</button>
+<button id="replayBtn">↻ Replay</button>
+<button id="doneMapBtn">🗺 Levels</button>
+<button id="doneMenuBtn">⌂ Menu</button>
+</div>
+<div class="overlay hidden" id="map">
+<h1 id="mapTitle">🗺 Level Map</h1>
+<div class="sub" id="mapStars">★ 0/180</div>
+<div id="mapGrid"></div>
+<button id="mapBack">⌂ Menu</button>
 </div>
 <div class="overlay hidden" id="adBox">
 <h1 style="font-size:44px">🎥 Ad</h1>
@@ -582,14 +612,36 @@ const CSS=['#bf3f5f','#d97a2e','#c9930a','#2f9670','#3f74b8','#7d4f9e'];
 const TEA={en:['Hibiscus','Apricot','Lemon','Mint','Blue pea','Grape'],ar:['كركديه','مشمش','ليمون','نعناع','زهرة زرقاء','عنب']};
 const SWEETS={en:['Biscuit','Maamoul','Baklava','Date','Cake'],ar:['بسكويت','معمول','بقلاوة','تمر','كيكة'],ico:['🍪','🥮','🍯','🌴','🍰']};
 const GUESTS={en:['Salem','Zaid','Karim','Nour'],ar:['سالم','زيد','كريم','نور']};
-const T={en:{level:'Level',score:'Score',guests:'Guests',hot:'🔥 HOT',cold:'❄ COLD',play:'▶ Play',drop:'⬇ HOLD TO LOWER',menu:'⌂ Menu',lang:'العربية',sub:'Each guest orders just two things: one tea + one sweet — deliver in time!',wants:'wants',next:'Next',teaWord:'tea',timeUp:"Time's up! The guest left 😞",hurry:'Hurry up!',sweetTop:'Now balance it with the sweet!',perfect:'PERFECT!',good:'Nice!',wrong:'Wrong colour!',miss:'It fell!',served:'Served! ☕',wind:'💨 Wind gust!',over:'The tea went cold!',again:'↻ Play again',revive:'🎥 Ad · Revive 🔥',best:'Best',levelUp:'Level up!',collapse:'The balance toppled!',how:'Hold LOWER and drag to steady the serving arm. Land the tea on one side, then counter-balance with the sweet on the other — before time ends!',thanks:'Thank you!',golden:'GOLDEN CUP!',close:'SO CLOSE!',steady:'Steady… the balance is tipping!',wow:'Wow!',again:'One more!',stars:'stars'},
-ar:{level:'المستوى',score:'النقاط',guests:'الضيوف',hot:'🔥 ساخن',cold:'❄ برد',play:'▶ العب',drop:'⬇ اضغط ونزّل',menu:'⌂ القائمة',lang:'English',sub:'كل زبون يطلب شيئين فقط: شاي وحلى — سلّم قبل ما يخلص الوقت!',wants:'يطلب',next:'التالي',teaWord:'شاي',timeUp:'انتهى الوقت! مشى الزبون 😞',hurry:'عجّل عليّ!',sweetTop:'الحين وازن بالحلى في الجهة الثانية!',perfect:'مثالي!',good:'أحسنت!',wrong:'لون غلط!',miss:'وقع الكوب!',served:'تم التقديم! ☕',wind:'💨 هبة ريح!',over:'برد الشاي!',again:'↻ العب مجدداً',revive:'🎥 إعلان Ad · إحياء 🔥',best:'الأفضل',levelUp:'مستوى جديد!',collapse:'اختل الميزان!',how:'اضغط مطولاً على «نزّل» واسحب لتثبيت ذراع التقديم. ضع الشاي في جهة، ثم وازن بالحلى في الجهة الثانية قبل انتهاء الوقت!',thanks:'شكراً!',golden:'كوب ذهبي!',close:'قريب جداً!',steady:'انتبه… الميزان يميل!',wow:'رائع!',again:'واحد بعد!',stars:'نجوم'}};
+const T={en:{level:'Level',score:'Score',guests:'Guests',hot:'🔥 HOT',cold:'❄ COLD',play:'▶ Play',drop:'⬇ HOLD TO LOWER',menu:'⌂ Menu',lang:'العربية',sub:'Each guest orders just two things: one tea + one sweet — deliver in time!',wants:'wants',next:'Next',teaWord:'tea',timeUp:"Time's up! The guest left 😞",hurry:'Hurry up!',sweetTop:'Now balance it with the sweet!',perfect:'PERFECT!',good:'Nice!',wrong:'Wrong colour!',miss:'It fell!',served:'Served! ☕',wind:'💨 Wind gust!',over:'The tea went cold!',again:'↻ Play again',revive:'🎥 Ad · Revive 🔥',best:'Best',levelUp:'Level up!',collapse:'The balance toppled!',how:'Hold LOWER and drag to steady the serving arm. Land the tea on one side, then counter-balance with the sweet on the other — before time ends!',thanks:'Thank you!',golden:'GOLDEN CUP!',close:'SO CLOSE!',steady:'Steady… the balance is tipping!',wow:'Wow!',again:'One more!',stars:'stars',levels:'🗺 Levels',mapTitle:'Level Map',continueL:'▶ Level',complete:'Level Complete!',nextLevel:'▶ Next Level',replay:'↻ Replay',locked:'Locked',goal:'Serve',guestsWord:'guests',worlds:['Morning Majlis','Palm Courtyard','Souk Sunset','Falcon Dunes','Starry Terrace'],goldenOrder:'✨ Golden order!',sweetFirst:'Sweet first this time!',heavy:'Heavy sweet — balance carefully!',finale:'⭐ World finale!',totalStars:'Total stars'},
+ar:{level:'المستوى',score:'النقاط',guests:'الضيوف',hot:'🔥 ساخن',cold:'❄ برد',play:'▶ العب',drop:'⬇ اضغط ونزّل',menu:'⌂ القائمة',lang:'English',sub:'كل زبون يطلب شيئين فقط: شاي وحلى — سلّم قبل ما يخلص الوقت!',wants:'يطلب',next:'التالي',teaWord:'شاي',timeUp:'انتهى الوقت! مشى الزبون 😞',hurry:'عجّل عليّ!',sweetTop:'الحين وازن بالحلى في الجهة الثانية!',perfect:'مثالي!',good:'أحسنت!',wrong:'لون غلط!',miss:'وقع الكوب!',served:'تم التقديم! ☕',wind:'💨 هبة ريح!',over:'برد الشاي!',again:'↻ العب مجدداً',revive:'🎥 إعلان Ad · إحياء 🔥',best:'الأفضل',levelUp:'مستوى جديد!',collapse:'اختل الميزان!',how:'اضغط مطولاً على «نزّل» واسحب لتثبيت ذراع التقديم. ضع الشاي في جهة، ثم وازن بالحلى في الجهة الثانية قبل انتهاء الوقت!',thanks:'شكراً!',golden:'كوب ذهبي!',close:'قريب جداً!',steady:'انتبه… الميزان يميل!',wow:'رائع!',again:'واحد بعد!',stars:'نجوم',levels:'🗺 المراحل',mapTitle:'خريطة المراحل',continueL:'▶ المرحلة',complete:'أكملت المرحلة!',nextLevel:'▶ المرحلة التالية',replay:'↻ إعادة',locked:'مقفلة',goal:'قدّم لـ',guestsWord:'ضيوف',worlds:['مجلس الصباح','فناء النخيل','غروب السوق','كثبان الصقّار','سطح النجوم'],goldenOrder:'✨ طلب ذهبي!',sweetFirst:'الحلى أولاً هالمرة!',heavy:'حلى ثقيل — وازن بحذر!',finale:'⭐ ختام العالم!',totalStars:'مجموع النجوم'}};
 let lang='en',playing=false,busy=false,score=0,level=1,served=0,heat=100,heatMax=100,combo=0;
 let order=[],orderIdx=0,guestIdx=0,choices=[],selChoice=0,lean=0,leanVel=0,wobble=0,wind=0,windT=0,camShake=0;
 let orderTime=60,orderTimeMax=60,serving=false,hurryWarned=false,sweetKind=0;
 let perfectsOrder=0,goldenNext=false,timeScale=1,slowT=0,leanWarned=false,speechT=0;
 const GRAV=16; // consistent gravity for fall, bounce, collapse
 let best=+(localStorage.getItem('teaTowerBest')||0);
+// ---------- 60 levels, 5 worlds, saved progress ----------
+const NLEVELS=60;
+let save={unlocked:1,stars:{},best:best};
+try{const sv=JSON.parse(localStorage.getItem('teaTowerSaveV1')||'null');if(sv&&sv.unlocked)save=sv}catch(e){}
+best=Math.max(best,save.best||0);
+function persist(){save.best=Math.max(save.best||0,best);try{localStorage.setItem('teaTowerSaveV1',JSON.stringify(save));localStorage.setItem('teaTowerBest',best)}catch(e){}}
+function totalStars(){return Object.values(save.stars||{}).reduce((a,b)=>a+(+b||0),0)}
+// deterministic per-level difficulty curve: fair early, demanding late
+function levelCfg(n){const w=Math.floor((n-1)/12),i=(n-1)%12,finale=i===11;
+return{n,world:w,finale,
+goal:finale?5:(n<=3?2:n<=10?3:n<=28?4:5),
+time:Math.max(11,19-Math.floor((n-1)*.28))-(finale?1:0),
+speed:.92+Math.min(1,(n-1)*.022),
+amp:.62+Math.min(.55,(n-1)*.012),
+colors:n<5?4:n<14?5:6,
+wind:n<7?0:Math.min(1.3,.5+(n-7)*.025),
+perfect:Math.max(.09,.17-(n-1)*.0016),
+missTol:Math.max(.42,.56-(n-1)*.003),
+leanK:1+Math.min(.55,(n-1)*.012),
+sweetFirst:n>=9,heavy:n>=17,golden:n>=5}}
+let cfg=levelCfg(1),servedInLevel=0,lvlPerfects=0,lvlMisses=0,lvlOrders=0,orderGolden=false,orderHeavy=false;
+function seeded(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 // ---------- renderer / scene ----------
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
@@ -1128,10 +1180,10 @@ function targetWorld(){const sx=targetSideX();
 return{x:sx*Math.cos(lean),y:BAL_Y+sx*Math.sin(lean)+REST_Y}}
 function topY(){return targetWorld().y}
 function topX(){return targetWorld().x}
-function swingAmp(){const base=.74+Math.min(level*.055,.34);
+function swingAmp(){const base=cfg.amp;
 const halfW=Math.tan(camera.fov*Math.PI/360)*camD*camera.aspect;
 return Math.min(base,Math.max(.42,halfW-Math.abs(targetSideX())-.78))}
-function swingSpeed(){return 1.25+level*.13}
+function swingSpeed(){return 1.05+cfg.speed}
 function swingVel(){return Math.cos(swingPhase)*swingAmp()*swingSpeed()}
 function lowerMax(){return Math.max(.55,(beamY()-2.7)-targetWorld().y)}
 // ---------- rigid-body fall / bounce / tumble ----------
@@ -1157,15 +1209,26 @@ u.sloshVel+=(-46*u.slosh-3.2*u.sloshVel)*dt;u.slosh+=u.sloshVel*dt;
 u.tea.rotation.z=clamp(u.slosh,-.3,.3);u.tea.rotation.x=clamp(u.slosh*.6,-.2,.2)}
 function beamY(){return 5.6}
 function newOrder(){perfectsOrder=0;leanWarned=false;hurryWarned=false;serving=false;
-// Basim's rule: every guest orders exactly two things — one tea + one sweet
-const nColors=Math.min(4+Math.floor(level/2),6);
-sweetKind=RI(0,4);
-order=[{type:'tea',color:RI(0,nColors-1)},{type:'sweet',kind:sweetKind}];
-orderIdx=0;teaSide=Math.random()<.5?-1:1;
-// deliver in time or lose: short timer per guest, tighter each level
-orderTimeMax=Math.max(8,16-(level-1));orderTime=orderTimeMax;heat=100;
-let ng=RI(0,3);if(ng===guestIdx)ng=(ng+1+RI(0,2))%4;guestIdx=ng;placeMarker();guests[guestIdx].userData.bounce=1;
-speech('☕+'+SWEETS.ico[sweetKind]);refreshChoices();updateHUD()}
+// Basim's rule: every guest orders exactly two things — one tea + one sweet.
+// Variety across levels: seeded combos, sweet-first orders, heavy sweets,
+// golden orders, world finales. Same two things, never a third.
+const rnd=seeded(level*7919+servedInLevel*104729+17);
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+sweetKind=cfg.heavy&&rnd()<.45?[2,4][ri(0,1)]:ri(0,4);
+const tea={type:'tea',color:ri(0,cfg.colors-1)},sweet={type:'sweet',kind:sweetKind};
+const sweetFirst=cfg.sweetFirst&&rnd()<.35;
+order=sweetFirst?[sweet,tea]:[tea,sweet];
+orderHeavy=cfg.heavy&&(sweetKind===2||sweetKind===4);
+orderGolden=cfg.golden&&(servedInLevel===cfg.goal-1||rnd()<.16);
+goldenNext=orderGolden;
+orderIdx=0;teaSide=rnd()<.5?-1:1;
+orderTimeMax=cfg.time;orderTime=orderTimeMax;heat=100;
+let ng=ri(0,3);if(ng===guestIdx)ng=(ng+1+ri(0,2))%4;guestIdx=ng;placeMarker();guests[guestIdx].userData.bounce=1;
+speech((sweetFirst?SWEETS.ico[sweetKind]+'+☕':'☕+'+SWEETS.ico[sweetKind]));
+if(orderGolden)setTimeout(()=>toast(T[lang].goldenOrder),350);
+else if(sweetFirst)setTimeout(()=>toast(SWEETS.ico[sweetKind]+' '+T[lang].sweetFirst),350);
+else if(orderHeavy)setTimeout(()=>toast('⚖ '+T[lang].heavy),350);
+refreshChoices();updateHUD()}
 function addTime(sec){orderTime=clamp(orderTime+sec,0,orderTimeMax+4);heat=clamp(orderTime/orderTimeMax*100,0,100)}
 function refreshChoices(){const need=order[orderIdx];
 choices=[need,order[orderIdx+1],order[orderIdx+2]].filter(c=>c!==undefined);selChoice=0;
@@ -1187,7 +1250,7 @@ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffd94d
 halo.scale.setScalar(2.6);halo.position.y=.55;swingCup.add(halo)}}
 function heatLbl(){const secs=Math.max(0,Math.ceil(orderTime));
 return '⏱ '+secs+'s'+(orderTime<=5?' ⚠':'')}
-function updateHUD(){el('level').textContent=level;el('score').textContent=score;el('guests').textContent=served;
+function updateHUD(){el('level').textContent=level;el('score').textContent=score;el('guests').textContent=servedInLevel+'/'+cfg.goal;
 heat=clamp(orderTime/orderTimeMax*100,0,100);
 el('heat').style.width=heat+'%';
 el('heat').style.background=orderTime<=5?'linear-gradient(90deg,#c0392b,#e76f51)':'';
@@ -1198,7 +1261,7 @@ const seq=order.map((o,i)=>o.type==='sweet'
 ?`<span class="sdot sweet ${i<orderIdx?'done':i===orderIdx?'next':''}">${SWEETS.ico[o.kind]}</span>`
 :`<span class="sdot ${i<orderIdx?'done':i===orderIdx?'next':''}" style="background:${CSS[o.color]}"></span>`).join('');
 el('order').innerHTML=
-`<div class="ordTop"><span>☕ + ${SWEETS.ico[sweetKind]} ${GUESTS[lang][guestIdx]} ${T[lang].wants}</span><span class="ordProg ${orderTime<=5?'low':''}">⏱ ${Math.max(0,Math.ceil(orderTime))}s</span></div>`+
+`<div class="ordTop"><span>${order.map(o=>o.type==='sweet'?SWEETS.ico[o.kind]:'☕').join(' + ')} ${GUESTS[lang][guestIdx]} ${T[lang].wants}</span><span class="ordProg ${orderTime<=5?'low':''}">⏱ ${Math.max(0,Math.ceil(orderTime))}s</span></div>`+
 (need!==undefined?`<div class="ordBot"><span class="nextChip" style="background:${need.type==='sweet'?'#c98a3e':CSS[need.color]}"><span class="cupIco"></span>${T[lang].next}: ${itemName(need)}</span><span class="seq">${seq}</span><span class="ordProg">${Math.min(orderIdx,order.length)}/${order.length}</span></div>`:'')}
 function toast(txt){const t=el('toast');t.textContent=txt;t.classList.add('show');
 clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1400)}
@@ -1221,14 +1284,14 @@ const impact=1.15+Math.abs(vx)*.7;
 cradleProngs.forEach(pr=>tween(.32,k=>pr.rotation.z=-.6*k,x=>x));
 tween(.55,k=>{lowerDepth=lowerMax()*(1-k)},x=>x*x*(3-2*x));
 await wait(.3);dropping=false;
-if(aoff>.5){ // slipped off the rest: tumble to the tray, retry the same item
+if(aoff>cfg.missTol){lvlMisses++; // slipped off the rest: tumble to the tray, retry the same item
 sfx.fall();combo=0;goldenNext=false;addTime(-2);toast(T[lang].miss+' −2s');
 guests.forEach(g=>g.userData.shake=1);
 burst(cup.position.x,target.y+.5,cup.position.z,itemHex(item),26,2.2,1.6);
 addBody(cup,{x:vx*.8,y:.4,z:1.1,ax:3.4,az:-vx*1.8},{bounce:.38,windy:true})
 .then(()=>tween(.5,k=>cup.scale.setScalar(1-k),x=>x).then(()=>scene.remove(cup)));
 updateHUD();checkHeat();if(playing)refreshChoices();return}
-const perfect=aoff<.13;
+const perfect=aoff<cfg.perfect;
 const localX=targetSideX()+off*.82;
 towerG.attach(cup);
 const localY0=cup.position.y,localX0=cup.position.x;
@@ -1239,7 +1302,7 @@ cup.position.y=lerp(localY0,REST_Y,k)+hop;
 cup.position.x=lerp(localX0,localX,1-Math.pow(1-k,2.2));
 cup.rotation.z*=Math.pow(.001,dt);cup.rotation.x*=Math.pow(.001,dt)},x=>x);
 cup.position.set(localX,REST_Y,0);cup.rotation.set(0,cup.rotation.y,0);
-const mass=item.type==='tea'?1:.92;
+const mass=item.type==='tea'?1:(orderHeavy?1.22:.92);
 stack.push({cup,x:localX,z:0,color,item,mass});
 // weight torque: left load tips beam left, right load counter-balances
 leanVel+=-mass*localX*.15+off*.22;
@@ -1247,7 +1310,7 @@ wobble=Math.min(1,wobble+aoff*1.4+.22);
 tween(.34,k=>{const q=Math.sin(k*Math.PI);cup.scale.set(1+q*.13,1-q*.16,1+q*.13)},x=>x)
 .then(()=>cup.scale.set(1,1,1));
 const wasGolden=goldenNext;goldenNext=false;
-if(perfect){combo++;perfectsOrder++;const mult=Math.min(combo,5);
+if(perfect){combo++;perfectsOrder++;lvlPerfects++;const mult=Math.min(combo,5);
 const pts=(50+combo*25)*mult*(wasGolden?3:1);score+=pts;addTime(2);
 scorePop('+2s ⏱',innerWidth/2,innerHeight*.3);
 leanVel*=.55;slowT=.18;
@@ -1295,7 +1358,7 @@ mesh(new THREE.SphereGeometry(.085,12,9),M.gold,Math.cos(a)*.85,-.24,Math.sin(a)
 for(let i=0;i<14;i++){const a=i/14*Math.PI*2;
 const d=mesh(new THREE.OctahedronGeometry(.045),M.gold,Math.cos(a)*1.13,.07,Math.sin(a)*.84,g);d.scale.y=.55}
 mergeStatic(g,null,true);return g}
-async function serveTower(){busy=true;serving=true;sfx.serve();served++;const host=guests[guestIdx];
+async function serveTower(){busy=true;serving=true;sfx.serve();served++;servedInLevel++;lvlOrders++;const host=guests[guestIdx];
 const stars=perfectsOrder>=2?3:perfectsOrder>=1?2:1;
 const bonus=(80+level*25+Math.round(orderTime)*10)*stars;score+=bonus;
 comboPop(T[lang].served+' '+'★'.repeat(stars));scorePop('+'+bonus,innerWidth/2,innerHeight*.36);
@@ -1334,21 +1397,54 @@ await wait(1.05);
 // 4) tray lifts away in a sparkle, next guest orders
 await tween(.6,k=>{tray.position.y=dest.y+k*1.5;tray.scale.setScalar(1-k*.85);
 if(Math.random()<.7)burst(tray.position.x+R(-.7,.7),tray.position.y+.4,tray.position.z,0xffe9a8,3,.5,.8)},x=>x*x);
-scene.remove(tray);camFocus=null;
-if(served%3===0){level++;toast(T[lang].levelUp+' '+level)}
-busy=false;newOrder();updateHUD()}
+scene.remove(tray);camFocus=null;busy=false;
+if(servedInLevel>=cfg.goal){levelComplete();return}
+newOrder();updateHUD()}
+function levelComplete(){playing=false;serving=false;
+const maxP=cfg.goal*2;
+const stars=lvlMisses===0&&lvlPerfects>=Math.ceil(maxP*.6)?3:(lvlMisses<=1?2:1);
+save.stars[level]=Math.max(save.stars[level]||0,stars);
+if(level<NLEVELS)save.unlocked=Math.max(save.unlocked,level+1);
+best=Math.max(best,score);persist();sfx.serve();
+el('doneTitle').textContent=T[lang].complete;
+el('doneStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+el('doneSub').textContent=`${T[lang].level} ${level} · ${T[lang].score}: ${score} · ${T[lang].totalStars}: ${totalStars()}/${NLEVELS*3}`;
+el('nextBtn').style.display=level<NLEVELS?'':'none';
+el('done').classList.remove('hidden');applyLangDone()}
 function checkHeat(){if(orderTime<=0&&playing&&!serving)gameOver()}
 function gameOver(){if(!playing)return;playing=false;sfx.wrong();guests[guestIdx].userData.shake=1.6;
-speech(T[lang].timeUp);best=Math.max(best,score);localStorage.setItem('teaTowerBest',best);
+speech(T[lang].timeUp);best=Math.max(best,score);persist();
 el('overTitle').textContent=T[lang].timeUp;
-el('overSub').textContent=`${T[lang].score}: ${score} · ${T[lang].guests}: ${served} · ${T[lang].best}: ${best}`;
+el('overSub').textContent=`${T[lang].level} ${level} · ${T[lang].score}: ${score} · ${T[lang].guests}: ${servedInLevel}/${cfg.goal} · ${T[lang].best}: ${best}`;
 el('over').classList.remove('hidden')}
 function clearTower(){stack.forEach(s=>towerG.remove(s.cup));stack=[];lean=0;leanVel=0;wobble=0;lowering=false;lowerDepth=0;towerG.rotation.z=0}
-function startGame(){score=0;level=1;served=0;heat=100;combo=0;busy=false;dropping=false;lowering=false;lowerDepth=0;
-clearTower();el('menu').classList.add('hidden');el('over').classList.add('hidden');
-playing=true;document.body.classList.remove('inmenu');newOrder();updateHUD()}
+function startGame(lv){level=clamp(lv||Math.min(save.unlocked,NLEVELS),1,NLEVELS);cfg=levelCfg(level);
+score=0;served=0;servedInLevel=0;lvlPerfects=0;lvlMisses=0;lvlOrders=0;heat=100;combo=0;busy=false;dropping=false;lowering=false;lowerDepth=0;goldenNext=false;wind=0;
+clearTower();el('menu').classList.add('hidden');el('over').classList.add('hidden');el('done').classList.add('hidden');el('map').classList.add('hidden');
+playing=true;document.body.classList.remove('inmenu');newOrder();updateHUD();
+toast((cfg.finale?T[lang].finale+' ':'')+T[lang].level+' '+level+' · '+T[lang].worlds[cfg.world]+' · '+T[lang].goal+' '+cfg.goal+' '+T[lang].guestsWord)}
 function toMenu(){playing=false;document.body.classList.add('inmenu');clearTower();if(swingCup){hook.remove(swingCup);swingCup=null}
-el('over').classList.add('hidden');el('menu').classList.remove('hidden');applyLang()}
+el('over').classList.add('hidden');el('done').classList.add('hidden');el('map').classList.add('hidden');el('menu').classList.remove('hidden');applyLang()}
+function renderMap(){const box=el('mapGrid');box.innerHTML='';
+for(let w=0;w<5;w++){const hd=document.createElement('div');hd.className='worldHd';
+hd.textContent=(w+1)+' · '+T[lang].worlds[w];box.appendChild(hd);
+const grid=document.createElement('div');grid.className='lvlGrid';
+for(let i=1;i<=12;i++){const n=w*12+i,b=document.createElement('button');
+const locked=n>save.unlocked,st=save.stars[n]||0;
+b.className='lvlBtn'+(locked?' locked':'')+(n===save.unlocked?' current':'')+(i===12?' finale':'');
+b.innerHTML=locked?`🔒<small>${n}</small>`:`<b>${n}</b><small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small>`;
+b.disabled=locked;b.onclick=()=>startGame(n);grid.appendChild(b)}
+box.appendChild(grid)}
+el('mapTitle').textContent='🗺 '+T[lang].mapTitle;
+el('mapStars').textContent='★ '+totalStars()+'/'+(NLEVELS*3);
+el('mapBack').textContent=t_menu()}
+function t_menu(){return T[lang].menu}
+function openMap(){playing=false;document.body.classList.add('inmenu');clearTower();
+el('menu').classList.add('hidden');el('over').classList.add('hidden');el('done').classList.add('hidden');
+renderMap();el('map').classList.remove('hidden');
+const cur=el('mapGrid').querySelector('.current');if(cur)cur.scrollIntoView({block:'center'})}
+function applyLangDone(){el('nextBtn').textContent=T[lang].nextLevel;el('replayBtn').textContent=T[lang].replay;
+el('doneMapBtn').textContent=T[lang].levels;el('doneMenuBtn').textContent=T[lang].menu}
 // ---------- ads (simulated, labelled) ----------
 function showAd(done){el('adBox').classList.remove('hidden');let n=3;el('adCount').textContent=n;
 const iv=setInterval(()=>{n--;el('adCount').textContent=Math.max(n,0);
@@ -1363,11 +1459,19 @@ el('menuBtn').textContent=t.menu;el('langBtn').textContent=t.lang;el('menuLang')
 el('playBtn').textContent=t.play;el('dropBtn').textContent=t.drop;el('menuSub').textContent=t.sub;el('howLbl').textContent=t.how;
 el('overTitle').textContent=t.over;el('againBtn').textContent=t.again;el('overMenuBtn').textContent=t.menu;
 el('adRevive').textContent=t.revive;
-el('bestLbl').textContent=best?`${t.best}: ${best}`:'';
+el('bestLbl').textContent=(best?`${t.best}: ${best} · `:'')+'★ '+totalStars()+'/'+(NLEVELS*3);
+el('playBtn').textContent=t.continueL+' '+Math.min(save.unlocked,NLEVELS);
+el('mapBtn').textContent=t.levels;el('overMapBtn').textContent=t.levels;applyLangDone();
+if(!el('map').classList.contains('hidden'))renderMap();
 el('title').innerHTML=lang==='ar'?'برج<br>الشاي':'TEA<br>TOWER';if(choices.length)renderChoices();updateHUD()}
 function toggleLang(){lang=lang==='en'?'ar':'en';applyLang()}
 el('langBtn').onclick=toggleLang;el('menuLang').onclick=toggleLang;
-el('playBtn').onclick=startGame;el('againBtn').onclick=startGame;
+el('playBtn').onclick=()=>startGame(Math.min(save.unlocked,NLEVELS));
+el('againBtn').onclick=()=>startGame(level);
+el('mapBtn').onclick=openMap;el('overMapBtn').onclick=openMap;el('doneMapBtn').onclick=openMap;
+el('mapBack').onclick=toMenu;el('doneMenuBtn').onclick=toMenu;
+el('nextBtn').onclick=()=>startGame(Math.min(level+1,NLEVELS));
+el('replayBtn').onclick=()=>startGame(level);
 el('menuBtn').onclick=toMenu;el('overMenuBtn').onclick=toMenu;
 // hold to lower the serving arm; drag sideways to steady/nudge the cradle
 const dropBtn=el('dropBtn');
@@ -1401,7 +1505,7 @@ heatTick+=dt;if(heatTick>.2){heatTick=0;updateHUD()}}
 markerCone.material.emissive.set(orderTime<=5&&playing?0xff2a1f:0xff9a1f);
 // wind gusts at higher levels
 windT-=dt;
-if(playing&&level>=3&&windT<-R(6,11)){windT=R(1.6,2.6);wind=(Math.random()<.5?-1:1)*R(.7,1.3);toast(T[lang].wind)}
+if(playing&&cfg.wind>0&&windT<-R(6,11)){windT=R(1.6,2.6);wind=(Math.random()<.5?-1:1)*R(.6,1.1)*cfg.wind;toast(T[lang].wind)}
 if(windT<=0)wind*=Math.pow(.25,dt);
 // landing guide: target rest ring + dotted descent line (readable timing)
 {const show=playing&&swingCup&&!busy&&!dropping;
@@ -1412,15 +1516,15 @@ const active=show&&Math.sign(targetSideX())===side;
 r.material.opacity=active?.45+Math.sin(t*8)*.3:(stack.some(s=>Math.sign(s.x)===side)?.12:0);
 const rp=active?1+Math.sin(t*8)*.07:1;r.scale.set(rp,rp,1)});
 if(show){const px=predictedX(),off=Math.abs(px-tgt.x);
-const col=off<.13?0xffc21f:off<.5?0x2a9d8f:0xe76f51;
+const col=off<cfg.perfect?0xffc21f:off<cfg.missTol?0x2a9d8f:0xe76f51;
 guideRing.material.color.set(col);
 guideRing.position.set(px,tgt.y+.06,0);
 const pulse=1+Math.sin(t*9)*.08;guideRing.scale.set(pulse,pulse,1);
 const itemY=beamY()-2.7-lowerDepth;
 guideDots.forEach((d,i)=>{const k=(i+1)/10;
 d.position.set(lerp(trolley.position.x,px,k*k),lerp(itemY,tgt.y+.1,k),0);
-d.material.color.set(col);d.scale.setScalar(off<.13?1.5:1)});
-el('dropBtn').classList.toggle('gold',off<.13)}
+d.material.color.set(col);d.scale.setScalar(off<cfg.perfect?1.5:1)});
+el('dropBtn').classList.toggle('gold',off<cfg.perfect)}
 else el('dropBtn').classList.remove('gold');
 if(speechT>0){speechT-=dt;if(speechT<=0)el('speech').classList.remove('show')}
 document.body.classList.toggle('danger',playing&&Math.abs(lean)>.24);
@@ -1454,7 +1558,7 @@ slosh(swingCup,dt)}
 // Tea alone tips the beam; the sweet counter-balances it back toward level.
 wobble*=Math.pow(.35,dt);
 stepBodies(dt);
-{let torque=0;stack.forEach(s=>torque+=-s.mass*s.x*1.18);
+{let torque=0;stack.forEach(s=>torque+=-s.mass*s.x*1.18*cfg.leanK);
 leanVel+=(-7.5*lean-1.18*leanVel+torque+wind*.03)*dt;lean+=leanVel*dt;
 if(Math.abs(lean)>.42&&stack.length&&playing&&!busy)collapse();
 const sway=Math.sin(t*2.6)*(.004+wobble*.02);
@@ -1508,11 +1612,11 @@ if(fps<50&&dpr>.7){dpr=Math.max(.7,dpr-.2);renderer.setPixelRatio(dpr);renderer.
 else if(fps<50&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
 document.body.classList.add('inmenu');applyLang();newOrder();animate();
 // test hooks
-window.__tea={renderer,scene,state:()=>({playing,score,level,served,guestIdx,guest:GUESTS[lang][guestIdx],orderTime:+orderTime.toFixed(1),orderTimeMax,sweet:SWEETS.en[sweetKind],stack:stack.length,orderIdx,orderLen:order.length,order:order.map(o=>o.type),lean:+lean.toFixed(3),teaSide,lowerDepth:+lowerDepth.toFixed(2),targetX:+topX().toFixed(2)}),
+window.__tea={renderer,scene,state:()=>({playing,score,level,served,servedInLevel,goal:cfg.goal,unlocked:save.unlocked,stars:totalStars(),cfg:{time:cfg.time,wind:cfg.wind,colors:cfg.colors},guestIdx,guest:GUESTS[lang][guestIdx],orderTime:+orderTime.toFixed(1),orderTimeMax,sweet:SWEETS.en[sweetKind],stack:stack.length,orderIdx,orderLen:order.length,order:order.map(o=>o.type),lean:+lean.toFixed(3),teaSide,lowerDepth:+lowerDepth.toFixed(2),targetX:+topX().toFixed(2)}),
 start:startGame,drop:dropCup,swing:()=>({x:+trolley.position.x.toFixed(2),amp:+swingAmp().toFixed(2)}),
 choices:()=>({choices:choices.map(c=>c.type),selChoice,need:order[orderIdx]}),setSwing:p=>{swingPhase=p},setTime:v=>{orderTime=v;updateHUD()},
 serveTest:async()=>{startGame();const g0=GUESTS[lang][guestIdx];
-order.forEach((it,i)=>{const cup=makeItem(it);const x=(i===0?teaSide:-teaSide)*SIDE_X;cup.position.set(x,REST_Y,0);towerG.add(cup);stack.push({cup,x,z:0,color:it.color??-1,item:it,mass:i===0?1:.92})});
+order.forEach((it,i)=>{const cup=makeItem(it);const x=(i===0?teaSide:-teaSide)*SIDE_X;cup.position.set(x,REST_Y,0);towerG.add(cup);stack.push({cup,x,z:0,color:it.color??-1,item:it,mass:it.type==='tea'?1:.92})});
 orderIdx=order.length;await serveTower();
 return {orderedBy:g0,nextGuest:GUESTS[lang][guestIdx],...window.__tea.state()}},
 leanTest:async()=>{startGame();const c=makeCup(0);const x=teaSide*SIDE_X;c.position.set(x,REST_Y,0);towerG.add(c);stack.push({cup:c,x,z:0,color:0,item:order[0],mass:1});await wait(2.5);return window.__tea.state()},
@@ -1527,7 +1631,7 @@ const c=makeItem(order[0]);const sx=teaSide*SIDE_X;c.position.set(sx,REST_Y,0);
 towerG.add(c);stack.push({cup:c,x:sx,z:0,color:order[0].color,item:order[0],mass:1});
 lean=-teaSide*.17;orderIdx=1;refreshChoices();updateHUD()}
 if(location.search.includes('autotest')){(async()=>{startGame();await wait(.6);
-for(let i=0;i<40&&served<2;i++){if(!busy&&playing&&orderIdx<order.length){await window.__tea.dropPerfect()}await wait(.3)}
+for(let i=0;i<60&&served<2;i++){if(!busy&&playing&&orderIdx<order.length){await window.__tea.dropPerfect()}await wait(.3)}
 const d=document.createElement('div');d.id='autotest';
 d.textContent='AUTOTEST '+JSON.stringify(window.__tea.state());document.body.appendChild(d)})()}
 })();
