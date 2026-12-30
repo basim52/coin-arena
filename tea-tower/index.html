@@ -72,6 +72,33 @@ body.danger::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:no
 .scorePop{position:fixed;z-index:7;font-weight:1000;color:#ffe9a8;text-shadow:0 0 12px #ff9a1f,0 2px 6px #000;pointer-events:none;animation:rise 1s ease-out forwards}
 @keyframes rise{to{transform:translateY(-70px) scale(1.25);opacity:0}}
 @media (max-height:500px){#order{width:min(76vw,540px);font-size:13px;padding:5px 12px 7px;gap:4px}.nextChip{font-size:13px}#order .sdot{width:16px;height:16px}.pill b{font-size:15px}.hud button{padding:6px 10px;font-size:13px}#heatWrap{top:calc(env(safe-area-inset-top) + 56px)}#adHeat{top:calc(env(safe-area-inset-top) + 158px)}.choice{width:54px;height:60px}.choice .cupShape{width:26px;height:28px}#choices{bottom:calc(env(safe-area-inset-bottom) + 56px)}#dropBtn{font-size:17px;padding:9px 40px}#order{top:calc(env(safe-area-inset-top) + 84px)}}
+/* phone landscape: the play scale is the scene, so chrome shrinks to the
+   edges — timer already lives in the order card, no duplicate heat bar */
+@media (orientation:landscape) and (max-height:500px){
+.hud{top:calc(env(safe-area-inset-top) + 5px);left:calc(env(safe-area-inset-left) + 6px);right:calc(env(safe-area-inset-right) + 6px);gap:5px;justify-content:center}
+.pill{flex:0 1 118px;padding:2px 4px;border-radius:12px}.pill small{font-size:8px}.pill b{font-size:14px;line-height:1.05}
+.hud button{padding:5px 10px;font-size:12.5px;border-radius:12px}
+#heatWrap{display:none}
+#order{top:calc(env(safe-area-inset-top) + 46px);width:min(62vw,540px);padding:4px 12px;gap:10px;font-size:13.5px;border-radius:15px;flex-direction:row;align-items:center}
+.ordTop{flex:1;min-width:0}.ordBot{gap:6px}
+.nextChip{font-size:12.5px;padding:2px 9px 2px 6px}.cupIco{width:15px;height:17px}
+#order .sdot{width:15px;height:15px}.ordProg{font-size:12.5px;padding:1px 9px}
+#adHeat{top:calc(env(safe-area-inset-top) + 46px);right:calc(env(safe-area-inset-right) + 8px);padding:6px 10px;font-size:12.5px;border-radius:12px}
+[dir=rtl] #adHeat{right:auto;left:calc(env(safe-area-inset-left) + 8px)}
+#choices{left:calc(env(safe-area-inset-left) + 10px);transform:none;bottom:calc(env(safe-area-inset-bottom) + 8px);gap:7px}
+[dir=rtl] #choices{left:auto;right:calc(env(safe-area-inset-right) + 10px)}
+.choice{width:46px;height:52px;border-radius:13px;padding:4px 2px 2px;gap:1px}
+.choice .cupShape{width:23px;height:25px}.choice .saucer{width:32px}.choice .clbl{font-size:9.5px}
+.choice .sweetIco{font-size:24px}
+#dropBtn{bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:16.5px;padding:10px 44px;border-radius:17px}
+#toast{top:29%;padding:6px 14px;font-size:14px}
+.overlay{gap:7px;padding:8px 16px}
+.overlay h1{font-size:min(15vh,58px)}
+.overlay .sub{font-size:min(4.2vh,17px);max-width:640px}
+.overlay .big{font-size:18px;padding:10px 38px;border-radius:17px}
+.overlay button{padding:6px 16px}
+#over h1{font-size:min(13vh,50px)}
+}
 body.inmenu .hud,body.inmenu #heatWrap,body.inmenu #order,body.inmenu #choices,body.inmenu #dropBtn,body.inmenu #adHeat,body.inmenu #speech{display:none}
 .ordProg.low{background:#c0392b;animation:pulse .5s ease-in-out infinite alternate}
 #order .sdot.sweet{background:#fff3d6;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
@@ -571,7 +598,11 @@ el('gl').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xf3dfc2,30,70);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,120);
-let camH=5.55,camD=16.4;
+// frame by aspect from the first frame (landscape phones must not start
+// at portrait distance and slowly zoom in — the play scale looked tiny)
+function camFrame(){const a=innerWidth/innerHeight;
+return a>1.25?{h:3.5,d:8.8,look:1.95}:{h:5.55,d:16.4,look:1.72}}
+let camH=camFrame().h,camD=camFrame().d;
 // procedural environment for PBR reflections
 {const es=new THREE.Scene();es.background=new THREE.Color(0x201005);
 const mk=(c,i,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i)}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
@@ -1348,7 +1379,9 @@ const dx=e.clientX-dragLastX;dragLastX=e.clientX;
 nudge=clamp(nudge+dx*.006,-.55,.55);nudgeVel=clamp(nudgeVel+dx*.02,-1.4,1.4)});
 addEventListener('pointerup',()=>{if(dragging){dragging=false;stopLower()}});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight)});
+renderer.setSize(innerWidth,innerHeight);
+// rotating the phone reframes instantly, no slow zoom through wrong scale
+const f=camFrame();camH=f.h;camD=f.d});
 // ---------- main loop ----------
 const clock=new THREE.Clock();let elapsed=0,steamT=0,heatTick=0,fpsAcc=0,fpsN=0,fpsT=0;
 function animate(){requestAnimationFrame(animate);
@@ -1428,13 +1461,13 @@ balanceNeedle.rotation.z=clamp(-lean*2.3,-.85,.85);
 pendulum.rotation.z=lerp(pendulum.rotation.z,-lean*1.3+Math.sin(t*2.3)*wobble*.07,dt*4.5);
 counterBead.position.x=clamp(-lean*2.4,-.6,.6)}
 // camera: angled 3D view of the balance, gentle orbit
-const wide=camera.aspect>1.25,targetH=wide?4.1:5.55,targetD=wide?11.2:16.4;
-camH=lerp(camH,targetH,dt*1.6);camD=lerp(camD,targetD,dt*1.6);
+const frame=camFrame();
+camH=lerp(camH,frame.h,dt*3);camD=lerp(camD,frame.d,dt*3);
 const orbit=Math.sin(t*.16)*.8;
 camShake*=Math.pow(.001,dt);
 camera.position.set(orbit+(camFocus?camFocus.x*.32:0)+R(-1,1)*camShake,camH+R(-1,1)*camShake,camD-(camFocus?1.6:0));
 if(camFocus)camera.lookAt(camFocus.x*.72,camFocus.y,camFocus.z);
-else camera.lookAt(0,1.72,-.6);
+else camera.lookAt(0,frame.look,-.6);
 // guests alive: breathing sway, celebration bounce, head-shake (baked Rocketbox bodies)
 guests.forEach(g=>{const u=g.userData;
 g.position.y=u.baseY+Math.sin(t*1.5+u.ph)*.03+(u.bounce>0?Math.abs(Math.sin((1.4-u.bounce)*9))*.3*u.bounce:0);
