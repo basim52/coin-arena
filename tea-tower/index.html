@@ -53,6 +53,9 @@ body.danger::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:no
 @keyframes rise{to{transform:translateY(-70px) scale(1.25);opacity:0}}
 @media (max-height:500px){#order{width:min(76vw,540px);font-size:13px;padding:5px 12px 7px;gap:4px}.nextChip{font-size:13px}#order .sdot{width:16px;height:16px}.pill b{font-size:15px}.hud button{padding:6px 10px;font-size:13px}#heatWrap{top:calc(env(safe-area-inset-top) + 56px)}#adHeat{top:calc(env(safe-area-inset-top) + 158px)}.choice{width:54px;height:60px}.choice .cupShape{width:26px;height:28px}#choices{bottom:calc(env(safe-area-inset-bottom) + 56px)}#dropBtn{font-size:17px;padding:9px 40px}#order{top:calc(env(safe-area-inset-top) + 84px)}}
 body.inmenu .hud,body.inmenu #heatWrap,body.inmenu #order,body.inmenu #choices,body.inmenu #dropBtn,body.inmenu #adHeat,body.inmenu #speech{display:none}
+.ordProg.low{background:#c0392b;animation:pulse .5s ease-in-out infinite alternate}
+#order .sdot.sweet{background:#fff3d6;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+.choice .sweetIco{font-size:34px;line-height:1.15}
 </style></head><body>
 <div id="gl"></div>
 <div class="hud" id="hud">
@@ -62,8 +65,8 @@ body.inmenu .hud,body.inmenu #heatWrap,body.inmenu #order,body.inmenu #choices,b
 <div class="pill"><small id="lGuests">Guests</small><b id="guests">0</b></div>
 <button id="langBtn">العربية</button>
 </div>
-<div id="heatWrap"><div id="heat"></div><div id="heatLbl">🔥 HOT</div></div>
-<button id="adHeat">🎥 Ad · +20s 🔥</button>
+<div id="heatWrap"><div id="heat"></div><div id="heatLbl">⏱ 60s</div></div>
+<button id="adHeat">🎥 Ad · +20s ⏱</button>
 <div id="order"></div>
 <div id="choices"></div>
 <button id="dropBtn">⬇ DROP</button>
@@ -513,18 +516,20 @@ const createCanvasElement=ii;
 
 
 
-const THREE={ACESFilmicToneMapping,AdditiveBlending,BackSide,BoxGeometry,BufferGeometry,CapsuleGeometry,CanvasTexture,CatmullRomCurve3,CircleGeometry,Clock,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,ExtrudeGeometry,Float32BufferAttribute,Fog,Group,HemisphereLight,InstancedMesh,LatheGeometry,MathUtils,Mesh,MeshBasicMaterial,MeshLambertMaterial,MeshPhysicalMaterial,MeshStandardMaterial,Matrix4,Object3D,PCFSoftShadowMap,PMREMGenerator,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,Quaternion,Raycaster,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,SphereGeometry,SpotLight,Sprite,SpriteMaterial,TorusGeometry,TubeGeometry,Vector2,Vector3,WebGLRenderer};
+const THREE={ACESFilmicToneMapping,AdditiveBlending,BackSide,BoxGeometry,BufferGeometry,CapsuleGeometry,CanvasTexture,CatmullRomCurve3,CircleGeometry,Clock,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,ExtrudeGeometry,Float32BufferAttribute,Fog,Group,HemisphereLight,InstancedMesh,LatheGeometry,MathUtils,Mesh,MeshBasicMaterial,MeshLambertMaterial,PCFShadowMap,MeshPhysicalMaterial,MeshStandardMaterial,Matrix4,Object3D,PCFSoftShadowMap,PMREMGenerator,PerspectiveCamera,PlaneGeometry,PointLight,Points,PointsMaterial,Quaternion,Raycaster,RepeatWrapping,RingGeometry,SRGBColorSpace,Scene,Shape,ShapeGeometry,SphereGeometry,SpotLight,Sprite,SpriteMaterial,TorusGeometry,TubeGeometry,Vector2,Vector3,WebGLRenderer};
 (()=>{'use strict';
 const el=id=>document.getElementById(id);
 // harmonious jewel teas: hibiscus, apricot, lemon, mint, blue-pea, grape (matched saturation/lightness)
 const COLORS=[0xbf3f5f,0xd97a2e,0xc9a82e,0x2f9670,0x3f74b8,0x7d4f9e];
 const CSS=['#bf3f5f','#d97a2e','#c9a82e','#2f9670','#3f74b8','#7d4f9e'];
 const TEA={en:['Hibiscus','Apricot','Lemon','Mint','Blue pea','Grape'],ar:['كركديه','مشمش','ليمون','نعناع','زهرة زرقاء','عنب']};
+const SWEETS={en:['Biscuit','Maamoul','Baklava','Date','Cake'],ar:['بسكويت','معمول','بقلاوة','تمر','كيكة'],ico:['🍪','🥮','🍯','🌴','🍰']};
 const GUESTS={en:['Abu Salem','Zaid','Hajji Karim','Abu Nour'],ar:['أبو سالم','زيد','الحاج كريم','أبو نور']};
-const T={en:{level:'Level',score:'Score',guests:'Guests',hot:'🔥 HOT',cold:'❄ COLD',play:'▶ Play',drop:'⬇ DROP',menu:'⌂ Menu',lang:'العربية',sub:'Stack the tower, balance it, serve before it goes cold!',wants:'wants',next:'Next cup',perfect:'PERFECT!',good:'Nice!',wrong:'Wrong colour!',miss:'It fell!',served:'Served! ☕',wind:'💨 Wind gust!',over:'The tea went cold!',again:'↻ Play again',revive:'🎥 Ad · Revive 🔥',best:'Best',levelUp:'Level up!',collapse:'The tower toppled!',how:'One tap! Press DROP when the glowing ring turns GOLD. Finish the order — the tower flies to that guest!',thanks:'Thank you!',golden:'GOLDEN CUP!',close:'SO CLOSE!',steady:'Steady… it is leaning!',wow:'Wow!',again:'One more!',stars:'stars'},
-ar:{level:'المستوى',score:'النقاط',guests:'الضيوف',hot:'🔥 ساخن',cold:'❄ برد',play:'▶ العب',drop:'⬇ أسقط',menu:'⌂ القائمة',lang:'English',sub:'ابنِ البرج ووازنه وقدّمه قبل ما يبرد الشاي!',wants:'يطلب',next:'الكوب التالي',perfect:'مثالي!',good:'أحسنت!',wrong:'لون غلط!',miss:'وقع الكوب!',served:'تم التقديم! ☕',wind:'💨 هبة ريح!',over:'برد الشاي!',again:'↻ العب مجدداً',revive:'🎥 إعلان Ad · إحياء 🔥',best:'الأفضل',levelUp:'مستوى جديد!',collapse:'انهار البرج!',how:'لمسة واحدة! اضغط «أسقط» لما تصير الحلقة ذهبية. أكمل الطلب — البرج يروح للضيف اللي طلبه!',thanks:'شكراً!',golden:'كوب ذهبي!',close:'قريب جداً!',steady:'انتبه… البرج يميل!',wow:'رائع!',again:'واحد بعد!',stars:'نجوم'}};
+const T={en:{level:'Level',score:'Score',guests:'Guests',hot:'🔥 HOT',cold:'❄ COLD',play:'▶ Play',drop:'⬇ DROP',menu:'⌂ Menu',lang:'العربية',sub:'Each guest orders tea + a sweet — deliver before time runs out!',wants:'wants',next:'Next',teaWord:'tea',timeUp:"Time's up! The guest left 😞",hurry:'Hurry up!',sweetTop:'Now the sweet on top!',perfect:'PERFECT!',good:'Nice!',wrong:'Wrong colour!',miss:'It fell!',served:'Served! ☕',wind:'💨 Wind gust!',over:'The tea went cold!',again:'↻ Play again',revive:'🎥 Ad · Revive 🔥',best:'Best',levelUp:'Level up!',collapse:'The tower toppled!',how:'One tap! Press DROP when the ring turns GOLD. Stack the tea cups, finish with the sweet on top, and deliver before the timer ends — or you lose!',thanks:'Thank you!',golden:'GOLDEN CUP!',close:'SO CLOSE!',steady:'Steady… it is leaning!',wow:'Wow!',again:'One more!',stars:'stars'},
+ar:{level:'المستوى',score:'النقاط',guests:'الضيوف',hot:'🔥 ساخن',cold:'❄ برد',play:'▶ العب',drop:'⬇ أسقط',menu:'⌂ القائمة',lang:'English',sub:'كل زبون يطلب شاي وقطعة حلى — سلّم قبل ما يخلص الوقت!',wants:'يطلب',next:'التالي',teaWord:'شاي',timeUp:'انتهى الوقت! مشى الزبون 😞',hurry:'عجّل عليّ!',sweetTop:'الحين الحلى فوق البرج!',perfect:'مثالي!',good:'أحسنت!',wrong:'لون غلط!',miss:'وقع الكوب!',served:'تم التقديم! ☕',wind:'💨 هبة ريح!',over:'برد الشاي!',again:'↻ العب مجدداً',revive:'🎥 إعلان Ad · إحياء 🔥',best:'الأفضل',levelUp:'مستوى جديد!',collapse:'انهار البرج!',how:'لمسة واحدة! اضغط «أسقط» لما تصير الحلقة ذهبية. رتّب أكواب الشاي واختم بقطعة الحلى فوقها، وسلّم قبل انتهاء الوقت — وإلا تخسر!',thanks:'شكراً!',golden:'كوب ذهبي!',close:'قريب جداً!',steady:'انتبه… البرج يميل!',wow:'رائع!',again:'واحد بعد!',stars:'نجوم'}};
 let lang='en',playing=false,busy=false,score=0,level=1,served=0,heat=100,heatMax=100,combo=0;
 let order=[],orderIdx=0,guestIdx=0,choices=[],selChoice=0,lean=0,leanVel=0,wobble=0,wind=0,windT=0,camShake=0;
+let orderTime=60,orderTimeMax=60,serving=false,hurryWarned=false,sweetKind=0;
 let perfectsOrder=0,goldenNext=false,timeScale=1,slowT=0,leanWarned=false,speechT=0;
 const GRAV=16; // consistent gravity for fall, bounce, collapse
 let best=+(localStorage.getItem('teaTowerBest')||0);
@@ -839,6 +844,47 @@ mesh(new THREE.TorusGeometry(.255,.03,8,24),teaMat(COLORS[colorIdx]),0,.3,0,g).r
 if(!decor){const leaf=mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshStandardMaterial({color:0x4e937a,roughness:.5}),.12,.93,.05,g);
 leaf.scale.set(1,.22,.55);leaf.rotation.y=.7}
 g.userData={color:colorIdx,tea,slosh:0,sloshVel:0};mergeStatic(g,[tea]);return g}
+
+// ---------- sweet piece (biscuit / maamoul / baklava / date / cake) on a gold plate ----------
+function makeSweet(kind){const g=new THREE.Group();
+mesh(saucerGeo,M.gold,0,0,0,g).castShadow=true;
+mesh(new THREE.CylinderGeometry(.5,.42,.07,28),new THREE.MeshStandardMaterial({color:0xfff6e6,roughness:.35}),0,.1,0,g);
+const dough=new THREE.MeshStandardMaterial({color:0xd9a05b,roughness:.75});
+const doughL=new THREE.MeshStandardMaterial({color:0xecc07e,roughness:.8});
+if(kind===0){ // biscuit with chocolate chips
+const b=mesh(new THREE.CylinderGeometry(.44,.46,.17,26),dough,0,.23,0,g);b.castShadow=true;
+mesh(new THREE.TorusGeometry(.44,.045,8,30),doughL,0,.31,0,g).rotation.x=Math.PI/2;
+const chip=new THREE.MeshStandardMaterial({color:0x3a1c0c,roughness:.4});
+for(let i=0;i<10;i++){const a=R(0,6.28),r=R(.05,.34);
+mesh(new THREE.SphereGeometry(.05,8,6),chip,Math.cos(a)*r,.33,Math.sin(a)*r,g).scale.y=.55}}
+else if(kind===1){ // maamoul dome with pattern
+const d=mesh(new THREE.SphereGeometry(.42,24,16),doughL,0,.16,0,g);d.scale.y=.72;d.castShadow=true;
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2;
+mesh(new THREE.TorusGeometry(.09,.018,6,16),dough,Math.cos(a)*.24,.4,Math.sin(a)*.24,g).rotation.x=Math.PI/2}
+mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshStandardMaterial({color:0x7a9a3d,roughness:.5}),0,.48,0,g)}
+else if(kind===2){ // baklava diamond, pistachio top
+for(let i=0;i<3;i++){const L=mesh(new THREE.BoxGeometry(.72-i*.07,.11,.72-i*.07),
+new THREE.MeshStandardMaterial({color:[0xc98a3e,0xe0aa54,0xf0c478][i],roughness:.45}),0,.19+i*.11,0,g);
+L.rotation.y=Math.PI/4;L.castShadow=true}
+const pis=new THREE.MeshStandardMaterial({color:0x5d8a3c,roughness:.7});
+for(let i=0;i<9;i++)mesh(new THREE.SphereGeometry(.045,7,6),pis,R(-.2,.2),.55,R(-.2,.2),g)}
+else if(kind===3){ // glossy date
+const d=mesh(new THREE.CapsuleGeometry(.21,.42,6,16),
+new THREE.MeshStandardMaterial({color:0x5a2a10,roughness:.22,envMapIntensity:1.1}),0,.34,0,g);
+d.rotation.z=.5;d.castShadow=true;
+mesh(new THREE.CylinderGeometry(.025,.04,.22,7),new THREE.MeshStandardMaterial({color:0x6d7a35,roughness:.8}),-.22,.62,0,g).rotation.z=.7;
+mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshStandardMaterial({color:0x8a4a1e,roughness:.3}),.14,.44,.13,g).scale.set(1.4,.5,.7)}
+else{ // cake slice with frosting + cherry
+const cake=mesh(new THREE.CylinderGeometry(.5,.5,.34,22,1,false,0,1.15),
+new THREE.MeshStandardMaterial({color:0xf3d9a8,roughness:.7,side:THREE.DoubleSide}),0,.3,0,g);cake.castShadow=true;
+const fr=mesh(new THREE.CylinderGeometry(.51,.51,.09,22,1,false,0,1.15),
+new THREE.MeshStandardMaterial({color:0xe87a9a,roughness:.35,side:THREE.DoubleSide}),0,.5,0,g);
+mesh(new THREE.SphereGeometry(.1,14,10),new THREE.MeshStandardMaterial({color:0xb81f3d,roughness:.15,envMapIntensity:1.2}),.16,.62,.1,g);
+mesh(new THREE.CylinderGeometry(.015,.015,.16,6),new THREE.MeshStandardMaterial({color:0x3d5a26}),.18,.74,.1,g).rotation.z=-.4}
+g.userData={color:-1,sweet:kind,tea:null,slosh:0,sloshVel:0};return g}
+function makeItem(item){return item.type==='sweet'?makeSweet(item.kind):makeCup(item.color)}
+function itemName(item){return item.type==='sweet'?SWEETS[lang][item.kind]+' '+SWEETS.ico[item.kind]:TEA[lang][item.color]+' '+T[lang].teaWord}
+function itemHex(item){return item.type==='sweet'?0xe8b45a:COLORS[item.color]}
 // decorative cups & petals around the tray
 const decorG=new THREE.Group();scene.add(decorG);
 [[ -1.9,-.9,0],[2.0,-1.15,3],[-2.6,.15,4],[1.35,2.5,1],[-1.5,2.45,5]].forEach(cfg=>{
@@ -933,33 +979,48 @@ function slosh(cup,dt){const u=cup.userData;if(!u.tea)return;
 u.sloshVel+=(-46*u.slosh-3.2*u.sloshVel)*dt;u.slosh+=u.sloshVel*dt;
 u.tea.rotation.z=clamp(u.slosh,-.3,.3);u.tea.rotation.x=clamp(u.slosh*.6,-.2,.2)}
 function beamY(){return Math.max(5.25,topY()+4.15)}
-function newOrder(){perfectsOrder=0;leanWarned=false;const n=Math.min(4+level,11);order=[];
+function newOrder(){perfectsOrder=0;leanWarned=false;hurryWarned=false;serving=false;
+const teaCount=Math.min(3+level,8);order=[];
 const nColors=Math.min(4+Math.floor(level/2),6);
-for(let i=0;i<n;i++)order.push(RI(0,nColors-1));
-orderIdx=0;let ng=RI(0,3);if(ng===guestIdx)ng=(ng+1+RI(0,2))%4;guestIdx=ng;placeMarker();guests[guestIdx].userData.bounce=1;refreshChoices();updateHUD()}
+for(let i=0;i<teaCount;i++)order.push({type:'tea',color:RI(0,nColors-1)});
+sweetKind=RI(0,4);order.push({type:'sweet',kind:sweetKind}); // the sweet crowns the tower
+orderIdx=0;
+// deliver in time or lose: generous per-item budget, tighter each level
+orderTimeMax=Math.round(order.length*(9.5-Math.min(level,7)*.55)+10);orderTime=orderTimeMax;heat=100;
+let ng=RI(0,3);if(ng===guestIdx)ng=(ng+1+RI(0,2))%4;guestIdx=ng;placeMarker();guests[guestIdx].userData.bounce=1;
+speech('☕+'+SWEETS.ico[sweetKind]);refreshChoices();updateHUD()}
+function addTime(sec){orderTime=clamp(orderTime+sec,0,orderTimeMax+15);heat=clamp(orderTime/orderTimeMax*100,0,100)}
 function refreshChoices(){const need=order[orderIdx];
 choices=[need,order[orderIdx+1],order[orderIdx+2]].filter(c=>c!==undefined);selChoice=0;
 renderChoices();loadSwing(need)} // one-button: cup is always the guest's next colour; skill = timing + balance
 function renderChoices(){const box=el('choices');box.innerHTML='';
-choices.forEach((c,i)=>{const b=document.createElement('div');b.className='choice queue'+(i===0?' sel':'');
-b.innerHTML=`<span class="cupShape" style="background:linear-gradient(180deg,${CSS[c]}dd,${CSS[c]})"></span><span class="saucer"></span><span class="clbl">${i===0?TEA[lang][c]:'›'}</span>`;
+choices.forEach((it,i)=>{const b=document.createElement('div');b.className='choice queue'+(i===0?' sel':'');
+b.innerHTML=it.type==='sweet'
+?`<span class="sweetIco">${SWEETS.ico[it.kind]}</span><span class="saucer"></span><span class="clbl">${i===0?SWEETS[lang][it.kind]:'›'}</span>`
+:`<span class="cupShape" style="background:linear-gradient(180deg,${CSS[it.color]}dd,${CSS[it.color]})"></span><span class="saucer"></span><span class="clbl">${i===0?TEA[lang][it.color]:'›'}</span>`;
 box.appendChild(b)})}
-function loadSwing(color){swingColor=color;
+let swingItem=null;
+function loadSwing(item){swingItem=item;swingColor=item.type==='tea'?item.color:-1;
 if(swingCup){hook.remove(swingCup);swingCup=null}
-swingCup=makeCup(color);swingCup.position.y=-1.15;hook.add(swingCup);
+swingCup=makeItem(item);swingCup.position.y=-1.15;hook.add(swingCup);
 if(goldenNext){swingCup.scale.setScalar(1.18);
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffd94d,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
 halo.scale.setScalar(2.6);halo.position.y=.55;swingCup.add(halo)}}
-function heatLbl(){const secs=Math.max(0,Math.round(heat/100*(115-level*6>55?115-level*6:55)));
-return (heat>25?T[lang].hot:T[lang].cold)+' · '+secs+'s'}
+function heatLbl(){const secs=Math.max(0,Math.ceil(orderTime));
+return '⏱ '+secs+'s'+(orderTime<10?' ⚠':'')}
 function updateHUD(){el('level').textContent=level;el('score').textContent=score;el('guests').textContent=served;
-el('heat').style.width=clamp(heat,0,100)+'%';
+heat=clamp(orderTime/orderTimeMax*100,0,100);
+el('heat').style.width=heat+'%';
+el('heat').style.background=orderTime<10?'linear-gradient(90deg,#c0392b,#e76f51)':'';
 el('heatLbl').textContent=heatLbl();
-const need=order[orderIdx];
-const seq=order.map((c,i)=>`<span class="sdot ${i<orderIdx?'done':i===orderIdx?'next':''}" style="background:${CSS[c]}"></span>`).join('');
+el('heatLbl').style.color=orderTime<10?'#c0392b':'';
+const need=order[orderIdx],teaCount=order.filter(o=>o.type==='tea').length;
+const seq=order.map((o,i)=>o.type==='sweet'
+?`<span class="sdot sweet ${i<orderIdx?'done':i===orderIdx?'next':''}">${SWEETS.ico[o.kind]}</span>`
+:`<span class="sdot ${i<orderIdx?'done':i===orderIdx?'next':''}" style="background:${CSS[o.color]}"></span>`).join('');
 el('order').innerHTML=
-`<div class="ordTop"><span>☕ ${GUESTS[lang][guestIdx]} ${T[lang].wants}</span><span class="ordProg">${Math.min(orderIdx,order.length)}/${order.length}</span></div>`+
-(need!==undefined?`<div class="ordBot"><span class="nextChip" style="background:${CSS[need]}"><span class="cupIco"></span>${T[lang].next}: ${TEA[lang][need]}</span><span class="seq">${seq}</span></div>`:'')}
+`<div class="ordTop"><span>☕×${teaCount} + ${SWEETS.ico[sweetKind]} ${GUESTS[lang][guestIdx]} ${T[lang].wants}</span><span class="ordProg ${orderTime<10?'low':''}">⏱ ${Math.max(0,Math.ceil(orderTime))}s</span></div>`+
+(need!==undefined?`<div class="ordBot"><span class="nextChip" style="background:${need.type==='sweet'?'#c98a3e':CSS[need.color]}"><span class="cupIco"></span>${T[lang].next}: ${itemName(need)}</span><span class="seq">${seq}</span><span class="ordProg">${Math.min(orderIdx,order.length)}/${order.length}</span></div>`:'')}
 function toast(txt){const t=el('toast');t.textContent=txt;t.classList.add('show');
 clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1400)}
 function comboPop(txt){const c=el('combo');c.textContent=txt;c.classList.add('show');
@@ -968,7 +1029,7 @@ function scorePop(txt,x,y){const d=document.createElement('div');d.className='sc
 d.style.left=(x||innerWidth/2)+'px';d.style.top=(y||innerHeight*.42)+'px';d.style.fontSize='26px';
 document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 async function dropCup(){if(!playing||busy||dropping||!swingCup)return;dropping=true;sfx.drop();
-const cup=swingCup,color=swingColor;swingCup=null;scene.attach(cup);
+const cup=swingCup,item=swingItem,color=swingColor;swingCup=null;scene.attach(cup);
 // inherit the pendulum's real velocity (damped: the cup hangs below the trolley)
 let vx=swingVel()*.34+wind*.7;
 const landY=topY(),tx=topX();
@@ -976,9 +1037,9 @@ const impact=await addBody(cup,{x:vx,y:0,z:0,az:hook.rotation.z*1.6},{floorY:lan
 dropping=false;
 const off=cup.position.x-tx,aoff=Math.abs(off);
 if(aoff>.62){ // missed the tower: keep falling with its momentum, bounce on tray/floor, tumble to rest
-sfx.fall();combo=0;goldenNext=false;heat=Math.max(0,heat-5);toast(T[lang].miss);
+sfx.fall();combo=0;goldenNext=false;addTime(-3);toast(T[lang].miss+' −3s');
 guests.forEach(g=>g.userData.shake=1);
-burst(cup.position.x,landY+.5,cup.position.z,COLORS[color],26,2.2,1.6);
+burst(cup.position.x,landY+.5,cup.position.z,itemHex(item),26,2.2,1.6);
 addBody(cup,{x:vx*.8,y:impact*.32,z:1.1,ax:3.4,az:-vx*1.8},{bounce:.38,windy:true})
 .then(()=>tween(.5,k=>cup.scale.setScalar(1-k),x=>x).then(()=>scene.remove(cup)));
 updateHUD();checkHeat();if(playing)refreshChoices();return}
@@ -994,34 +1055,33 @@ cup.position.y=localY+hop;
 cup.position.x=lerp(localX0,nx,1-Math.pow(1-k,2.2)); // friction slide, fast then gripping
 cup.rotation.z*=Math.pow(.001,dt);cup.rotation.x*=Math.pow(.001,dt)},x=>x);
 cup.position.set(nx,localY,0);cup.rotation.set(0,cup.rotation.y,0);
-stack.push({cup,x:nx,z:0,color});
+stack.push({cup,x:nx,z:0,color,item});
 // impact torque tips the whole tower; taller towers tip easier
 leanVel+=off*impact*.045+vx*.028;
 wobble=Math.min(1,wobble+aoff*1.5+.25);
-const correct=color===order[orderIdx];
+const correct=true; // swing item is always the guest's next item
 // squash & stretch on landing (physics feel)
 tween(.34,k=>{const q=Math.sin(k*Math.PI);cup.scale.set(1+q*.16,1-q*.2,1+q*.16)},x=>x).then(()=>cup.scale.set(1,1,1));
 const wasGolden=goldenNext;goldenNext=false;
 if(perfect){combo++;perfectsOrder++;const mult=Math.min(combo,5);
-const pts=(50+combo*25)*mult*(wasGolden?3:1);score+=pts;heat=Math.min(100,heat+7);
+const pts=(50+combo*25)*mult*(wasGolden?3:1);score+=pts;addTime(2);scorePop('+2s ⏱',innerWidth/2,innerHeight*.3);
 lean*=.45;leanVel*=.3; // perfect drop steadies the tower — comeback mechanic
 slowT=.22; // brief slow-mo juice
 sfx.perfect();comboPop((wasGolden?T[lang].golden+' ':'')+T[lang].perfect+(combo>1?' ×'+combo:''));scorePop('+'+pts);
 speech(T[lang].wow);
-burst(nx,landY+1,0,0xe8c87a,70,2.8,2.6);burst(nx,landY+1,0,COLORS[color],44,2.1,2.1);
+burst(nx,landY+1,0,0xe8c87a,70,2.8,2.6);burst(nx,landY+1,0,itemHex(item),44,2.1,2.1);
 ring(nx,landY+.25,0,0xe8c87a,3.2);
 if(combo>0&&combo%3===0){goldenNext=true;toast('✨ '+T[lang].golden)}}
 else{const near=aoff<.3;combo=near?combo:0;score+=near?35:20;sfx.land();
 if(near){comboPop(T[lang].close);scorePop('+35')}
-burst(nx,landY+.9,0,COLORS[color],24,1.6,1.6);ring(nx,landY+.2,0,COLORS[color],2);}
-if(correct){orderIdx++;heat=Math.min(100,heat+2.5);
-guests[guestIdx].userData.bounce=1;}
-else{heat=Math.max(0,heat-4);toast(T[lang].wrong);guests.forEach(g=>g.userData.shake=.7);sfx.wrong()}
+burst(nx,landY+.9,0,itemHex(item),24,1.6,1.6);ring(nx,landY+.2,0,itemHex(item),2);if(near)addTime(1);}
+orderIdx++;guests[guestIdx].userData.bounce=1;
+if(order[orderIdx]&&order[orderIdx].type==='sweet')toast(SWEETS.ico[sweetKind]+' '+T[lang].sweetTop);
 updateHUD();
 if(orderIdx>=order.length){await serveTower();return}
 checkHeat();if(playing)refreshChoices()}
 async function collapse(){if(busy||!stack.length)return;busy=true;sfx.collapse();comboPop(T[lang].collapse);
-heat=Math.max(0,heat-16);combo=0;guests.forEach(g=>g.userData.shake=1.4);
+addTime(-6);toast('−6s ⏱');combo=0;guests.forEach(g=>g.userData.shake=1.4);
 camShake=.22;
 const cups=stack.map(s=>s.cup),dir=Math.sign(lean)||1,omega=leanVel;
 stack=[];const lean0=lean;lean=0;leanVel=0;wobble=0;
@@ -1032,10 +1092,9 @@ return addBody(c,{x:dir*(.6+Math.abs(omega)*h*1.6+h*.22)+R(-.3,.3),y:R(.4,1.2),z
 ax:R(2,5),az:-dir*R(2.5,5.5)},{bounce:.34,windy:true})
 .then(()=>tween(.5,k=>c.scale.setScalar(1-k),x=>x).then(()=>scene.remove(c)))}));
 towerG.rotation.z=0;busy=false;updateHUD();checkHeat();if(playing)refreshChoices()}
-async function serveTower(){busy=true;sfx.serve();served++;const host0=guests[guestIdx];
+async function serveTower(){busy=true;serving=true;sfx.serve();served++;const host0=guests[guestIdx];
 const stars=perfectsOrder>=Math.ceil(order.length*.6)?3:perfectsOrder>=2?2:1;
-const bonus=(200+level*50+Math.round(heat))*stars;score+=bonus;
-heat=Math.min(100,heat+26);comboPop(T[lang].served+' '+'★'.repeat(stars));
+const bonus=(150+level*40+Math.round(orderTime)*8)*stars;score+=bonus;comboPop(T[lang].served+' '+'★'.repeat(stars));
 COLORS.forEach((c,i)=>setTimeout(()=>burst(host0.position.x,2.6,-3.6,c,34,2.6,2.8),i*90));scorePop('+'+bonus,innerWidth/2,innerHeight*.36);
 const host=guests[guestIdx];host.userData.bounce=1.6;
 const cups=stack.map(s=>s.cup);stack=[];lean=0;leanVel=0;wobble=0;
@@ -1054,8 +1113,10 @@ await Promise.all(cups.map((c,i)=>tween(.55,k=>{c.position.y+=k*.05;c.scale.setS
 towerG.rotation.z=0;
 if(served%3===0){level++;toast(T[lang].levelUp+' '+level)}
 busy=false;newOrder();updateHUD()}
-function checkHeat(){if(heat<=0&&playing)gameOver()}
-function gameOver(){playing=false;best=Math.max(best,score);localStorage.setItem('teaTowerBest',best);
+function checkHeat(){if(orderTime<=0&&playing&&!serving)gameOver()}
+function gameOver(){if(!playing)return;playing=false;sfx.wrong();guests[guestIdx].userData.shake=1.6;
+speech(T[lang].timeUp);best=Math.max(best,score);localStorage.setItem('teaTowerBest',best);
+el('overTitle').textContent=T[lang].timeUp;
 el('overSub').textContent=`${T[lang].score}: ${score} · ${T[lang].guests}: ${served} · ${T[lang].best}: ${best}`;
 el('over').classList.remove('hidden')}
 function clearTower(){stack.forEach(s=>towerG.remove(s.cup));stack=[];lean=0;leanVel=0;wobble=0;towerG.rotation.z=0}
@@ -1068,8 +1129,8 @@ el('over').classList.add('hidden');el('menu').classList.remove('hidden');applyLa
 function showAd(done){el('adBox').classList.remove('hidden');let n=3;el('adCount').textContent=n;
 const iv=setInterval(()=>{n--;el('adCount').textContent=Math.max(n,0);
 if(n<=0){clearInterval(iv);el('adBox').classList.add('hidden');done()}},650)}
-el('adHeat').onclick=()=>{if(!playing)return;showAd(()=>{heat=Math.min(100,heat+34);updateHUD();toast('+20s 🔥')})};
-el('adRevive').onclick=()=>showAd(()=>{el('over').classList.add('hidden');heat=55;playing=true;updateHUD()});
+el('adHeat').onclick=()=>{if(!playing)return;showAd(()=>{addTime(20);updateHUD();toast('+20s ⏱')})};
+el('adRevive').onclick=()=>showAd(()=>{el('over').classList.add('hidden');orderTime=Math.max(orderTime,20);hurryWarned=false;playing=true;refreshChoices();updateHUD()});
 // ---------- language ----------
 function applyLang(){const t=T[lang];document.documentElement.lang=lang;
 document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -1079,14 +1140,13 @@ el('playBtn').textContent=t.play;el('dropBtn').textContent=t.drop;el('menuSub').
 el('overTitle').textContent=t.over;el('againBtn').textContent=t.again;el('overMenuBtn').textContent=t.menu;
 el('adRevive').textContent=t.revive;
 el('bestLbl').textContent=best?`${t.best}: ${best}`:'';
-el('title').innerHTML=lang==='ar'?'برج<br>الشاي':'TEA<br>TOWER';updateHUD()}
+el('title').innerHTML=lang==='ar'?'برج<br>الشاي':'TEA<br>TOWER';if(choices.length)renderChoices();updateHUD()}
 function toggleLang(){lang=lang==='en'?'ar':'en';applyLang()}
 el('langBtn').onclick=toggleLang;el('menuLang').onclick=toggleLang;
 el('playBtn').onclick=startGame;el('againBtn').onclick=startGame;
 el('menuBtn').onclick=toMenu;el('overMenuBtn').onclick=toMenu;
 el('dropBtn').onclick=dropCup;
-addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();dropCup()}
-if(e.key>='1'&&e.key<='3'){const i=+e.key-1;if(choices[i]!==undefined&&!dropping){selChoice=i;renderChoices();loadSwing(choices[i])}}});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();dropCup()}});
 // tap on scene also drops (but not on UI)
 renderer.domElement.addEventListener('pointerdown',()=>{if(playing)dropCup()});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -1099,7 +1159,11 @@ let dt=Math.min(clock.getDelta(),.066);if(slowT>0){slowT-=dt;dt*=.35}elapsed+=dt
 for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];tw.t+=dt;const k=clamp(tw.t/tw.dur,0,1);
 tw.fn(tw.ease(k),dt);if(k>=1){tweens.splice(i,1);tw.res()}}
 // heat drain
-if(playing&&!busy){heat-=dt*(100/(115-level*6>55?115-level*6:55));if(heat<=0){heat=0;gameOver()}heatTick+=dt;if(heatTick>.25){heatTick=0;el('heat').style.width=clamp(heat,0,100)+'%';el('heatLbl').textContent=heatLbl()}}
+if(playing&&!serving){orderTime-=dt;
+if(orderTime<10&&!hurryWarned&&orderTime>0){hurryWarned=true;speech(T[lang].hurry);sfx.wrong()}
+if(orderTime<=0){orderTime=0;gameOver()}
+heatTick+=dt;if(heatTick>.2){heatTick=0;updateHUD()}}
+markerCone.material.emissive.set(orderTime<10&&playing?0xff2a1f:0xff9a1f);
 // wind gusts at higher levels
 windT-=dt;
 if(playing&&level>=3&&windT<-R(6,11)){windT=R(1.6,2.6);wind=(Math.random()<.5?-1:1)*R(.7,1.3);toast(T[lang].wind)}
@@ -1195,11 +1259,11 @@ if(fps<50&&dpr>.7){dpr=Math.max(.7,dpr-.2);renderer.setPixelRatio(dpr);renderer.
 else if(fps<50&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
 document.body.classList.add('inmenu');applyLang();newOrder();animate();
 // test hooks
-window.__tea={renderer,scene,state:()=>({playing,score,level,served,guestIdx,guest:GUESTS[lang][guestIdx],heat:Math.round(heat),stack:stack.length,orderIdx,orderLen:order.length,lean:+lean.toFixed(3)}),
+window.__tea={renderer,scene,state:()=>({playing,score,level,served,guestIdx,guest:GUESTS[lang][guestIdx],orderTime:+orderTime.toFixed(1),orderTimeMax,sweet:SWEETS.en[sweetKind],stack:stack.length,orderIdx,orderLen:order.length,order:order.map(o=>o.type),lean:+lean.toFixed(3)}),
 start:startGame,drop:dropCup,swing:()=>({x:+trolley.position.x.toFixed(2),amp:+swingAmp().toFixed(2)}),
-choices:()=>({choices:[...choices],selChoice,need:order[orderIdx]}),setSwing:p=>{swingPhase=p},setHeat:v=>{heat=v},
+choices:()=>({choices:choices.map(c=>c.type),selChoice,need:order[orderIdx]}),setSwing:p=>{swingPhase=p},setTime:v=>{orderTime=v;updateHUD()},
 serveTest:async()=>{startGame();const g0=GUESTS[lang][guestIdx];
-order.forEach((c,i)=>{const cup=makeCup(c);cup.position.set(0,i*CUP_H,0);towerG.add(cup);stack.push({cup,x:0,z:0,color:c})});
+order.forEach((it,i)=>{const cup=makeItem(it);cup.position.set(0,i*CUP_H,0);towerG.add(cup);stack.push({cup,x:0,z:0,color:it.color??-1,item:it})});
 orderIdx=order.length;await serveTower();
 return {orderedBy:g0,nextGuest:GUESTS[lang][guestIdx],...window.__tea.state()}},
 leanTest:async()=>{startGame();for(let i=0;i<8;i++){const c=makeCup(i%6);c.position.set(.45,i*CUP_H,0);towerG.add(c);stack.push({cup:c,x:.45,z:0,color:i%6})}await wait(3);return window.__tea.state()},
@@ -1208,8 +1272,8 @@ dropPerfect:async()=>{renderChoices();loadSwing(order[orderIdx]); // align swing
 for(let i=0;i<400;i++){const x=Math.sin(swingPhase)*swingAmp();
 if(Math.abs(x+swingVel()*.34*.51-topX())<.06)break;await wait(.02)}await dropCup();await wait(.4)}};
 if(location.search.includes('shot')){startGame();
-for(let i=0;i<4;i++){const c=makeCup(order[i]||i);c.position.set(R(-.06,.06),i*CUP_H,0);
-towerG.add(c);stack.push({cup:c,x:c.position.x,z:0,color:order[i]||i})}orderIdx=4;refreshChoices();updateHUD()}
+for(let i=0;i<4;i++){const c=makeItem(order[i]);c.position.set(R(-.06,.06),i*CUP_H,0);
+towerG.add(c);stack.push({cup:c,x:c.position.x,z:0,color:order[i].color??-1,item:order[i]})}orderIdx=4;refreshChoices();updateHUD()}
 if(location.search.includes('autotest')){(async()=>{startGame();await wait(.6);
 for(let i=0;i<6;i++){await window.__tea.dropPerfect();await wait(.25)}
 const d=document.createElement('div');d.id='autotest';
