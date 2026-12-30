@@ -66,7 +66,7 @@ body.inmenu .hud,body.inmenu #heatWrap,body.inmenu #order,body.inmenu #choices,b
 <button id="langBtn">العربية</button>
 </div>
 <div id="heatWrap"><div id="heat"></div><div id="heatLbl">⏱ 60s</div></div>
-<button id="adHeat">🎥 Ad · +20s ⏱</button>
+<button id="adHeat">🎥 Ad · +10s ⏱</button>
 <div id="order"></div>
 <div id="choices"></div>
 <button id="dropBtn">⬇ DROP</button>
@@ -525,8 +525,8 @@ const CSS=['#bf3f5f','#d97a2e','#c9a82e','#2f9670','#3f74b8','#7d4f9e'];
 const TEA={en:['Hibiscus','Apricot','Lemon','Mint','Blue pea','Grape'],ar:['كركديه','مشمش','ليمون','نعناع','زهرة زرقاء','عنب']};
 const SWEETS={en:['Biscuit','Maamoul','Baklava','Date','Cake'],ar:['بسكويت','معمول','بقلاوة','تمر','كيكة'],ico:['🍪','🥮','🍯','🌴','🍰']};
 const GUESTS={en:['Abu Salem','Zaid','Hajji Karim','Abu Nour'],ar:['أبو سالم','زيد','الحاج كريم','أبو نور']};
-const T={en:{level:'Level',score:'Score',guests:'Guests',hot:'🔥 HOT',cold:'❄ COLD',play:'▶ Play',drop:'⬇ DROP',menu:'⌂ Menu',lang:'العربية',sub:'Each guest orders tea + a sweet — deliver before time runs out!',wants:'wants',next:'Next',teaWord:'tea',timeUp:"Time's up! The guest left 😞",hurry:'Hurry up!',sweetTop:'Now the sweet on top!',perfect:'PERFECT!',good:'Nice!',wrong:'Wrong colour!',miss:'It fell!',served:'Served! ☕',wind:'💨 Wind gust!',over:'The tea went cold!',again:'↻ Play again',revive:'🎥 Ad · Revive 🔥',best:'Best',levelUp:'Level up!',collapse:'The tower toppled!',how:'One tap! Press DROP when the ring turns GOLD. Stack the tea cups, finish with the sweet on top, and deliver before the timer ends — or you lose!',thanks:'Thank you!',golden:'GOLDEN CUP!',close:'SO CLOSE!',steady:'Steady… it is leaning!',wow:'Wow!',again:'One more!',stars:'stars'},
-ar:{level:'المستوى',score:'النقاط',guests:'الضيوف',hot:'🔥 ساخن',cold:'❄ برد',play:'▶ العب',drop:'⬇ أسقط',menu:'⌂ القائمة',lang:'English',sub:'كل زبون يطلب شاي وقطعة حلى — سلّم قبل ما يخلص الوقت!',wants:'يطلب',next:'التالي',teaWord:'شاي',timeUp:'انتهى الوقت! مشى الزبون 😞',hurry:'عجّل عليّ!',sweetTop:'الحين الحلى فوق البرج!',perfect:'مثالي!',good:'أحسنت!',wrong:'لون غلط!',miss:'وقع الكوب!',served:'تم التقديم! ☕',wind:'💨 هبة ريح!',over:'برد الشاي!',again:'↻ العب مجدداً',revive:'🎥 إعلان Ad · إحياء 🔥',best:'الأفضل',levelUp:'مستوى جديد!',collapse:'انهار البرج!',how:'لمسة واحدة! اضغط «أسقط» لما تصير الحلقة ذهبية. رتّب أكواب الشاي واختم بقطعة الحلى فوقها، وسلّم قبل انتهاء الوقت — وإلا تخسر!',thanks:'شكراً!',golden:'كوب ذهبي!',close:'قريب جداً!',steady:'انتبه… البرج يميل!',wow:'رائع!',again:'واحد بعد!',stars:'نجوم'}};
+const T={en:{level:'Level',score:'Score',guests:'Guests',hot:'🔥 HOT',cold:'❄ COLD',play:'▶ Play',drop:'⬇ DROP',menu:'⌂ Menu',lang:'العربية',sub:'Each guest orders just two things: one tea + one sweet — deliver in time!',wants:'wants',next:'Next',teaWord:'tea',timeUp:"Time's up! The guest left 😞",hurry:'Hurry up!',sweetTop:'Now the sweet on top!',perfect:'PERFECT!',good:'Nice!',wrong:'Wrong colour!',miss:'It fell!',served:'Served! ☕',wind:'💨 Wind gust!',over:'The tea went cold!',again:'↻ Play again',revive:'🎥 Ad · Revive 🔥',best:'Best',levelUp:'Level up!',collapse:'The tower toppled!',how:'One tap! Press DROP when the ring turns GOLD. Each guest wants just two things: drop the tea, then the sweet on top, before the timer ends — or you lose!',thanks:'Thank you!',golden:'GOLDEN CUP!',close:'SO CLOSE!',steady:'Steady… it is leaning!',wow:'Wow!',again:'One more!',stars:'stars'},
+ar:{level:'المستوى',score:'النقاط',guests:'الضيوف',hot:'🔥 ساخن',cold:'❄ برد',play:'▶ العب',drop:'⬇ أسقط',menu:'⌂ القائمة',lang:'English',sub:'كل زبون يطلب شيئين فقط: شاي وحلى — سلّم قبل ما يخلص الوقت!',wants:'يطلب',next:'التالي',teaWord:'شاي',timeUp:'انتهى الوقت! مشى الزبون 😞',hurry:'عجّل عليّ!',sweetTop:'الحين الحلى فوق البرج!',perfect:'مثالي!',good:'أحسنت!',wrong:'لون غلط!',miss:'وقع الكوب!',served:'تم التقديم! ☕',wind:'💨 هبة ريح!',over:'برد الشاي!',again:'↻ العب مجدداً',revive:'🎥 إعلان Ad · إحياء 🔥',best:'الأفضل',levelUp:'مستوى جديد!',collapse:'انهار البرج!',how:'لمسة واحدة! اضغط «أسقط» لما تصير الحلقة ذهبية. كل زبون يطلب شيئين فقط: أسقط الشاي ثم الحلى فوقه قبل انتهاء الوقت — وإلا تخسر!',thanks:'شكراً!',golden:'كوب ذهبي!',close:'قريب جداً!',steady:'انتبه… البرج يميل!',wow:'رائع!',again:'واحد بعد!',stars:'نجوم'}};
 let lang='en',playing=false,busy=false,score=0,level=1,served=0,heat=100,heatMax=100,combo=0;
 let order=[],orderIdx=0,guestIdx=0,choices=[],selChoice=0,lean=0,leanVel=0,wobble=0,wind=0,windT=0,camShake=0;
 let orderTime=60,orderTimeMax=60,serving=false,hurryWarned=false,sweetKind=0;
@@ -560,7 +560,7 @@ const glow=new THREE.PointLight(0xffc98a,40,26,1.6);glow.position.set(0,6,4);sce
 // ---------- canvas textures ----------
 function ctex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
 const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry||rx)}t.anisotropy=2;return t}
-const skinTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#e8b08a';g.fillRect(0,0,w,h);
+const skinTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#f0c39c';g.fillRect(0,0,w,h);
 for(let i=0;i<5200;i++){g.fillStyle=`rgba(${140+RI(0,90)},${80+RI(0,55)},${45+RI(0,35)},${R(.05,.22)})`;g.fillRect(R(0,w),R(0,h),1.6,1.6)}
 for(let i=0;i<26;i++){g.fillStyle='rgba(120,65,35,.5)';g.beginPath();g.arc(R(0,w),R(0,h),R(.8,2),0,7);g.fill()}},2);
 const weaveTex=ctex(256,256,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);
@@ -618,8 +618,8 @@ glass:new THREE.MeshStandardMaterial({color:0xffffff,metalness:0,roughness:.06,t
 velvet:new THREE.MeshLambertMaterial({color:0x35a08f,map:weaveTex}),
 velvet2:new THREE.MeshLambertMaterial({color:0xf2a65a,map:weaveTex}),
 marble:new THREE.MeshLambertMaterial({color:0xf3e5c8})};
-function skinMat(tone){return new THREE.MeshStandardMaterial({map:skinTex,color:tone,roughness:.52,envMapIntensity:.55})}
-function clothMat(c){return new THREE.MeshLambertMaterial({color:c,map:weaveTex})}
+function skinMat(tone){return new THREE.MeshPhysicalMaterial({map:skinTex,bumpMap:skinTex,bumpScale:.015,color:tone,roughness:.5,specularIntensity:.55,sheen:.5,sheenColor:0xffb08a,sheenRoughness:.6,clearcoat:.07,clearcoatRoughness:.6,envMapIntensity:.55})}
+function clothMat(c){return new THREE.MeshStandardMaterial({color:c,map:weaveTex,bumpMap:weaveTex,bumpScale:.02,roughness:.88,envMapIntensity:.35})}
 function teaMat(c){const col=new THREE.Color(c);return new THREE.MeshStandardMaterial({color:col,roughness:.12,emissive:col,emissiveIntensity:.42,envMapIntensity:.9,side:THREE.DoubleSide})}
 function mesh(geo,mat,x,y,z,parent){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=false;m.receiveShadow=true;if(parent)parent.add(m);return m}
 
@@ -710,28 +710,72 @@ mesh(new THREE.TorusGeometry(.17,.05,8,20),M.brass,.2,.24,0,trolley);
 const chain=mesh(new THREE.CylinderGeometry(.022,.022,1,6),M.brass,0,-.5,0,trolley);
 mergeStatic(trolley,[chain]);const hook=new THREE.Group();trolley.add(hook);
 mesh(new THREE.TorusGeometry(.13,.04,8,18),M.gold,0,0,0,hook);
-// ---------- guests (detailed procedural people) ----------
-const eyeMats={sclera:new THREE.MeshLambertMaterial({color:0xfff6ea}),
-pupil:new THREE.MeshBasicMaterial({color:0x0a0503})};
+// ---------- guests: detailed human people (character_3d_craft realism) ----------
+const eyeMats={sclera:new THREE.MeshStandardMaterial({color:0xf7efe2,roughness:.32,envMapIntensity:.7}),
+pupil:new THREE.MeshBasicMaterial({color:0x0a0503}),
+cornea:new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transparent:true,opacity:.16,clearcoat:1,envMapIntensity:1.8,depthWrite:false}),
+lash:new THREE.MeshStandardMaterial({color:0x140a04,roughness:.85}),
+nail:new THREE.MeshStandardMaterial({color:0xe6c3ae,roughness:.35,envMapIntensity:.6})};
 const irisCache={};
 function irisMat(c){if(!irisCache[c]){const hex='#'+c.toString(16).padStart(6,'0');
-irisCache[c]=new THREE.MeshLambertMaterial({map:ctex(64,64,(g2)=>{g2.fillStyle=hex;
-g2.beginPath();g2.arc(32,32,30,0,7);g2.fill();g2.fillStyle='#0a0503';
-g2.beginPath();g2.arc(32,32,14,0,7);g2.fill();g2.fillStyle='rgba(255,255,255,.9)';
-g2.beginPath();g2.arc(24,24,6,0,7);g2.fill()}),transparent:true})}return irisCache[c]}
+irisCache[c]=new THREE.MeshStandardMaterial({map:ctex(128,128,(g2)=>{g2.clearRect(0,0,128,128);
+g2.fillStyle=hex;g2.beginPath();g2.arc(64,64,60,0,7);g2.fill();
+// radial iris fibres + dark limbal ring
+for(let i=0;i<90;i++){const a=i/90*Math.PI*2;g2.strokeStyle=i%3?'rgba(255,220,170,.35)':'rgba(0,0,0,.45)';
+g2.lineWidth=1.6;g2.beginPath();g2.moveTo(64+Math.cos(a)*24,64+Math.sin(a)*24);
+g2.lineTo(64+Math.cos(a)*57,64+Math.sin(a)*57);g2.stroke()}
+g2.strokeStyle='rgba(10,5,2,.9)';g2.lineWidth=7;g2.beginPath();g2.arc(64,64,56,0,7);g2.stroke();
+g2.fillStyle='#070302';g2.beginPath();g2.arc(64,64,23,0,7);g2.fill();
+g2.fillStyle='rgba(255,255,255,.95)';g2.beginPath();g2.arc(46,44,8,0,7);g2.fill();
+g2.fillStyle='rgba(255,255,255,.5)';g2.beginPath();g2.arc(82,84,4,0,7);g2.fill()}),transparent:true,roughness:.25})}return irisCache[c]}
 function eye(skin,irisC){const g=new THREE.Group();
-const sc=mesh(new THREE.SphereGeometry(.085,14,10),eyeMats.sclera,0,0,0,g);sc.scale.set(1.15,.92,.62);
-mesh(new THREE.CircleGeometry(.048,16),irisMat(irisC),0,0,.052,g);
+// layered eye: veined sclera, fibred iris, pupil, clearcoat cornea, lid + lashes
+const sc=mesh(new THREE.SphereGeometry(.068,18,13),eyeMats.sclera,0,0,0,g);sc.scale.set(1.18,.9,.58);
+mesh(new THREE.CircleGeometry(.041,24),irisMat(irisC),0,0,.044,g);
+const cor=mesh(new THREE.SphereGeometry(.047,18,12),eyeMats.cornea,0,0,.028,g);cor.scale.set(1,1,.6);
+const lid=mesh(new THREE.SphereGeometry(.08,18,10,0,Math.PI*2,0,1.2),skin,0,.014,.002,g);
+lid.scale.set(1.2,.95,.68);lid.rotation.x=-.32;
+const lash=mesh(new THREE.TorusGeometry(.075,.01,6,24,Math.PI),eyeMats.lash,0,.004,.046,g);
+lash.scale.set(1.14,.8,1);
+const water=mesh(new THREE.TorusGeometry(.072,.006,6,24,Math.PI),new THREE.MeshStandardMaterial({color:0xc98a7a,roughness:.25}),0,-.002,.05,g);
+water.rotation.z=Math.PI;water.scale.set(1.1,.72,1);water.position.z=.044;
 return g}
-function hand(skin){const g=new THREE.Group();
-const palm=mesh(new THREE.SphereGeometry(.16,16,12),skin,0,0,0,g);palm.scale.set(.85,1.15,.45);
-[.11,.045,-.02,-.085].forEach((x,i)=>{let px=x,py=.16;const lens=[.13,.16,.15,.11][i];
-for(let s=0;s<3;s++){const f=mesh(new THREE.CapsuleGeometry(.032-s*.006,lens/3,3,8),skin,px,py+lens/6,0,g);
-f.rotation.x=-.35-s*.4;py+=lens/3;}});
-const th=mesh(new THREE.CapsuleGeometry(.04,.14,3,8),skin,.16,.02,.03,g);th.rotation.z=-.8;return g}
-function makeGuest(kind){ // 0 ghutra, 1 young man, 2 elder, 3 turban man — all male guests, no hijab
-const g=new THREE.Group();const skin=skinMat([0xffffff,0xe8c4a8,0xf5ddc4,0xd8a888][kind]);
-const robeC=[0xf7ecd7,0x2a9d8f,0x7fb6c9,0xe08a6d][kind];
+function hand(skin,side){const g=new THREE.Group();const sd=side||1;
+// palm with thenar (thumb) mound, knuckles, 3-segment tapered fingers, nails
+const palm=mesh(new THREE.SphereGeometry(.155,18,13),skin,0,0,0,g);palm.scale.set(.88,1.18,.46);
+const thenar=mesh(new THREE.SphereGeometry(.085,14,10),skin,sd*.085,-.07,.035,g);thenar.scale.set(.8,1.25,.62);
+const hypo=mesh(new THREE.SphereGeometry(.07,12,9),skin,-sd*.09,-.05,.03,g);hypo.scale.set(.75,1.2,.55);
+[.105,.038,-.03,-.095].forEach((x,i)=>{let px=x*sd,py=.155,pz=.01;const lens=[.125,.16,.145,.105][i];
+let curl=.14;
+for(let s=0;s<3;s++){const seg=lens/3,r=.031-s*.006;
+const f=mesh(new THREE.CapsuleGeometry(r,seg,3,10),skin,px,py+seg/2*Math.cos(curl),pz+seg/2*Math.sin(curl),g);
+f.rotation.x=-curl;
+mesh(new THREE.SphereGeometry(r*1.12,10,8),skin,px,py,pz,g); // knuckle
+py+=seg*Math.cos(curl);pz+=seg*Math.sin(curl);curl+=.3;
+if(s===2){const nail=mesh(new THREE.SphereGeometry(.026,10,8),eyeMats.nail,px,py,pz-.012,g);
+nail.scale.set(.85,1.15,.4);nail.rotation.x=-curl}}});
+// opposed thumb, two segments
+let tx=sd*.145,ty=-.03,tz=.045;
+for(let s=0;s<2;s++){const seg=.085-s*.015;
+const th=mesh(new THREE.CapsuleGeometry(.037-s*.007,seg,3,10),skin,tx+sd*seg*.32,ty+seg*.42,tz,g);
+th.rotation.z=-sd*.72;th.rotation.x=-.3;tx+=sd*seg*.64;ty+=seg*.84}
+const tnail=mesh(new THREE.SphereGeometry(.028,10,8),eyeMats.nail,tx,ty,tz-.01,g);tnail.scale.set(.85,1.15,.4);
+return g}
+function sph(mat,x,y,z,sx,sy,sz,parent,r){const m=mesh(new THREE.SphereGeometry(r||1,18,13),mat,x,y,z,parent);
+m.scale.set(sx,sy,sz);return m}
+function cap(mat,x,y,z,r,len,parent,rx,rz){const m=mesh(new THREE.CapsuleGeometry(r,len,5,13),mat,x,y,z,parent);
+if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;return m}
+function makeGuest(kind){ // 0 ghutra, 1 young man, 2 elder, 3 turban man — human men, no hijab
+const g=new THREE.Group();
+const P=[{tone:0xffffff,robe:0xf7ecd7,faceW:.86,jawW:.74,nose:1,brow:.03,beard:0x1c0f06,beardLen:.34,iris:0x3a1e08},
+{tone:0xe8c4a8,robe:0x2a9d8f,faceW:.82,jawW:.68,nose:.92,brow:.018,beard:0x140a04,beardLen:.1,iris:0x180b04},
+{tone:0xf5ddc4,robe:0x7fb6c9,faceW:.84,jawW:.7,nose:1.06,brow:.045,beard:0xcac2b4,beardLen:.58,iris:0x4a2c10},
+{tone:0xd8a888,robe:0xe08a6d,faceW:.9,jawW:.8,nose:1.1,brow:.038,beard:0x241105,beardLen:.42,iris:0x241105}][kind];
+const skin=skinMat(P.tone),robe=clothMat(P.robe);
+const robeDark=clothMat(new THREE.Color(P.robe).multiplyScalar(.82).getHex());
+const robeLight=clothMat(new THREE.Color(P.robe).multiplyScalar(1.1).getHex());
+const hairMat=new THREE.MeshStandardMaterial({color:P.beard,roughness:.92});
+const lipMat=new THREE.MeshStandardMaterial({color:kind===2?0x8a5a4e:0x9a5a48,roughness:.42,envMapIntensity:.5});
 // sofa cushion behind
 const sofa=new THREE.Group();g.add(sofa);
 mesh(new THREE.BoxGeometry(2.5,2.6,.55),M.velvet,0,1.15,-.62,sofa);
@@ -739,71 +783,140 @@ mesh(new THREE.BoxGeometry(1.5,1.1,.3),M.velvet2,0,.55,-.3,sofa);
 mesh(new THREE.CylinderGeometry(.34,.34,2.5,14),M.gold,0,2.55,-.62,sofa).rotation.z=Math.PI/2;
 [-1.28,1.28].forEach(x=>mesh(new THREE.CapsuleGeometry(.3,1.1,6,14),M.velvet,x,.75,-.25,sofa));
 for(let i=0;i<6;i++)mesh(new THREE.SphereGeometry(.05,8,6),M.gold,-.9+i*.36,2.1,-.32,sofa);
-// torso (seated)
-const torsoPts=[[0,0],[.78,.05],[.72,.7],[.58,1.35],[.5,1.8],[.3,2.05],[0,2.1]].map(p=>new THREE.Vector2(p[0],p[1]));
-const torso=mesh(new THREE.LatheGeometry(torsoPts,24),clothMat(robeC),0,-.35,0,g);torso.scale.z=.78;
-if(kind!==1){ // thobe placket + buttons
-mesh(new THREE.BoxGeometry(.07,1.5,.05),clothMat(0xd9c9a8),0,.85,.47,g);
-for(let i=0;i<4;i++)mesh(new THREE.SphereGeometry(.035,10,8),M.gold,0,1.35-i*.3,.5,g);}
-else{ // young man's shirt collar + pocket
-mesh(new THREE.TorusGeometry(.3,.06,8,20),clothMat(0x238276),0,1.72,.22,g).rotation.x=1.2;
-const pocket=mesh(new THREE.BoxGeometry(.26,.3,.04),clothMat(0x35b39f),-.3,1.02,.5,g);pocket.rotation.x=-.08;
-mesh(new THREE.SphereGeometry(.035,10,8),M.gold,-.3,1.14,.53,g);}
-// arms bent, hands holding a cup
+// seated human torso: ribcage, sloped shoulders, cloth folds, lap + knees
+const torsoPts=[[0,0],[.8,.04],[.74,.55],[.6,1.15],[.56,1.55],[.42,1.9],[.24,2.06],[0,2.1]].map(p=>new THREE.Vector2(p[0],p[1]));
+const torso=mesh(new THREE.LatheGeometry(torsoPts,26),robe,0,-.35,0,g);torso.scale.z=.76;
+[-1,1].forEach(sd=>{ // trapezius + deltoid shoulder mass
+const tr=cap(robe,sd*.36,1.62,-.02,.17,.42,g,0,sd*1.15);tr.scale.z=.8;
+sph(robe,sd*.58,1.44,.02,.24,.27,.24,g);
+// lap: thigh forward to knee, shoe below
+const th=cap(robe,sd*.34,-.18,.42,.24,.62,g,Math.PI/2-.18,0);
+sph(robe,sd*.36,-.3,.82,.25,.24,.25,g);
+const shoe=sph(new THREE.MeshStandardMaterial({color:0x4a2e1c,roughness:.55}),sd*.38,-.78,.78,.17,.11,.34,g);});
+// vertical cloth pleats down the robe front
+for(let i=-3;i<=3;i++){if(!i)continue;const x=i*.17;
+cap(i%2?robeDark:robeLight,x,.55,.5-Math.abs(i)*.045,.028,1.15,g,.06,i*.05)}
+const sash=mesh(new THREE.TorusGeometry(.66,.075,10,30),clothMat(kind===1?0x1f7a6e:0xc9973f),0,.28,0,g);
+sash.rotation.x=Math.PI/2;sash.scale.set(1,.76,1);
+if(kind!==1){ // thobe placket + pearl buttons + collar
+mesh(new THREE.BoxGeometry(.075,1.45,.05),robeLight,0,.92,.46,g);
+for(let i=0;i<4;i++)sph(M.gold,0,1.42-i*.3,.5,.037,.037,.03,g);
+const col=mesh(new THREE.TorusGeometry(.21,.045,8,22),robeLight,0,1.78,.1,g);col.rotation.x=1.25;}
+else{ // young man's shirt collar, placket, pocket
+const col=mesh(new THREE.TorusGeometry(.24,.055,8,22),robeDark,0,1.74,.16,g);col.rotation.x=1.2;
+mesh(new THREE.BoxGeometry(.06,1.2,.045),robeDark,0,.95,.47,g);
+for(let i=0;i<3;i++)sph(M.gold,0,1.35-i*.34,.5,.033,.033,.028,g);
+const pocket=mesh(new THREE.BoxGeometry(.26,.3,.04),robeLight,-.3,1.05,.48,g);pocket.rotation.x=-.08;
+sph(M.gold,-.3,1.17,.51,.035,.035,.03,g);}
+// arms: upper arm, elbow, cuffed forearm, detailed hand resting forward
 const arms=[];
-[-1,1].forEach(sd=>{const sh=new THREE.Group();sh.position.set(sd*.52,1.42,.05);g.add(sh);
-const up=mesh(new THREE.CapsuleGeometry(.19,.62,6,14),clothMat(robeC),0,-.38,0,sh);
-const el2=new THREE.Group();el2.position.set(0,-.78,0);sh.add(el2);
-mesh(new THREE.CapsuleGeometry(.15,.5,6,14),clothMat(robeC),0,-.3,.1,el2);
-const hd=hand(skin);hd.position.set(-sd*.12,-.62,.34);hd.rotation.set(-1.1,0,sd*.5);el2.add(hd);
-sh.rotation.set(-.5,0,sd*.42);el2.rotation.x=-1.05;arms.push(sh);});
-// head
-const headG=new THREE.Group();headG.position.set(0,2.28,0);g.add(headG);
-mesh(new THREE.CylinderGeometry(.17,.2,.34,14),skin,0,-.42,0,headG);
-const skull=mesh(new THREE.SphereGeometry(.46,18,13),skin,0,0,0,headG);skull.scale.set(.88,1.06,.94);
-const jaw=mesh(new THREE.SphereGeometry(.34,18,13),skin,0,-.3,.07,headG);jaw.scale.set(.82,.8,.85);
-[-1,1].forEach(sd=>{const ch=mesh(new THREE.SphereGeometry(.15,16,12),skin,sd*.24,-.14,.3,headG);ch.scale.set(1,.8,.7);
-const ear=mesh(new THREE.SphereGeometry(.1,12,10),skin,sd*.41,-.02,0,headG);ear.scale.set(.4,.8,.6);});
-const nose=mesh(new THREE.ConeGeometry(.085,.3,14),skin,0,-.08,.44,headG);nose.rotation.x=1.85;nose.scale.z=.8;
-mesh(new THREE.SphereGeometry(.07,12,10),skin,0,-.2,.45,headG).scale.set(1.25,.7,.8);
-const eyesG=new THREE.Group();eyesG.position.set(0,.06,.4);headG.add(eyesG);const eyes=[eyesG];
-[-1,1].forEach(sd=>{const e=eye(skin,[0x3a1e08,0x180b04,0x4a2c10,0x241105][kind]);e.position.set(sd*.165,0,0);eyesG.add(e);
-const brow=mesh(new THREE.TorusGeometry(.11,.026,6,16,Math.PI*.8),new THREE.MeshStandardMaterial({color:kind===2?0xb8b0a4:0x180b04,roughness:.9}),sd*.165,.21,.42,headG);
-brow.rotation.z=.25;brow.scale.set(1.15,.55,1);});
-const lips=mesh(new THREE.TorusGeometry(.1,.032,8,20),new THREE.MeshStandardMaterial({color:0x9a5a48,roughness:.45}),0,-.36,.4,headG);
-lips.scale.set(1.25,.55,.6);
-if(kind!==1){ // beard of strand cones
-const beardMat=new THREE.MeshStandardMaterial({color:kind===2?0xcac2b4:0x1c0f06,roughness:.95});
-for(let i=0;i<14;i++){const a=R(-1.05,1.05),len=R(.22,kind===2?.62:.4);
-const s=mesh(new THREE.ConeGeometry(.035,len,6),beardMat,Math.sin(a)*.3,-.42-Math.cos(a)*.08,.3-Math.abs(Math.sin(a))*.14,headG);
-s.rotation.x=Math.PI+R(-.16,.16);s.rotation.z=R(-.14,.14);}
-const mo=mesh(new THREE.TorusGeometry(.13,.04,8,18,Math.PI),beardMat,0,-.29,.42,headG);mo.rotation.x=Math.PI;mo.scale.set(1.2,.6,.7);}
-if(kind===0){ // ghutra + agal
-const gh=mesh(new THREE.SphereGeometry(.52,28,20,0,Math.PI*2,0,1.85),clothMat(0xf7f2e4),0,.1,-.03,headG);gh.scale.set(.95,1.05,1);
-const drape=mesh(new THREE.CylinderGeometry(.5,.62,.85,24,1,true),clothMat(0xf1e9d6),0,-.28,-.14,headG);drape.material.side=THREE.DoubleSide;
-mesh(new THREE.TorusGeometry(.43,.045,10,28),new THREE.MeshStandardMaterial({color:0x14100c,roughness:.7}),0,.38,.02,headG).rotation.x=Math.PI/2-.18;}
-if(kind===1){ // young man: curly hair + backwards cap, light stubble
-const hairMat=new THREE.MeshStandardMaterial({color:0x140a04,roughness:.95});
-const cap=mesh(new THREE.SphereGeometry(.48,26,18,0,Math.PI*2,0,1.55),hairMat,0,.1,-.06,headG);cap.scale.set(.9,1,0.96);
-for(let i=0;i<14;i++){const a=R(-2.6,.6),rr=R(.3,.44);
-mesh(new THREE.SphereGeometry(R(.07,.11),10,8),hairMat,Math.sin(a)*rr,.34+Math.cos(a)*.1,-.05+Math.cos(a)*rr*.7,headG)}
-const hat=mesh(new THREE.SphereGeometry(.5,26,16,0,Math.PI*2,0,1.25),clothMat(0x9e4a3a),0,.18,-.02,headG);hat.scale.set(.92,.82,.98);
-const brim=mesh(new THREE.CylinderGeometry(.34,.38,.05,20),clothMat(0x84402f),0,.3,-.52,headG);brim.scale.z=1.5;
-mesh(new THREE.SphereGeometry(.07,10,8),M.gold,0,.58,-.02,headG);
-for(let i=0;i<16;i++){const a=R(-.9,.9);
-mesh(new THREE.ConeGeometry(.022,R(.08,.14),5),hairMat,Math.sin(a)*.29,-.44,.3-Math.abs(Math.sin(a))*.12,headG).rotation.x=Math.PI}}
-if(kind===3){ // wrapped turban with knot + tail
-const turbanMat=clothMat(0xe8dcc0);
-for(let i=0;i<3;i++){const ring2=mesh(new THREE.TorusGeometry(.44-i*.035,.13,12,30),turbanMat,0,.34+i*.17,-.03,headG);
-ring2.rotation.x=Math.PI/2+(i-1)*.1;ring2.scale.set(.92,1,1)}
-mesh(new THREE.SphereGeometry(.16,14,10),turbanMat,.3,.72,-.05,headG);
+[-1,1].forEach(sd=>{const sh=new THREE.Group();sh.position.set(sd*.6,1.46,.04);g.add(sh);
+cap(robe,0,-.36,0,.175,.52,sh); // upper arm in sleeve
+sph(robe,0,-.74,.02,.155,.155,.155,sh); // elbow
+const el2=new THREE.Group();el2.position.set(0,-.76,.02);sh.add(el2);
+cap(robe,0,-.2,.05,.145,.3,el2); // sleeve to cuff
+const cuff=mesh(new THREE.CylinderGeometry(.155,.165,.14,16),robeLight,0,-.42,.1,el2);cuff.rotation.x=.22;
+cap(skin,0,-.56,.16,.105,.22,el2,.25,0); // wrist/forearm skin
+const hd=hand(skin,sd);hd.position.set(-sd*.05,-.72,.26);hd.rotation.set(-.72,sd*.25,sd*.3);hd.scale.setScalar(.88);el2.add(hd);
+sh.rotation.set(-.16,0,sd*.38);el2.rotation.x=-.82;arms.push(sh);});
+// ---------- human head: skull, brow, cheekbones, jaw, chin ----------
+const headG=new THREE.Group();headG.position.set(0,2.3,0);g.add(headG);
+const neck=mesh(new THREE.CylinderGeometry(.155,.2,.42,16),skin,0,-.46,-.02,headG);
+sph(skin,0,-.5,.13,.07,.09,.06,headG); // Adam's apple
+[-1,1].forEach(sd=>cap(skin,sd*.13,-.48,.1,.045,.3,headG,.15,sd*.35)); // neck cords
+sph(skin,0,.03,-.03,P.faceW*.46,.5,.44,headG); // cranium
+sph(skin,0,.22,.16,P.faceW*.4,.3,.3,headG); // forehead plane
+[-1,1].forEach(sd=>{sph(skin,sd*P.faceW*.36,.12,.12,.14,.24,.2,headG); // temples
+sph(skin,sd*.26,-.1,.28,.15,.11,.12,headG); // cheekbones
+sph(skin,sd*.22,-.24,.24,.125,.115,.09,headG); // cheeks
+sph(skin,sd*P.jawW*.34,-.38,.08,.13,.16,.14,headG); // jaw angles
+// ears with inner ear, brow-to-nose-base span
+const ear=sph(skin,sd*P.faceW*.47,-.04,-.02,.055,.13,.09,headG);
+sph(new THREE.MeshStandardMaterial({color:0xc98a72,roughness:.6}),sd*P.faceW*.5,-.04,.01,.028,.075,.05,headG);});
+sph(skin,0,-.34,.1,P.jawW*.36,.27,.3,headG); // jaw mass tapering to chin
+sph(skin,0,-.52,.22,.13,.1,.12,headG); // chin
+const browRidge=sph(skin,0,.16,.34,.29,.075,.09,headG); // brow ridge over sockets
+[-1,1].forEach(sd=>sph(skin,sd*.165,.05,.32,.125,.105,.06,headG)); // eye sockets
+// nose: bridge, tip, wings, nostrils
+cap(skin,0,-.03,.44,.052*P.nose,.24,headG,.38,0);
+sph(skin,0,-.18,.49,.08*P.nose,.075,.085,headG);
+[-1,1].forEach(sd=>{sph(skin,sd*.075*P.nose,-.2,.43,.05,.045,.05,headG);
+sph(new THREE.MeshStandardMaterial({color:0x5a3423,roughness:.8}),sd*.04,-.225,.48,.028,.018,.02,headG);});
+cap(skin,0,-.27,.42,.02,.05,headG,.2,0); // philtrum
+// lips: fuller lower lip, mouth line, corners under the pupils
+sph(lipMat,0,-.335,.425,.12,.04,.06,headG);
+sph(lipMat,0,-.39,.43,.105,.048,.065,headG);
+mesh(new THREE.BoxGeometry(.18,.014,.02),new THREE.MeshStandardMaterial({color:0x6e3a2c,roughness:.7}),0,-.365,.465,headG);
+[-1,1].forEach(sd=>sph(lipMat,sd*.115,-.36,.4,.03,.026,.03,headG));
+// asymmetry mole (symmetry reads CG)
+sph(new THREE.MeshStandardMaterial({color:0x4a2a16,roughness:.8}),kind%2?.27:-.29,-.2,.34,.02,.02,.014,headG);
+if(kind===2){ // elder forehead + smile wrinkles
+const wr=new THREE.MeshStandardMaterial({color:0xc9a07e,roughness:.8});
+for(let i=0;i<3;i++){const w=mesh(new THREE.TorusGeometry(.24-i*.03,.008,5,24,Math.PI*.85),wr,0,.3+i*.07,.38-i*.015,headG);
+w.rotation.z=Math.PI*.075;w.scale.set(1.15,.5,1)}
+[-1,1].forEach(sd=>cap(wr,sd*.16,-.3,.38,.008,.12,headG,.3,sd*.5));}
+// eyes at half head height, one eye-width apart; brows above
+const eyesG=new THREE.Group();eyesG.position.set(0,.05,.375);headG.add(eyesG);const eyes=[eyesG];
+[-1,1].forEach(sd=>{const e=eye(skin,P.iris);e.position.set(sd*.165,0,0);eyesG.add(e);
+// brow: tapered strand bar, slight asymmetry
+const brow=cap(hairMat,sd*.17,.2+(sd>0?.008:0),.41,P.brow*.68,.16,headG,0,Math.PI/2+sd*.14);
+brow.scale.z=.55;
+for(let i=0;i<7;i++)cap(hairMat,sd*(.09+i*.026),.19+i*.004,.445,.007,.05,headG,.5,Math.PI/2+sd*.3);});
+// beard: volume mass + layered strands + moustache wings (young = stubble)
+if(kind!==1){
+sph(hairMat,0,-.56,.1,.28,.32,.23,headG);
+for(let i=0;i<52;i++){const a=R(-1.15,1.15),row=R(0,1);
+const len=P.beardLen*R(.65,1.25)*(1-Math.abs(a)*.25);
+const s=mesh(new THREE.ConeGeometry(.038,len,6),hairMat,
+Math.sin(a)*.3,-.5-row*.12-Math.cos(a)*.05,.3-Math.abs(Math.sin(a))*.16+row*.02,headG);
+s.rotation.x=Math.PI+R(-.14,.2);s.rotation.z=R(-.16,.16)-a*.18;}
+[-1,1].forEach(sd=>{const mo=cap(hairMat,sd*.085,-.295,.455,.03,.12,headG,.25,Math.PI/2+sd*.5);mo.scale.z=.6;
+cap(hairMat,sd*.36,-.22,.12,.05,.3,headG,.1,sd*.12);});} // sideburns
+else{
+const stub=new THREE.MeshStandardMaterial({color:P.beard,roughness:.95,transparent:true,opacity:.16});
+sph(stub,0,-.48,.12,.27,.23,.22,headG);
+for(let i=0;i<26;i++){const a=R(-1,1);
+mesh(new THREE.ConeGeometry(.018,R(.05,.1),5),hairMat,Math.sin(a)*.28,-.46-Math.cos(a)*.06,.3-Math.abs(Math.sin(a))*.14,headG).rotation.x=Math.PI}}
+if(kind===0){ // ghutra with fold strips + double agal, side drapes
+const ghMat=clothMat(0xf7f2e4),ghDark=clothMat(0xe4d8bc);
+const gh=sph(ghMat,0,.14,-.05,.46,.5,.48,headG);
+[-1,1].forEach(sd=>{const dr=sph(ghMat,sd*.44,-.3,-.08,.13,.52,.3,headG);
+for(let i=0;i<3;i++)cap(ghDark,sd*.5,-.3,-.2+i*.14,.02,.8,headG,.06,sd*.05);});
+sph(ghMat,0,-.25,-.4,.42,.55,.14,headG); // back drape
+for(let i=0;i<5;i++){const a=-.7+i*.35;cap(ghDark,Math.sin(a)*.4,.42,Math.cos(a)*.3-.05,.018,.5,headG,1.1,a)}
+[0,.07].forEach(dy=>{const ag=mesh(new THREE.TorusGeometry(.42,.04,10,32),new THREE.MeshStandardMaterial({color:0x14100c,roughness:.65}),0,.4+dy,.01,headG);
+ag.rotation.x=Math.PI/2-.16;});}
+if(kind===1){ // young man: chunked curly hair with fringe strands + backwards cap
+sph(hairMat,0,.2,-.1,.42,.42,.44,headG);
+for(let i=0;i<26;i++){const a=R(-2.7,.7),rr=R(.28,.43);
+sph(hairMat,Math.sin(a)*rr,.36+Math.cos(a)*.14,-.08+Math.cos(a)*rr*.72,R(.06,.105),R(.06,.1),R(.06,.105),headG)}
+for(let i=0;i<11;i++){const x=-.3+i*.06; // fringe strands on the hairline
+cap(hairMat,x,.34-Math.abs(i-5)*.012,.36,.02,.14,headG,.55,(i-5)*.06)}
+[-1,1].forEach(sd=>cap(hairMat,sd*.38,.02,.08,.055,.3,headG,.08,sd*.1)); // side hair
+const hat=sph(clothMat(0x9e4a3a),0,.3,-.04,.45,.34,.47,headG);
+for(let i=0;i<4;i++){const seam=mesh(new THREE.TorusGeometry(.44,.012,5,28,Math.PI),clothMat(0x84402f),0,.3,-.04,headG);
+seam.rotation.y=i*Math.PI/4;seam.rotation.x=0;seam.scale.set(1,.78,1)}
+const brim=mesh(new THREE.CylinderGeometry(.32,.37,.045,22),clothMat(0x84402f),0,.34,-.55,headG);brim.scale.z=1.55;
+sph(M.gold,0,.64,-.04,.06,.05,.06,headG);}
+if(kind===3){ // wrapped turban: layered wraps, fold strips, knot + tail
+const turbanMat=clothMat(0xe8dcc0),turbanDark=clothMat(0xd8c8a4);
+for(let i=0;i<3;i++){const ring2=mesh(new THREE.TorusGeometry(.43-i*.035,.125,13,32),i%2?turbanDark:turbanMat,0,.36+i*.16,-.03,headG);
+ring2.rotation.x=Math.PI/2+(i-1)*.09;ring2.scale.set(.94,1,1)}
+for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
+cap(turbanDark,Math.sin(a)*.42,.5,Math.cos(a)*.42-.03,.02,.42,headG,Math.cos(a)*.7,Math.sin(a)*.7)}
+sph(turbanMat,.3,.74,-.05,.15,.13,.14,headG);
 const tail=mesh(new THREE.BoxGeometry(.2,.85,.06),turbanMat,-.46,-.05,-.18,headG);tail.rotation.z=.12;
-mesh(new THREE.TorusGeometry(.44,.03,8,30),M.gold,0,.3,-.03,headG).rotation.x=Math.PI/2;}
-if(kind===2){ // elder cap + glasses
-mesh(new THREE.CylinderGeometry(.42,.46,.3,24),clothMat(0xe8dcc2),0,.42,-.02,headG);
-mesh(new THREE.TorusGeometry(.44,.035,8,28),M.gold,0,.28,-.02,headG).rotation.x=Math.PI/2;
-[-1,1].forEach(sd=>{const gl2=mesh(new THREE.TorusGeometry(.13,.016,6,22),M.gold,sd*.165,.06,.47,headG);});
-mesh(new THREE.BoxGeometry(.12,.025,.025),M.gold,0,.08,.47,headG);}
+cap(turbanDark,-.46,-.05,-.14,.018,.8,headG,0,.12);
+mesh(new THREE.TorusGeometry(.44,.028,8,32),M.gold,0,.3,-.03,headG).rotation.x=Math.PI/2;}
+if(kind===2){ // elder embroidered cap + glasses with temple arms
+mesh(new THREE.CylinderGeometry(.4,.45,.3,26),clothMat(0xe8dcc2),0,.44,-.02,headG);
+sph(clothMat(0xe8dcc2),0,.58,-.02,.4,.12,.42,headG);
+mesh(new THREE.TorusGeometry(.44,.035,8,30),M.gold,0,.3,-.02,headG).rotation.x=Math.PI/2;
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
+sph(M.gold,Math.sin(a)*.43,.44,Math.cos(a)*.43-.02,.022,.022,.022,headG)}
+[-1,1].forEach(sd=>{mesh(new THREE.TorusGeometry(.125,.015,6,26),M.gold,sd*.165,.05,.47,headG);
+cap(M.gold,sd*.3,.1,.24,.011,.42,headG,Math.PI/2,0);}); // temple arm to ear
+mesh(new THREE.BoxGeometry(.12,.022,.022),M.gold,0,.08,.47,headG);}
 g.userData={headG,eyes,arms,torso,ph:R(0,9),bounce:0,shake:0};
 return g}
 const guests=[];
@@ -980,16 +1093,16 @@ u.sloshVel+=(-46*u.slosh-3.2*u.sloshVel)*dt;u.slosh+=u.sloshVel*dt;
 u.tea.rotation.z=clamp(u.slosh,-.3,.3);u.tea.rotation.x=clamp(u.slosh*.6,-.2,.2)}
 function beamY(){return Math.max(5.25,topY()+4.15)}
 function newOrder(){perfectsOrder=0;leanWarned=false;hurryWarned=false;serving=false;
-const teaCount=Math.min(3+level,8);order=[];
+// Basim's rule: every guest orders exactly two things — one tea + one sweet
 const nColors=Math.min(4+Math.floor(level/2),6);
-for(let i=0;i<teaCount;i++)order.push({type:'tea',color:RI(0,nColors-1)});
-sweetKind=RI(0,4);order.push({type:'sweet',kind:sweetKind}); // the sweet crowns the tower
+sweetKind=RI(0,4);
+order=[{type:'tea',color:RI(0,nColors-1)},{type:'sweet',kind:sweetKind}];
 orderIdx=0;
-// deliver in time or lose: generous per-item budget, tighter each level
-orderTimeMax=Math.round(order.length*(9.5-Math.min(level,7)*.55)+10);orderTime=orderTimeMax;heat=100;
+// deliver in time or lose: short timer per guest, tighter each level
+orderTimeMax=Math.max(8,16-(level-1));orderTime=orderTimeMax;heat=100;
 let ng=RI(0,3);if(ng===guestIdx)ng=(ng+1+RI(0,2))%4;guestIdx=ng;placeMarker();guests[guestIdx].userData.bounce=1;
 speech('☕+'+SWEETS.ico[sweetKind]);refreshChoices();updateHUD()}
-function addTime(sec){orderTime=clamp(orderTime+sec,0,orderTimeMax+15);heat=clamp(orderTime/orderTimeMax*100,0,100)}
+function addTime(sec){orderTime=clamp(orderTime+sec,0,orderTimeMax+4);heat=clamp(orderTime/orderTimeMax*100,0,100)}
 function refreshChoices(){const need=order[orderIdx];
 choices=[need,order[orderIdx+1],order[orderIdx+2]].filter(c=>c!==undefined);selChoice=0;
 renderChoices();loadSwing(need)} // one-button: cup is always the guest's next colour; skill = timing + balance
@@ -1007,19 +1120,19 @@ if(goldenNext){swingCup.scale.setScalar(1.18);
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffd94d,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
 halo.scale.setScalar(2.6);halo.position.y=.55;swingCup.add(halo)}}
 function heatLbl(){const secs=Math.max(0,Math.ceil(orderTime));
-return '⏱ '+secs+'s'+(orderTime<10?' ⚠':'')}
+return '⏱ '+secs+'s'+(orderTime<=5?' ⚠':'')}
 function updateHUD(){el('level').textContent=level;el('score').textContent=score;el('guests').textContent=served;
 heat=clamp(orderTime/orderTimeMax*100,0,100);
 el('heat').style.width=heat+'%';
-el('heat').style.background=orderTime<10?'linear-gradient(90deg,#c0392b,#e76f51)':'';
+el('heat').style.background=orderTime<=5?'linear-gradient(90deg,#c0392b,#e76f51)':'';
 el('heatLbl').textContent=heatLbl();
-el('heatLbl').style.color=orderTime<10?'#c0392b':'';
-const need=order[orderIdx],teaCount=order.filter(o=>o.type==='tea').length;
+el('heatLbl').style.color=orderTime<=5?'#c0392b':'';
+const need=order[orderIdx];
 const seq=order.map((o,i)=>o.type==='sweet'
 ?`<span class="sdot sweet ${i<orderIdx?'done':i===orderIdx?'next':''}">${SWEETS.ico[o.kind]}</span>`
 :`<span class="sdot ${i<orderIdx?'done':i===orderIdx?'next':''}" style="background:${CSS[o.color]}"></span>`).join('');
 el('order').innerHTML=
-`<div class="ordTop"><span>☕×${teaCount} + ${SWEETS.ico[sweetKind]} ${GUESTS[lang][guestIdx]} ${T[lang].wants}</span><span class="ordProg ${orderTime<10?'low':''}">⏱ ${Math.max(0,Math.ceil(orderTime))}s</span></div>`+
+`<div class="ordTop"><span>☕ + ${SWEETS.ico[sweetKind]} ${GUESTS[lang][guestIdx]} ${T[lang].wants}</span><span class="ordProg ${orderTime<=5?'low':''}">⏱ ${Math.max(0,Math.ceil(orderTime))}s</span></div>`+
 (need!==undefined?`<div class="ordBot"><span class="nextChip" style="background:${need.type==='sweet'?'#c98a3e':CSS[need.color]}"><span class="cupIco"></span>${T[lang].next}: ${itemName(need)}</span><span class="seq">${seq}</span><span class="ordProg">${Math.min(orderIdx,order.length)}/${order.length}</span></div>`:'')}
 function toast(txt){const t=el('toast');t.textContent=txt;t.classList.add('show');
 clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1400)}
@@ -1037,7 +1150,7 @@ const impact=await addBody(cup,{x:vx,y:0,z:0,az:hook.rotation.z*1.6},{floorY:lan
 dropping=false;
 const off=cup.position.x-tx,aoff=Math.abs(off);
 if(aoff>.62){ // missed the tower: keep falling with its momentum, bounce on tray/floor, tumble to rest
-sfx.fall();combo=0;goldenNext=false;addTime(-3);toast(T[lang].miss+' −3s');
+sfx.fall();combo=0;goldenNext=false;addTime(-2);toast(T[lang].miss+' −2s');
 guests.forEach(g=>g.userData.shake=1);
 burst(cup.position.x,landY+.5,cup.position.z,itemHex(item),26,2.2,1.6);
 addBody(cup,{x:vx*.8,y:impact*.32,z:1.1,ax:3.4,az:-vx*1.8},{bounce:.38,windy:true})
@@ -1081,7 +1194,7 @@ updateHUD();
 if(orderIdx>=order.length){await serveTower();return}
 checkHeat();if(playing)refreshChoices()}
 async function collapse(){if(busy||!stack.length)return;busy=true;sfx.collapse();comboPop(T[lang].collapse);
-addTime(-6);toast('−6s ⏱');combo=0;guests.forEach(g=>g.userData.shake=1.4);
+addTime(-4);toast('−4s ⏱');combo=0;guests.forEach(g=>g.userData.shake=1.4);
 camShake=.22;
 const cups=stack.map(s=>s.cup),dir=Math.sign(lean)||1,omega=leanVel;
 stack=[];const lean0=lean;lean=0;leanVel=0;wobble=0;
@@ -1093,8 +1206,8 @@ ax:R(2,5),az:-dir*R(2.5,5.5)},{bounce:.34,windy:true})
 .then(()=>tween(.5,k=>c.scale.setScalar(1-k),x=>x).then(()=>scene.remove(c)))}));
 towerG.rotation.z=0;busy=false;updateHUD();checkHeat();if(playing)refreshChoices()}
 async function serveTower(){busy=true;serving=true;sfx.serve();served++;const host0=guests[guestIdx];
-const stars=perfectsOrder>=Math.ceil(order.length*.6)?3:perfectsOrder>=2?2:1;
-const bonus=(150+level*40+Math.round(orderTime)*8)*stars;score+=bonus;comboPop(T[lang].served+' '+'★'.repeat(stars));
+const stars=perfectsOrder>=2?3:perfectsOrder>=1?2:1;
+const bonus=(80+level*25+Math.round(orderTime)*10)*stars;score+=bonus;comboPop(T[lang].served+' '+'★'.repeat(stars));
 COLORS.forEach((c,i)=>setTimeout(()=>burst(host0.position.x,2.6,-3.6,c,34,2.6,2.8),i*90));scorePop('+'+bonus,innerWidth/2,innerHeight*.36);
 const host=guests[guestIdx];host.userData.bounce=1.6;
 const cups=stack.map(s=>s.cup);stack=[];lean=0;leanVel=0;wobble=0;
@@ -1129,8 +1242,8 @@ el('over').classList.add('hidden');el('menu').classList.remove('hidden');applyLa
 function showAd(done){el('adBox').classList.remove('hidden');let n=3;el('adCount').textContent=n;
 const iv=setInterval(()=>{n--;el('adCount').textContent=Math.max(n,0);
 if(n<=0){clearInterval(iv);el('adBox').classList.add('hidden');done()}},650)}
-el('adHeat').onclick=()=>{if(!playing)return;showAd(()=>{addTime(20);updateHUD();toast('+20s ⏱')})};
-el('adRevive').onclick=()=>showAd(()=>{el('over').classList.add('hidden');orderTime=Math.max(orderTime,20);hurryWarned=false;playing=true;refreshChoices();updateHUD()});
+el('adHeat').onclick=()=>{if(!playing)return;showAd(()=>{addTime(10);updateHUD();toast('+10s ⏱')})};
+el('adRevive').onclick=()=>showAd(()=>{el('over').classList.add('hidden');orderTime=Math.max(orderTime,10);hurryWarned=false;playing=true;refreshChoices();updateHUD()});
 // ---------- language ----------
 function applyLang(){const t=T[lang];document.documentElement.lang=lang;
 document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -1160,10 +1273,10 @@ for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];tw.t+=dt;const k=clamp(tw
 tw.fn(tw.ease(k),dt);if(k>=1){tweens.splice(i,1);tw.res()}}
 // heat drain
 if(playing&&!serving){orderTime-=dt;
-if(orderTime<10&&!hurryWarned&&orderTime>0){hurryWarned=true;speech(T[lang].hurry);sfx.wrong()}
+if(orderTime<=5&&!hurryWarned&&orderTime>0){hurryWarned=true;speech(T[lang].hurry);sfx.wrong()}
 if(orderTime<=0){orderTime=0;gameOver()}
 heatTick+=dt;if(heatTick>.2){heatTick=0;updateHUD()}}
-markerCone.material.emissive.set(orderTime<10&&playing?0xff2a1f:0xff9a1f);
+markerCone.material.emissive.set(orderTime<=5&&playing?0xff2a1f:0xff9a1f);
 // wind gusts at higher levels
 windT-=dt;
 if(playing&&level>=3&&windT<-R(6,11)){windT=R(1.6,2.6);wind=(Math.random()<.5?-1:1)*R(.7,1.3);toast(T[lang].wind)}
@@ -1227,8 +1340,10 @@ g.position.y=-.72+Math.sin(t*1.5+u.ph)*.035+(u.bounce>0?Math.abs(Math.sin((1.4-u
 u.headG.rotation.y=Math.sin(t*.55+u.ph)*.34+clamp(swingX*.05,-.2,.2);
 u.headG.rotation.z=Math.sin(t*.8+u.ph)*.05+(u.shake>0?Math.sin(t*26)*.13*u.shake:0);
 u.headG.rotation.x=.1+Math.sin(t*.7+u.ph)*.06-(u.bounce>0?.16*u.bounce:0);
-const blink=(t*.42+u.ph)%3.1<.11?.12:1;u.eyes.forEach(e=>e.scale.y=blink);
-u.arms.forEach((a,ai)=>{a.rotation.x=-.5-(u.bounce>0?u.bounce*1.5:0)+Math.sin(t*1.5+u.ph+ai)*.05});
+const blink=(t*.42+u.ph)%3.1<.11?.12:1;u.eyes.forEach(e=>{e.scale.y=blink;
+e.position.x=clamp(swingX*.014,-.035,.035)+Math.sin(t*2.3+u.ph*3)*.006});
+u.headG.position.y=2.3+Math.sin(t*1.5+u.ph)*.018;
+u.arms.forEach((a,ai)=>{a.rotation.x=-.16-(u.bounce>0?u.bounce*.85:0)+Math.sin(t*1.5+u.ph+ai)*.05});
 if(u.bounce>0)u.bounce=Math.max(0,u.bounce-dt*.85);
 if(u.shake>0)u.shake=Math.max(0,u.shake-dt*1.4);});
 // lanterns sway + flicker
@@ -1272,10 +1387,10 @@ dropPerfect:async()=>{renderChoices();loadSwing(order[orderIdx]); // align swing
 for(let i=0;i<400;i++){const x=Math.sin(swingPhase)*swingAmp();
 if(Math.abs(x+swingVel()*.34*.51-topX())<.06)break;await wait(.02)}await dropCup();await wait(.4)}};
 if(location.search.includes('shot')){startGame();
-for(let i=0;i<4;i++){const c=makeItem(order[i]);c.position.set(R(-.06,.06),i*CUP_H,0);
-towerG.add(c);stack.push({cup:c,x:c.position.x,z:0,color:order[i].color??-1,item:order[i]})}orderIdx=4;refreshChoices();updateHUD()}
+const c=makeItem(order[0]);c.position.set(0,0,0);
+towerG.add(c);stack.push({cup:c,x:0,z:0,color:order[0].color,item:order[0]});orderIdx=1;refreshChoices();updateHUD()}
 if(location.search.includes('autotest')){(async()=>{startGame();await wait(.6);
-for(let i=0;i<6;i++){await window.__tea.dropPerfect();await wait(.25)}
+for(let i=0;i<40&&served<2;i++){if(!busy&&playing&&orderIdx<order.length){await window.__tea.dropPerfect()}await wait(.3)}
 const d=document.createElement('div');d.id='autotest';
 d.textContent='AUTOTEST '+JSON.stringify(window.__tea.state());document.body.appendChild(d)})()}
 })();
