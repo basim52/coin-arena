@@ -45,6 +45,8 @@ button:active{transform:scale(.96)}
 .choice.sel{outline:4px solid #e76f51;transform:translateY(-7px) scale(1.07);box-shadow:0 14px 26px rgba(0,0,0,.5)}
 #dropBtn{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:6;font-size:21px;padding:13px 54px;border-radius:22px;background:linear-gradient(180deg,#f08a5d,#e76f51);color:#fffaf0;border-color:#f7d9b0}
 #dropBtn:active{transform:translateX(-50%) scale(.95)}
+#dropBtn{touch-action:none;user-select:none;-webkit-user-select:none}
+#dropBtn.lowering{background:linear-gradient(180deg,#2a9d8f,#17524e);transform:translateX(-50%) scale(.97);box-shadow:0 0 28px rgba(42,157,143,.8)}
 #dropBtn.gold{background:linear-gradient(180deg,#ffd94d,#f2a65a);color:#5a3418;box-shadow:0 0 34px rgba(255,201,31,.95),0 8px 20px rgba(0,0,0,.45);transform:translateX(-50%) scale(1.07)}
 #speech{position:fixed;z-index:8;transform:translate(-50%,-130%);background:#fffaf0;color:#174a45;border:2px solid #e8b45a;border-radius:16px;padding:6px 14px;font-weight:1000;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 #speech.show{opacity:1}
@@ -87,7 +89,7 @@ body.inmenu .hud,body.inmenu #heatWrap,body.inmenu #order,body.inmenu #choices,b
 <button id="adHeat">🎥 Ad · +10s ⏱</button>
 <div id="order"></div>
 <div id="choices"></div>
-<button id="dropBtn">⬇ DROP</button>
+<button id="dropBtn">⬇ HOLD TO LOWER</button>
 <div id="combo"></div><div id="toast"></div><div id="speech"></div>
 <div class="overlay" id="menu">
 <h1 id="title">TEA<br>TOWER</h1>
@@ -549,8 +551,8 @@ const CSS=['#bf3f5f','#d97a2e','#c9930a','#2f9670','#3f74b8','#7d4f9e'];
 const TEA={en:['Hibiscus','Apricot','Lemon','Mint','Blue pea','Grape'],ar:['كركديه','مشمش','ليمون','نعناع','زهرة زرقاء','عنب']};
 const SWEETS={en:['Biscuit','Maamoul','Baklava','Date','Cake'],ar:['بسكويت','معمول','بقلاوة','تمر','كيكة'],ico:['🍪','🥮','🍯','🌴','🍰']};
 const GUESTS={en:['Salem','Zaid','Karim','Nour'],ar:['سالم','زيد','كريم','نور']};
-const T={en:{level:'Level',score:'Score',guests:'Guests',hot:'🔥 HOT',cold:'❄ COLD',play:'▶ Play',drop:'⬇ DROP',menu:'⌂ Menu',lang:'العربية',sub:'Each guest orders just two things: one tea + one sweet — deliver in time!',wants:'wants',next:'Next',teaWord:'tea',timeUp:"Time's up! The guest left 😞",hurry:'Hurry up!',sweetTop:'Now the sweet on top!',perfect:'PERFECT!',good:'Nice!',wrong:'Wrong colour!',miss:'It fell!',served:'Served! ☕',wind:'💨 Wind gust!',over:'The tea went cold!',again:'↻ Play again',revive:'🎥 Ad · Revive 🔥',best:'Best',levelUp:'Level up!',collapse:'The tower toppled!',how:'One tap! Press DROP when the ring turns GOLD. Each guest wants just two things: drop the tea, then the sweet on top, before the timer ends — or you lose!',thanks:'Thank you!',golden:'GOLDEN CUP!',close:'SO CLOSE!',steady:'Steady… it is leaning!',wow:'Wow!',again:'One more!',stars:'stars'},
-ar:{level:'المستوى',score:'النقاط',guests:'الضيوف',hot:'🔥 ساخن',cold:'❄ برد',play:'▶ العب',drop:'⬇ أسقط',menu:'⌂ القائمة',lang:'English',sub:'كل زبون يطلب شيئين فقط: شاي وحلى — سلّم قبل ما يخلص الوقت!',wants:'يطلب',next:'التالي',teaWord:'شاي',timeUp:'انتهى الوقت! مشى الزبون 😞',hurry:'عجّل عليّ!',sweetTop:'الحين الحلى فوق البرج!',perfect:'مثالي!',good:'أحسنت!',wrong:'لون غلط!',miss:'وقع الكوب!',served:'تم التقديم! ☕',wind:'💨 هبة ريح!',over:'برد الشاي!',again:'↻ العب مجدداً',revive:'🎥 إعلان Ad · إحياء 🔥',best:'الأفضل',levelUp:'مستوى جديد!',collapse:'انهار البرج!',how:'لمسة واحدة! اضغط «أسقط» لما تصير الحلقة ذهبية. كل زبون يطلب شيئين فقط: أسقط الشاي ثم الحلى فوقه قبل انتهاء الوقت — وإلا تخسر!',thanks:'شكراً!',golden:'كوب ذهبي!',close:'قريب جداً!',steady:'انتبه… البرج يميل!',wow:'رائع!',again:'واحد بعد!',stars:'نجوم'}};
+const T={en:{level:'Level',score:'Score',guests:'Guests',hot:'🔥 HOT',cold:'❄ COLD',play:'▶ Play',drop:'⬇ HOLD TO LOWER',menu:'⌂ Menu',lang:'العربية',sub:'Each guest orders just two things: one tea + one sweet — deliver in time!',wants:'wants',next:'Next',teaWord:'tea',timeUp:"Time's up! The guest left 😞",hurry:'Hurry up!',sweetTop:'Now balance it with the sweet!',perfect:'PERFECT!',good:'Nice!',wrong:'Wrong colour!',miss:'It fell!',served:'Served! ☕',wind:'💨 Wind gust!',over:'The tea went cold!',again:'↻ Play again',revive:'🎥 Ad · Revive 🔥',best:'Best',levelUp:'Level up!',collapse:'The balance toppled!',how:'Hold LOWER and drag to steady the serving arm. Land the tea on one side, then counter-balance with the sweet on the other — before time ends!',thanks:'Thank you!',golden:'GOLDEN CUP!',close:'SO CLOSE!',steady:'Steady… the balance is tipping!',wow:'Wow!',again:'One more!',stars:'stars'},
+ar:{level:'المستوى',score:'النقاط',guests:'الضيوف',hot:'🔥 ساخن',cold:'❄ برد',play:'▶ العب',drop:'⬇ اضغط ونزّل',menu:'⌂ القائمة',lang:'English',sub:'كل زبون يطلب شيئين فقط: شاي وحلى — سلّم قبل ما يخلص الوقت!',wants:'يطلب',next:'التالي',teaWord:'شاي',timeUp:'انتهى الوقت! مشى الزبون 😞',hurry:'عجّل عليّ!',sweetTop:'الحين وازن بالحلى في الجهة الثانية!',perfect:'مثالي!',good:'أحسنت!',wrong:'لون غلط!',miss:'وقع الكوب!',served:'تم التقديم! ☕',wind:'💨 هبة ريح!',over:'برد الشاي!',again:'↻ العب مجدداً',revive:'🎥 إعلان Ad · إحياء 🔥',best:'الأفضل',levelUp:'مستوى جديد!',collapse:'اختل الميزان!',how:'اضغط مطولاً على «نزّل» واسحب لتثبيت ذراع التقديم. ضع الشاي في جهة، ثم وازن بالحلى في الجهة الثانية قبل انتهاء الوقت!',thanks:'شكراً!',golden:'كوب ذهبي!',close:'قريب جداً!',steady:'انتبه… الميزان يميل!',wow:'رائع!',again:'واحد بعد!',stars:'نجوم'}};
 let lang='en',playing=false,busy=false,score=0,level=1,served=0,heat=100,heatMax=100,combo=0;
 let order=[],orderIdx=0,guestIdx=0,choices=[],selChoice=0,lean=0,leanVel=0,wobble=0,wind=0,windT=0,camShake=0;
 let orderTime=60,orderTimeMax=60,serving=false,hurryWarned=false,sweetKind=0;
@@ -569,7 +571,7 @@ el('gl').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xf3dfc2,30,70);
 const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,120);
-let camH=5.2,camD=14.6;
+let camH=5.55,camD=16.4;
 // procedural environment for PBR reflections
 {const es=new THREE.Scene();es.background=new THREE.Color(0x201005);
 const mk=(c,i,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i)}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
@@ -669,9 +671,9 @@ velvet2:new THREE.MeshLambertMaterial({color:0xf2a65a,map:weaveTex}),
 marble:new THREE.MeshLambertMaterial({color:0xf3e5c8})};
 function skinMat(tone){return new THREE.MeshPhysicalMaterial({map:skinTex,bumpMap:skinTex,bumpScale:.015,color:tone,roughness:.5,specularIntensity:.55,sheen:.5,sheenColor:0xffb08a,sheenRoughness:.6,clearcoat:.07,clearcoatRoughness:.6,envMapIntensity:.55})}
 function clothMat(c){return new THREE.MeshStandardMaterial({color:c,map:weaveTex,bumpMap:weaveTex,bumpScale:.02,roughness:.88,envMapIntensity:.35})}
-function teaMat(c){const col=new THREE.Color(c).multiplyScalar(.86);return new THREE.MeshPhysicalMaterial({color:col,roughness:.07,clearcoat:.9,clearcoatRoughness:.08,emissive:col,emissiveIntensity:.1,envMapIntensity:1.1,side:THREE.DoubleSide})}
+function teaMat(c){const col=new THREE.Color(c).multiplyScalar(.86);return new THREE.MeshPhysicalMaterial({color:col,roughness:.07,clearcoat:.9,clearcoatRoughness:.08,emissive:col,emissiveIntensity:.24,envMapIntensity:1.1,side:THREE.DoubleSide})}
 function teaTopMat(c){const col=new THREE.Color(c).lerp(new THREE.Color(0xffffff),.14);
-return new THREE.MeshPhysicalMaterial({color:col,roughness:.03,clearcoat:1,clearcoatRoughness:.03,emissive:col,emissiveIntensity:.3,envMapIntensity:1.7})}
+return new THREE.MeshPhysicalMaterial({color:col,roughness:.03,clearcoat:1,clearcoatRoughness:.03,emissive:col,emissiveIntensity:.45,envMapIntensity:1.7})}
 function mesh(geo,mat,x,y,z,parent){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=false;m.receiveShadow=true;if(parent)parent.add(m);return m}
 
 // merge static meshes by material: hundreds of draw calls -> a handful (phone perf)
@@ -749,18 +751,36 @@ const lanternG=new THREE.Group();scene.add(lanternG);
 [[-4.15,4.9,-3.6,.8],[4.15,4.9,-3.6,.8],[-6.4,7.2,-7,.95],[6.4,7.2,-7,.95],[0,8.6,-8.5,1.3]]
 .forEach(cfg=>{const L=lantern(cfg[0],cfg[1],cfg[2],cfg[3]);scene.remove(L);lanternG.add(L)});
 mergeStatic(lanternG,lanterns.map(L=>L.spr));
-// crane beam across the top (the dropper)
+// golden serving arm: rail + trolley + telescopic rod + three-prong cradle.
+// Drinks are lowered in the cradle, never free-dropped like bricks.
 const beam=new THREE.Group();scene.add(beam);
-mesh(new THREE.CylinderGeometry(.09,.09,11,12),M.wood,0,0,0,beam).rotation.z=Math.PI/2;
-[-5.2,5.2].forEach(x=>{mesh(new THREE.SphereGeometry(.2,14,10),M.gold,x,0,0,beam);
-mesh(new THREE.CylinderGeometry(.025,.025,3.4,6),M.brass,x,1.7,0,beam)});
+mesh(new THREE.CylinderGeometry(.055,.055,10.6,12),M.brass,0,0,0,beam).rotation.z=Math.PI/2;
+mesh(new THREE.CylinderGeometry(.035,.035,10.6,10),M.gold,0,.17,0,beam).rotation.z=Math.PI/2;
+[-5.05,5.05].forEach(x=>{mesh(new THREE.SphereGeometry(.19,16,12),M.gold,x,.08,0,beam);
+mesh(new THREE.CylinderGeometry(.025,.025,3.2,6),M.brass,x,1.75,0,beam);
+mesh(new THREE.TorusGeometry(.16,.035,8,20),M.gold,x,.08,0,beam)});
 const trolley=new THREE.Group();beam.add(trolley);
-mesh(new THREE.BoxGeometry(.5,.26,.42),M.brass,0,0,0,trolley);
-mesh(new THREE.TorusGeometry(.17,.05,8,20),M.brass,-.2,.24,0,trolley);
-mesh(new THREE.TorusGeometry(.17,.05,8,20),M.brass,.2,.24,0,trolley);
-const chain=mesh(new THREE.CylinderGeometry(.022,.022,1,6),M.brass,0,-.5,0,trolley);
-mergeStatic(trolley,[chain]);const hook=new THREE.Group();trolley.add(hook);
-mesh(new THREE.TorusGeometry(.13,.04,8,18),M.gold,0,0,0,hook);
+mesh(new THREE.CapsuleGeometry(.19,.34,6,14),M.brass,0,0,0,trolley).rotation.z=Math.PI/2;
+mesh(new THREE.TorusGeometry(.2,.045,8,22),M.gold,0,0,0,trolley).rotation.y=Math.PI/2;
+[-.24,.24].forEach(x=>{const w=mesh(new THREE.TorusGeometry(.16,.045,8,22),M.brass,x,.2,0,trolley);
+mesh(new THREE.SphereGeometry(.055,10,8),M.gold,x,.2,0,trolley)});
+mesh(new THREE.SphereGeometry(.13,14,10),M.gold,0,-.24,0,trolley);
+const chain=mesh(new THREE.CylinderGeometry(.032,.032,1,8),M.gold,0,-.5,0,trolley);
+const chainInner=mesh(new THREE.CylinderGeometry(.018,.018,1,8),M.brass,0,-.5,0,trolley);
+mergeStatic(trolley,[chain,chainInner]);const hook=new THREE.Group();trolley.add(hook);
+mesh(new THREE.SphereGeometry(.09,14,10),M.gold,0,0,0,hook);
+// cradle sits under the saucer; prongs open on release
+const cradle=new THREE.Group();cradle.position.y=-1.2;hook.add(cradle);
+mesh(new THREE.TorusGeometry(.34,.035,8,32),M.gold,0,0,0,cradle).rotation.x=Math.PI/2;
+const cradleProngs=[];
+for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.5;const prong=new THREE.Group();
+prong.position.set(Math.cos(a)*.34,0,Math.sin(a)*.34);prong.rotation.y=-a;cradle.add(prong);
+const finger=mesh(new THREE.CapsuleGeometry(.032,.34,4,10),M.gold,.08,.2,0,prong);
+finger.rotation.z=-.42;mesh(new THREE.SphereGeometry(.05,10,8),M.gold,.16,.4,0,prong);
+cradleProngs.push(prong)}
+// slim side rods from hook hub down to the cradle ring
+[-.3,.3].forEach(x=>{const rod=mesh(new THREE.CylinderGeometry(.016,.016,1.18,6),M.brass,x,-.6,0,hook);
+rod.rotation.z=x<0?.1:-.1});
 // ---------- guests: realistic young men from Microsoft Rocketbox (MIT) ----------
 // Male_Adult_01/04/06/08, sit_table_idle pose baked static for phone performance.
 // Copyright (c) 2020 Microsoft, MIT License (full text in the page comment).
@@ -819,12 +839,12 @@ function placeMarker(){const g=guests[guestIdx];orderMarker.position.set(g.posit
 const guideRing=mesh(new THREE.TorusGeometry(.46,.045,8,36),new THREE.MeshBasicMaterial({color:0xe76f51,transparent:true,opacity:.95,depthWrite:false}),0,-99,0,scene);
 guideRing.rotation.x=Math.PI/2;guideRing.castShadow=false;
 const guideDots=[];for(let i=0;i<9;i++){const d=mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,depthWrite:false}),0,-99,0,scene);d.castShadow=false;guideDots.push(d)}
-function predictedX(){ // where the cup will actually land if dropped now
-const dropH=Math.max(.4,(beamY()-1.55-1.15)-topY());const tFall=Math.sqrt(2*dropH/GRAV);
-return trolley.position.x+swingVel()*.34*tFall+wind*.7*tFall}
+function predictedX(){ // where the cradle will settle if lowering continues
+const frac=clamp(lowerDepth/Math.max(.01,lowerMax()),0,1);
+return trolley.position.x+swingVel()*.16*(1-frac)+wind*.12*(1-frac)}
 function speech(txt){const b=el('speech');if(!b)return;b.textContent=txt;b.classList.add('show');
 const g=guests[guestIdx];const v=new THREE.Vector3(g.position.x,2.05,-4.4).project(camera);
-b.style.left=((v.x*.5+.5)*innerWidth)+'px';b.style.top=((-v.y*.5+.5)*innerHeight)+'px';
+b.style.left=clamp((v.x*.5+.5)*innerWidth,72,innerWidth-72)+'px';b.style.top=((-v.y*.5+.5)*innerHeight)+'px';
 speechT=1.6}
 // ---------- tea cup (luxury istikan): real glass, liquid depth, porcelain saucer ----------
 const cupGlassGeo=(()=>{const pts=[[.02,0],[.24,0],[.3,.03],[.27,.1],[.225,.24],[.215,.42],[.26,.64],[.345,.84],[.385,.93],[.39,.97]].map(p=>new THREE.Vector2(p[0],p[1]));
@@ -946,30 +966,72 @@ function itemName(item){return item.type==='sweet'?SWEETS[lang][item.kind]+' '+S
 function itemHex(item){return item.type==='sweet'?0xe8b45a:COLORS[item.color]}
 // decorative cups & petals around the tray
 const decorG=new THREE.Group();scene.add(decorG);
-[[ -1.9,-.9,0],[2.0,-1.15,3],[-2.6,.15,4],[1.35,2.5,1],[-1.5,2.45,5]].forEach(cfg=>{
-const c=makeCup(cfg[2],true);c.position.set(cfg[0],0,cfg[1]);c.scale.setScalar(.82);c.rotation.y=R(0,3);decorG.add(c)});
+[[-2.35,-.75,0],[2.45,-.95,3],[-2.85,.35,4],[2.9,.3,1]].forEach(cfg=>{
+const c=makeCup(cfg[2],true);c.position.set(cfg[0],0,cfg[1]);c.scale.setScalar(.68);c.rotation.y=R(0,3);decorG.add(c)});
 mergeStatic(decorG);
 const petalMat=new THREE.MeshLambertMaterial({color:0xe76f51});
 const petalG=new THREE.Group();scene.add(petalG);
 for(let i=0;i<8;i++){const a=R(0,Math.PI*2),r=R(1.1,3.2);
 const p=mesh(new THREE.SphereGeometry(.09,8,6),petalMat,Math.cos(a)*r,.03,Math.sin(a)*r,petalG);
 p.scale.set(1,.18,.55);p.rotation.y=R(0,3);p.castShadow=false}mergeStatic(petalG)
-// ornate presentation platter the balance column stands on
+// ---------- the balance column (عمود التوازن) ----------
+// A brass hospitality balance: tea on one arm, sweet counter-balances on
+// the other. The beam is a real spring-damper; placement accuracy is torque.
+const BAL_Y=1.58,SIDE_X=1.18,REST_Y=.24;
 const platter=new THREE.Group();scene.add(platter);
-mesh(new THREE.CylinderGeometry(1.08,1.16,.1,44),M.porcelain,0,-.05,0,platter);
-mesh(new THREE.TorusGeometry(1.1,.05,12,52),M.gold,0,.01,0,platter).rotation.x=Math.PI/2;
-mesh(new THREE.TorusGeometry(.78,.032,10,44),M.darkWood,0,.012,0,platter).rotation.x=Math.PI/2;
+mesh(new THREE.CylinderGeometry(1.12,1.22,.1,44),M.porcelain,0,-.05,0,platter);
+mesh(new THREE.TorusGeometry(1.14,.05,12,52),M.gold,0,.01,0,platter).rotation.x=Math.PI/2;
+mesh(new THREE.TorusGeometry(.82,.03,10,44),M.darkWood,0,.012,0,platter).rotation.x=Math.PI/2;
 for(let i=0;i<16;i++){const a=i/16*Math.PI*2;
-const d=mesh(new THREE.OctahedronGeometry(.05),M.gold,Math.cos(a)*.95,.03,Math.sin(a)*.95,platter);d.scale.y=.55}
+const d=mesh(new THREE.OctahedronGeometry(.05),M.gold,Math.cos(a)*.98,.03,Math.sin(a)*.98,platter);d.scale.y=.55}
 for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.5;
-mesh(new THREE.SphereGeometry(.09,12,9),M.gold,Math.cos(a)*.92,-.13,Math.sin(a)*.92,platter)}
+mesh(new THREE.SphereGeometry(.09,12,9),M.gold,Math.cos(a)*.94,-.13,Math.sin(a)*.94,platter)}
+// turned brass pillar with turquoise enamel bands
+const pillarPts=[[.46,0],[.5,.07],[.3,.16],[.2,.34],[.27,.52],[.17,.78],[.24,1.02],[.16,1.24],[.3,1.4],[.2,1.5],[.08,1.56]]
+.map(p=>new THREE.Vector2(p[0],p[1]));
+mesh(new THREE.LatheGeometry(pillarPts,30),M.brass,0,0,0,platter);
+[.52,1.02,1.4].forEach(y=>mesh(new THREE.TorusGeometry(y===1.4?.3:.26,.035,10,32),M.darkWood,0,y,0,platter).rotation.x=Math.PI/2);
+[.34,.78,1.24].forEach(y=>mesh(new THREE.TorusGeometry(.19,.028,8,28),M.gold,0,y,0,platter).rotation.x=Math.PI/2);
 mergeStatic(platter);
-// golden balance axis + halo rings hugging the column, brighter as it steadies
-const axisMat=new THREE.MeshBasicMaterial({color:0xffc21f,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
-const axisBeam=mesh(new THREE.CylinderGeometry(.016,.016,1,8),axisMat,0,-99,0,scene);axisBeam.castShadow=false;
-const axisRings=[0,1].map(()=>{const r=mesh(new THREE.TorusGeometry(.72,.02,8,44),
-new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),0,-99,0,scene);
-r.rotation.x=Math.PI/2;r.castShadow=false;return r});
+// balance gauge on the pillar front: arc + needle the player can read
+const gauge=new THREE.Group();gauge.position.set(0,.8,.36);gauge.scale.setScalar(.86);scene.add(gauge);
+mesh(new THREE.CylinderGeometry(.34,.34,.07,32),M.porcelain,0,0,0,gauge).rotation.x=Math.PI/2;
+mesh(new THREE.TorusGeometry(.34,.035,10,36),M.gold,0,0,.045,gauge);
+for(let i=-2;i<=2;i++){const a=i*.42;
+mesh(new THREE.BoxGeometry(.025,i===0?.16:.1,.02),
+new THREE.MeshBasicMaterial({color:i===0?0x2a9d8f:0xe76f51}),
+Math.sin(a)*.25,Math.cos(a)*.25,.055,gauge).rotation.z=-a}
+const balanceNeedle=new THREE.Group();balanceNeedle.position.set(0,0,.075);gauge.add(balanceNeedle);
+mesh(new THREE.CapsuleGeometry(.022,.24,4,8),
+new THREE.MeshBasicMaterial({color:0xc0392b}),0,.13,0,balanceNeedle);
+mesh(new THREE.SphereGeometry(.055,12,9),M.gold,0,0,0,balanceNeedle);
+// pendulum counterweight hanging in front of the pillar
+const pendulum=new THREE.Group();pendulum.position.set(0,BAL_Y,.4);scene.add(pendulum);
+mesh(new THREE.CylinderGeometry(.018,.018,1.02,8),M.brass,0,-.51,0,pendulum);
+const bob=mesh(new THREE.SphereGeometry(.17,20,14),M.gold,0,-1.08,0,pendulum);
+bob.scale.set(1,1.35,.72);
+mesh(new THREE.TorusGeometry(.1,.025,8,20),M.darkWood,0,-1.08,.1,pendulum);
+// the moving beam (towerG): arms, saucer rests, finials, sliding counter-bead
+const towerG=new THREE.Group();towerG.position.set(0,BAL_Y,0);scene.add(towerG);
+mesh(new THREE.SphereGeometry(.21,20,14),M.gold,0,0,0,towerG);
+mesh(new THREE.ConeGeometry(.11,.34,16),M.gold,0,.34,0,towerG);
+mesh(new THREE.SphereGeometry(.07,12,9),M.darkWood,0,.56,0,towerG);
+const beamBar=mesh(new THREE.CapsuleGeometry(.07,2.85,6,14),M.brass,0,0,0,towerG);
+beamBar.rotation.z=Math.PI/2;beamBar.scale.z=.72;
+mesh(new THREE.CapsuleGeometry(.03,2.7,4,10),M.gold,0,.07,0,towerG).rotation.z=Math.PI/2;
+const restRings=[];
+[-SIDE_X,SIDE_X].forEach(x=>{
+mesh(new THREE.SphereGeometry(.12,16,12),M.gold,x>0?1.56:-1.56,0,0,towerG);
+mesh(new THREE.CylinderGeometry(.045,.07,.2,12),M.brass,x,.1,0,towerG);
+mesh(new THREE.CylinderGeometry(.59,.5,.075,36),M.porcelain,x,REST_Y-.04,0,towerG);
+mesh(new THREE.TorusGeometry(.58,.04,10,44),M.gold,x,REST_Y,0,towerG).rotation.x=Math.PI/2;
+mesh(new THREE.TorusGeometry(.42,.022,8,32),M.darkWood,x,REST_Y+.012,0,towerG).rotation.x=Math.PI/2;
+const rr=mesh(new THREE.TorusGeometry(.65,.025,8,44),
+new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),
+x,REST_Y+.05,0,towerG);
+rr.rotation.x=Math.PI/2;rr.castShadow=false;restRings.push(rr)});
+const counterBead=mesh(new THREE.SphereGeometry(.11,16,12),M.darkWood,0,.13,0,towerG);
+counterBead.scale.set(1.25,.8,.8);
 let camFocus=null; // luxury serving camera target
 // ---------- particles / steam / rings ----------
 const PMAX=380,pPos=new Float32Array(PMAX*3),pCol=new Float32Array(PMAX*3),pVel=[],pLife=new Float32Array(PMAX);
@@ -1020,18 +1082,23 @@ wrong:()=>beep(220,.25,'sawtooth',.06,160),
 fall:()=>beep(500,.5,'sine',.1,80),
 serve:()=>{[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.3,'triangle',.11),i*95))},
 collapse:()=>{beep(140,.7,'triangle',.2,50);beep(90,.8,'sine',.18,40)}};
-// ---------- tower state ----------
-const towerG=new THREE.Group();towerG.position.set(0,0,0);scene.add(towerG);
-let stack=[]; // {cup,x,z,color}
+// ---------- balance state ----------
+let stack=[]; // placed items on the beam {cup,x,z,color,item,mass}
 const CUP_H=.72;
 let swingCup=null,swingColor=0,swingPhase=R(0,9),dropping=false;
-function topY(){return stack.length*CUP_H}
-function topX(){return stack.length?stack[stack.length-1].x+lean*topY()*.28:0}
-function swingAmp(){const base=1.95+Math.min(level*.1,.65);
+let teaSide=-1; // tea arm; the sweet always counter-balances opposite
+let lowering=false,lowerDepth=0,nudge=0,nudgeVel=0,dragging=false,dragLastX=0,armCenter=0;
+function targetSideX(){return (orderIdx===0?teaSide:-teaSide)*SIDE_X}
+function targetWorld(){const sx=targetSideX();
+return{x:sx*Math.cos(lean),y:BAL_Y+sx*Math.sin(lean)+REST_Y}}
+function topY(){return targetWorld().y}
+function topX(){return targetWorld().x}
+function swingAmp(){const base=.74+Math.min(level*.055,.34);
 const halfW=Math.tan(camera.fov*Math.PI/360)*camD*camera.aspect;
-return Math.min(base,Math.max(1.05,halfW-.92))} // cup + saucer always fully in frame
-function swingSpeed(){return 1.3+level*.15}
-function swingVel(){return Math.cos(swingPhase)*swingAmp()*swingSpeed()} // trolley velocity the cup inherits on release
+return Math.min(base,Math.max(.42,halfW-Math.abs(targetSideX())-.78))}
+function swingSpeed(){return 1.25+level*.13}
+function swingVel(){return Math.cos(swingPhase)*swingAmp()*swingSpeed()}
+function lowerMax(){return Math.max(.55,(beamY()-2.7)-targetWorld().y)}
 // ---------- rigid-body fall / bounce / tumble ----------
 const bodies=[];
 function addBody(cup,v,opts){opts=opts||{};return new Promise(res=>bodies.push({cup,vx:v.x||0,vy:v.y||0,vz:v.z||0,ax:v.ax||0,az:v.az||0,bounce:opts.bounce??.35,floorY:opts.floorY,stopAtFloor:!!opts.stopAtFloor,windy:!!opts.windy,onRest:res,rest:0,age:0}))}
@@ -1053,13 +1120,13 @@ if(b.rest>.35||b.age>4){bodies.splice(i,1);b.onRest(0)}}}
 function slosh(cup,dt){const u=cup.userData;if(!u.tea)return;
 u.sloshVel+=(-46*u.slosh-3.2*u.sloshVel)*dt;u.slosh+=u.sloshVel*dt;
 u.tea.rotation.z=clamp(u.slosh,-.3,.3);u.tea.rotation.x=clamp(u.slosh*.6,-.2,.2)}
-function beamY(){return Math.max(5.25,topY()+4.15)}
+function beamY(){return 5.6}
 function newOrder(){perfectsOrder=0;leanWarned=false;hurryWarned=false;serving=false;
 // Basim's rule: every guest orders exactly two things — one tea + one sweet
 const nColors=Math.min(4+Math.floor(level/2),6);
 sweetKind=RI(0,4);
 order=[{type:'tea',color:RI(0,nColors-1)},{type:'sweet',kind:sweetKind}];
-orderIdx=0;
+orderIdx=0;teaSide=Math.random()<.5?-1:1;
 // deliver in time or lose: short timer per guest, tighter each level
 orderTimeMax=Math.max(8,16-(level-1));orderTime=orderTimeMax;heat=100;
 let ng=RI(0,3);if(ng===guestIdx)ng=(ng+1+RI(0,2))%4;guestIdx=ng;placeMarker();guests[guestIdx].userData.bounce=1;
@@ -1076,6 +1143,8 @@ b.innerHTML=it.type==='sweet'
 box.appendChild(b)})}
 let swingItem=null;
 function loadSwing(item){swingItem=item;swingColor=item.type==='tea'?item.color:-1;
+lowering=false;lowerDepth=0;nudge=0;nudgeVel=0;
+cradleProngs.forEach(pr=>pr.rotation.z=0);cradle.visible=true;
 if(swingCup){hook.remove(swingCup);swingCup=null}
 swingCup=makeItem(item);swingCup.position.y=-1.15;hook.add(swingCup);
 if(goldenNext){swingCup.scale.setScalar(1.18);
@@ -1103,67 +1172,78 @@ clearTimeout(c._h);c._h=setTimeout(()=>c.classList.remove('show'),950)}
 function scorePop(txt,x,y){const d=document.createElement('div');d.className='scorePop';d.textContent=txt;
 d.style.left=(x||innerWidth/2)+'px';d.style.top=(y||innerHeight*.42)+'px';d.style.fontSize='26px';
 document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
-async function dropCup(){if(!playing||busy||dropping||!swingCup)return;dropping=true;sfx.drop();
+function startLower(){if(!playing||busy||dropping||!swingCup||lowering)return;
+lowering=true;beep(420,.35,'triangle',.05,760);
+el('dropBtn').classList.add('lowering')}
+function stopLower(){lowering=false;el('dropBtn').classList.remove('lowering')}
+async function finalizeLanding(){if(busy||dropping||!swingCup)return;
+dropping=true;stopLower();
 const cup=swingCup,item=swingItem,color=swingColor;swingCup=null;scene.attach(cup);
-// inherit the pendulum's real velocity (damped: the cup hangs below the trolley)
-let vx=swingVel()*.34+wind*.7;
-const landY=topY(),tx=topX();
-const impact=await addBody(cup,{x:vx,y:0,z:0,az:hook.rotation.z*1.6},{floorY:landY,stopAtFloor:true,windy:true});
-dropping=false;
-const off=cup.position.x-tx,aoff=Math.abs(off);
-if(aoff>.62){ // missed the tower: keep falling with its momentum, bounce on tray/floor, tumble to rest
+const target=targetWorld(),off=cup.position.x-target.x,aoff=Math.abs(off);
+const vx=swingVel()*.22+nudgeVel*.35;
+const impact=1.15+Math.abs(vx)*.7;
+// prongs open, cradle lifts away empty — a waiter setting down, not a drop
+cradleProngs.forEach(pr=>tween(.32,k=>pr.rotation.z=-.6*k,x=>x));
+tween(.55,k=>{lowerDepth=lowerMax()*(1-k)},x=>x*x*(3-2*x));
+await wait(.3);dropping=false;
+if(aoff>.5){ // slipped off the rest: tumble to the tray, retry the same item
 sfx.fall();combo=0;goldenNext=false;addTime(-2);toast(T[lang].miss+' −2s');
 guests.forEach(g=>g.userData.shake=1);
-burst(cup.position.x,landY+.5,cup.position.z,itemHex(item),26,2.2,1.6);
-addBody(cup,{x:vx*.8,y:impact*.32,z:1.1,ax:3.4,az:-vx*1.8},{bounce:.38,windy:true})
+burst(cup.position.x,target.y+.5,cup.position.z,itemHex(item),26,2.2,1.6);
+addBody(cup,{x:vx*.8,y:.4,z:1.1,ax:3.4,az:-vx*1.8},{bounce:.38,windy:true})
 .then(()=>tween(.5,k=>cup.scale.setScalar(1-k),x=>x).then(()=>scene.remove(cup)));
 updateHUD();checkHeat();if(playing)refreshChoices();return}
-// contact with the tower top: small restitution hop + friction slide to equilibrium
 const perfect=aoff<.13;
-const nx=perfect?tx:tx+off*.82;
+const localX=targetSideX()+off*.82;
 towerG.attach(cup);
-const localY=landY,localX0=cup.position.x;
-cup.userData.sloshVel+=impact*.55+vx*.8;
-camShake=Math.min(.14,impact*.016);
-await tween(.3,(k,dt)=>{const hop=Math.sin(Math.min(k*1.15,1)*Math.PI)*impact*.028;
-cup.position.y=localY+hop;
-cup.position.x=lerp(localX0,nx,1-Math.pow(1-k,2.2)); // friction slide, fast then gripping
+const localY0=cup.position.y,localX0=cup.position.x;
+cup.userData.sloshVel+=impact*.4+vx*.7;
+camShake=Math.min(.09,impact*.012);
+await tween(.3,(k,dt)=>{const hop=Math.sin(Math.min(k*1.15,1)*Math.PI)*.035;
+cup.position.y=lerp(localY0,REST_Y,k)+hop;
+cup.position.x=lerp(localX0,localX,1-Math.pow(1-k,2.2));
 cup.rotation.z*=Math.pow(.001,dt);cup.rotation.x*=Math.pow(.001,dt)},x=>x);
-cup.position.set(nx,localY,0);cup.rotation.set(0,cup.rotation.y,0);
-stack.push({cup,x:nx,z:0,color,item});
-// impact torque tips the whole tower; taller towers tip easier
-leanVel+=off*impact*.045+vx*.028;
-wobble=Math.min(1,wobble+aoff*1.5+.25);
-const correct=true; // swing item is always the guest's next item
-// squash & stretch on landing (physics feel)
-tween(.34,k=>{const q=Math.sin(k*Math.PI);cup.scale.set(1+q*.16,1-q*.2,1+q*.16)},x=>x).then(()=>cup.scale.set(1,1,1));
+cup.position.set(localX,REST_Y,0);cup.rotation.set(0,cup.rotation.y,0);
+const mass=item.type==='tea'?1:.92;
+stack.push({cup,x:localX,z:0,color,item,mass});
+// weight torque: left load tips beam left, right load counter-balances
+leanVel+=-mass*localX*.15+off*.22;
+wobble=Math.min(1,wobble+aoff*1.4+.22);
+tween(.34,k=>{const q=Math.sin(k*Math.PI);cup.scale.set(1+q*.13,1-q*.16,1+q*.13)},x=>x)
+.then(()=>cup.scale.set(1,1,1));
 const wasGolden=goldenNext;goldenNext=false;
 if(perfect){combo++;perfectsOrder++;const mult=Math.min(combo,5);
-const pts=(50+combo*25)*mult*(wasGolden?3:1);score+=pts;addTime(2);scorePop('+2s ⏱',innerWidth/2,innerHeight*.3);
-lean*=.45;leanVel*=.3; // perfect drop steadies the tower — comeback mechanic
-slowT=.22; // brief slow-mo juice
-sfx.perfect();comboPop((wasGolden?T[lang].golden+' ':'')+T[lang].perfect+(combo>1?' ×'+combo:''));scorePop('+'+pts);
-speech(T[lang].wow);
-burst(nx,landY+1,0,0xe8c87a,70,2.8,2.6);burst(nx,landY+1,0,itemHex(item),44,2.1,2.1);
-ring(nx,landY+.25,0,0xe8c87a,3.2);
+const pts=(50+combo*25)*mult*(wasGolden?3:1);score+=pts;addTime(2);
+scorePop('+2s ⏱',innerWidth/2,innerHeight*.3);
+leanVel*=.55;slowT=.18;
+sfx.perfect();comboPop((wasGolden?T[lang].golden+' ':'')+T[lang].perfect+(combo>1?' ×'+combo:''));
+scorePop('+'+pts);speech(T[lang].wow);
+burst(target.x,target.y+.8,0,0xe8c87a,64,2.6,2.4);
+burst(target.x,target.y+.8,0,itemHex(item),40,2,2);
+ring(target.x,target.y+.15,0,0xe8c87a,3);
 if(combo>0&&combo%3===0){goldenNext=true;toast('✨ '+T[lang].golden)}}
 else{const near=aoff<.3;combo=near?combo:0;score+=near?35:20;sfx.land();
-if(near){comboPop(T[lang].close);scorePop('+35')}
-burst(nx,landY+.9,0,itemHex(item),24,1.6,1.6);ring(nx,landY+.2,0,itemHex(item),2);if(near)addTime(1);}
+if(near){comboPop(T[lang].close);scorePop('+35');addTime(1)}
+burst(target.x,target.y+.7,0,itemHex(item),22,1.5,1.5);
+ring(target.x,target.y+.12,0,itemHex(item),1.9)}
 orderIdx++;guests[guestIdx].userData.bounce=1;
-if(order[orderIdx]&&order[orderIdx].type==='sweet')toast(SWEETS.ico[sweetKind]+' '+T[lang].sweetTop);
+if(order[orderIdx]&&order[orderIdx].type==='sweet')
+toast(SWEETS.ico[sweetKind]+' '+T[lang].sweetTop);
 updateHUD();
-if(orderIdx>=order.length){await serveTower();return}
+if(orderIdx>=order.length){await wait(.65);await serveTower();return}
 checkHeat();if(playing)refreshChoices()}
+// test/simulate a full hold-to-lower
+async function dropCup(){if(!playing||busy||dropping||!swingCup)return;
+startLower();while(swingCup&&playing)await wait(.05);stopLower()}
 async function collapse(){if(busy||!stack.length)return;busy=true;sfx.collapse();comboPop(T[lang].collapse);
 addTime(-4);toast('−4s ⏱');combo=0;guests.forEach(g=>g.userData.shake=1.4);
 camShake=.22;
-const cups=stack.map(s=>s.cup),dir=Math.sign(lean)||1,omega=leanVel;
+const cups=stack.map(s=>s.cup),sides=stack.map(s=>Math.sign(s.x)||1),dir=Math.sign(lean)||1,omega=leanVel;
 stack=[];const lean0=lean;lean=0;leanVel=0;wobble=0;
 cups.forEach(c=>scene.attach(c));
 // each cup leaves with the tower's angular velocity at its own height: top cups fly furthest
 await Promise.all(cups.map((c,i)=>{const h=i*CUP_H;
-return addBody(c,{x:dir*(.6+Math.abs(omega)*h*1.6+h*.22)+R(-.3,.3),y:R(.4,1.2),z:R(.6,1.8),
+return addBody(c,{x:sides[i]*(.7+Math.abs(omega)*1.4)+R(-.25,.25),y:R(.3,.9),z:R(.7,1.7),
 ax:R(2,5),az:-dir*R(2.5,5.5)},{bounce:.34,windy:true})
 .then(()=>tween(.5,k=>c.scale.setScalar(1-k),x=>x).then(()=>scene.remove(c)))}));
 towerG.rotation.z=0;busy=false;updateHUD();checkHeat();if(playing)refreshChoices()}
@@ -1228,8 +1308,8 @@ speech(T[lang].timeUp);best=Math.max(best,score);localStorage.setItem('teaTowerB
 el('overTitle').textContent=T[lang].timeUp;
 el('overSub').textContent=`${T[lang].score}: ${score} · ${T[lang].guests}: ${served} · ${T[lang].best}: ${best}`;
 el('over').classList.remove('hidden')}
-function clearTower(){stack.forEach(s=>towerG.remove(s.cup));stack=[];lean=0;leanVel=0;wobble=0;towerG.rotation.z=0}
-function startGame(){score=0;level=1;served=0;heat=100;combo=0;busy=false;dropping=false;
+function clearTower(){stack.forEach(s=>towerG.remove(s.cup));stack=[];lean=0;leanVel=0;wobble=0;lowering=false;lowerDepth=0;towerG.rotation.z=0}
+function startGame(){score=0;level=1;served=0;heat=100;combo=0;busy=false;dropping=false;lowering=false;lowerDepth=0;
 clearTower();el('menu').classList.add('hidden');el('over').classList.add('hidden');
 playing=true;document.body.classList.remove('inmenu');newOrder();updateHUD()}
 function toMenu(){playing=false;document.body.classList.add('inmenu');clearTower();if(swingCup){hook.remove(swingCup);swingCup=null}
@@ -1254,10 +1334,19 @@ function toggleLang(){lang=lang==='en'?'ar':'en';applyLang()}
 el('langBtn').onclick=toggleLang;el('menuLang').onclick=toggleLang;
 el('playBtn').onclick=startGame;el('againBtn').onclick=startGame;
 el('menuBtn').onclick=toMenu;el('overMenuBtn').onclick=toMenu;
-el('dropBtn').onclick=dropCup;
-addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();dropCup()}});
-// tap on scene also drops (but not on UI)
-renderer.domElement.addEventListener('pointerdown',()=>{if(playing)dropCup()});
+// hold to lower the serving arm; drag sideways to steady/nudge the cradle
+const dropBtn=el('dropBtn');
+dropBtn.addEventListener('pointerdown',e=>{e.preventDefault();dropBtn.setPointerCapture(e.pointerId);startLower()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>dropBtn.addEventListener(ev,stopLower));
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();startLower()}});
+addEventListener('keyup',e=>{if(e.code==='Space')stopLower()});
+renderer.domElement.style.touchAction='none';
+renderer.domElement.addEventListener('pointerdown',e=>{if(!playing)return;
+dragging=true;dragLastX=e.clientX;startLower()});
+addEventListener('pointermove',e=>{if(!dragging)return;
+const dx=e.clientX-dragLastX;dragLastX=e.clientX;
+nudge=clamp(nudge+dx*.006,-.55,.55);nudgeVel=clamp(nudgeVel+dx*.02,-1.4,1.4)});
+addEventListener('pointerup',()=>{if(dragging){dragging=false;stopLower()}});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight)});
 // ---------- main loop ----------
@@ -1277,65 +1366,75 @@ markerCone.material.emissive.set(orderTime<=5&&playing?0xff2a1f:0xff9a1f);
 windT-=dt;
 if(playing&&level>=3&&windT<-R(6,11)){windT=R(1.6,2.6);wind=(Math.random()<.5?-1:1)*R(.7,1.3);toast(T[lang].wind)}
 if(windT<=0)wind*=Math.pow(.25,dt);
-// landing guide + DROP button gold window
+// landing guide: target rest ring + dotted descent line (readable timing)
 {const show=playing&&swingCup&&!busy&&!dropping;
 guideRing.visible=!!show;guideDots.forEach(d=>d.visible=!!show);
-if(show){const px=predictedX(),off=Math.abs(px-topX());
-const col=off<.13?0xffc21f:off<.62?0x2a9d8f:0xe76f51;
+const tgt=targetWorld();
+restRings.forEach((r,i)=>{const side=i===0?-1:1;
+const active=show&&Math.sign(targetSideX())===side;
+r.material.opacity=active?.45+Math.sin(t*8)*.3:(stack.some(s=>Math.sign(s.x)===side)?.12:0);
+const rp=active?1+Math.sin(t*8)*.07:1;r.scale.set(rp,rp,1)});
+if(show){const px=predictedX(),off=Math.abs(px-tgt.x);
+const col=off<.13?0xffc21f:off<.5?0x2a9d8f:0xe76f51;
 guideRing.material.color.set(col);
-guideRing.position.set(px,topY()+.06,0);
+guideRing.position.set(px,tgt.y+.06,0);
 const pulse=1+Math.sin(t*9)*.08;guideRing.scale.set(pulse,pulse,1);
-const top=beamY()-1.55-1.15;
+const itemY=beamY()-2.7-lowerDepth;
 guideDots.forEach((d,i)=>{const k=(i+1)/10;
-d.position.set(lerp(trolley.position.x,px,k*k),lerp(top,topY()+.1,k),0);
+d.position.set(lerp(trolley.position.x,px,k*k),lerp(itemY,tgt.y+.1,k),0);
 d.material.color.set(col);d.scale.setScalar(off<.13?1.5:1)});
 el('dropBtn').classList.toggle('gold',off<.13)}
 else el('dropBtn').classList.remove('gold');
 if(speechT>0){speechT-=dt;if(speechT<=0)el('speech').classList.remove('show')}
-document.body.classList.toggle('danger',playing&&Math.abs(lean)>.24&&stack.length>3);
-if(playing&&Math.abs(lean)>.26&&!leanWarned&&stack.length>3){leanWarned=true;toast('⚠ '+T[lang].steady);beep(340,.3,'triangle',.09,240)}
-if(Math.abs(lean)<.1)leanWarned=false;}
-// crane swing (pendulum) — faster & wider each level
-const speed=swingSpeed(),amp=swingAmp();
+document.body.classList.toggle('danger',playing&&Math.abs(lean)>.24);
+if(playing&&Math.abs(lean)>.2&&!leanWarned){leanWarned=true;toast('⚠ '+T[lang].steady);beep(340,.3,'triangle',.09,240)}
+if(Math.abs(lean)<.08)leanWarned=false;}
+// serving arm: hold to lower (controlled descent), release and it retracts.
+// Sway damps as the cradle nears the rest; drag nudges against the sway.
+if(lowering&&swingCup&&!busy&&!dropping){
+lowerDepth+=dt*(.92+lowerDepth*.32);
+if(lowerDepth>=lowerMax()){lowerDepth=lowerMax();finalizeLanding()}}
+else if(!dropping&&lowerDepth>0)lowerDepth=Math.max(0,lowerDepth-dt*.85);
+if(!dragging){nudgeVel+=(-16*nudge-6.5*nudgeVel)*dt;nudge+=nudgeVel*dt}
+const lowerFrac=clamp(lowerDepth/Math.max(.01,lowerMax()),0,1);
+const speed=swingSpeed(),amp=swingAmp()*(1-.42*lowerFrac);
 swingPhase+=dt*speed;
-const swingX=Math.sin(swingPhase)*amp+wind*Math.sin(t*3.1)*.5;
-const by=beamY();beam.position.y=lerp(beam.position.y||by,by,dt*2);
+armCenter=lerp(armCenter,targetSideX(),dt*1.9);
+const swingX=armCenter+Math.sin(swingPhase)*amp+wind*Math.sin(t*3.1)*.28*(1-lowerFrac)+nudge;
+beam.position.y=beamY();
 trolley.position.x=swingX;
-const chainLen=1.55;chain.scale.y=chainLen;chain.position.y=-chainLen/2;
+const chainLen=1.55+lowerDepth;
+chain.scale.y=chainLen;chain.position.y=-chainLen/2;
+chainInner.scale.y=chainLen;chainInner.position.y=-chainLen/2;
 hook.position.y=-chainLen;
-// pendulum lag: chain tilts against trolley acceleration, plus wind push
 const accel=-amp*speed*speed*Math.sin(swingPhase);
-hook.rotation.z=lerp(hook.rotation.z,clamp(-Math.atan2(accel,GRAV)+wind*.06,-.42,.42),dt*7);
-if(swingCup){swingCup.rotation.y=Math.sin(t*1.4)*.25;swingCup.position.y=-1.15+Math.sin(t*2.2)*.04}
-// tower physics: spring-damper lean driven by centre-of-mass torque; taller = softer spring
+hook.rotation.z=lerp(hook.rotation.z,
+clamp((-Math.atan2(accel,GRAV)+wind*.05)*(1-.55*lowerFrac),-.4,.4),dt*7);
+if(swingCup){swingCup.rotation.y=Math.sin(t*1.2)*.18*(1-lowerFrac);
+swingCup.position.y=-1.15+Math.sin(t*2.2)*.035*(1-lowerFrac);
+slosh(swingCup,dt)}
+// balance physics: spring-damper beam, torque from each item's weight × arm.
+// Tea alone tips the beam; the sweet counter-balances it back toward level.
 wobble*=Math.pow(.35,dt);
 stepBodies(dt);
-{const n=stack.length;
-if(n){let com=0;stack.forEach((s,i)=>com+=s.x*(i+1));com/=(n*(n+1)/2);
-const stiff=clamp(8.5-n*.65,1.6,8.5);
-leanVel+=(-stiff*lean-1.05*leanVel+com*3.0+wind*.045)*dt;lean+=leanVel*dt;
-if(Math.abs(lean)>.38&&n>3&&playing&&!busy)collapse();}
-else{leanVel+=(-9.5*lean-2.2*leanVel)*dt;lean+=leanVel*dt}
-const sway=Math.sin(t*2.6)*(.008+wobble*.035)*(1+n*.1);
+{let torque=0;stack.forEach(s=>torque+=-s.mass*s.x*1.18);
+leanVel+=(-7.5*lean-1.18*leanVel+torque+wind*.03)*dt;lean+=leanVel*dt;
+if(Math.abs(lean)>.42&&stack.length&&playing&&!busy)collapse();
+const sway=Math.sin(t*2.6)*(.004+wobble*.02);
 towerG.rotation.z=lean+sway;
-towerG.rotation.x=Math.cos(t*2.1)*(.005+wobble*.02)*(1+n*.1);
-// flexible bend: upper cups lag and tilt more than lower ones; tea sloshes after impacts
-stack.forEach((s,i)=>{const f=n>1?i/(n-1):0;
-s.cup.position.x=s.x+lean*f*f*topY()*.28;
-s.cup.rotation.z=lean*f*.55;slosh(s.cup,dt)});}
-{const n=stack.length,steady=clamp(1-Math.abs(lean)*2.6,0,1);
-axisBeam.visible=n>0;axisBeam.scale.y=Math.max(topY()+.4,.4);
-axisBeam.position.set(0,(topY()+.4)/2,0);axisMat.opacity=n?.1+steady*.22:0;
-axisRings.forEach((r,i)=>{r.visible=i<n;if(i<n){r.position.set(stack[i].x,i*CUP_H+.52,0);
-r.material.opacity=.14+steady*.3;r.rotation.z=t*.7+i}})}
-// camera: angled 3D view, rises & pulls back as tower grows, gentle orbit
-const wide=camera.aspect>1.25, targetH=(wide?3.7:4.8)+topY()*.52,targetD=(wide?10.4:14.6)+topY()*.55;
+towerG.rotation.x=Math.cos(t*2.1)*(.003+wobble*.012);
+stack.forEach(s=>{s.cup.position.x=s.x;s.cup.rotation.z=0;slosh(s.cup,dt)});
+balanceNeedle.rotation.z=clamp(-lean*2.3,-.85,.85);
+pendulum.rotation.z=lerp(pendulum.rotation.z,-lean*1.3+Math.sin(t*2.3)*wobble*.07,dt*4.5);
+counterBead.position.x=clamp(-lean*2.4,-.6,.6)}
+// camera: angled 3D view of the balance, gentle orbit
+const wide=camera.aspect>1.25,targetH=wide?4.1:5.55,targetD=wide?11.2:16.4;
 camH=lerp(camH,targetH,dt*1.6);camD=lerp(camD,targetD,dt*1.6);
-const orbit=Math.sin(t*.16)*.85;
+const orbit=Math.sin(t*.16)*.8;
 camShake*=Math.pow(.001,dt);
 camera.position.set(orbit+(camFocus?camFocus.x*.32:0)+R(-1,1)*camShake,camH+R(-1,1)*camShake,camD-(camFocus?1.6:0));
 if(camFocus)camera.lookAt(camFocus.x*.72,camFocus.y,camFocus.z);
-else camera.lookAt(0,1.15+topY()*.42,-.6);
+else camera.lookAt(0,1.72,-.6);
 // guests alive: breathing sway, celebration bounce, head-shake (baked Rocketbox bodies)
 guests.forEach(g=>{const u=g.userData;
 g.position.y=u.baseY+Math.sin(t*1.5+u.ph)*.03+(u.bounce>0?Math.abs(Math.sin((1.4-u.bounce)*9))*.3*u.bounce:0);
@@ -1360,7 +1459,7 @@ const s=.4+o.t*(o.max||2.4);o.r.scale.set(s,s,s);o.r.material.opacity=.85*(1-o.t
 steamT-=dt;
 if(steamT<=0){steamT=.14;const s=steams.find(s=>s.t>=1);
 if(s){s.t=0;s.s.visible=true;const fromTower=stack.length&&Math.random()<.75;
-s.x=fromTower?topX()+R(-.18,.18):R(-2.6,2.7);s.y=fromTower?topY()+1.05:.95;s.z=fromTower?R(-.18,.18):R(.4,1.2)}}
+s.x=fromTower?stack[0].x+R(-.18,.18):R(-2.6,2.7);s.y=fromTower?BAL_Y+1.35:.95;s.z=fromTower?R(-.18,.18):R(.4,1.2)}}
 steams.forEach(s=>{if(s.t>=1){s.s.material.opacity=0;s.s.visible=false;return}s.t+=dt*.42;
 s.s.position.set(s.x+Math.sin((s.t*5)+s.y)*.16,s.y+s.t*1.7,s.z);
 s.s.scale.setScalar(.32+s.t*.75);
@@ -1372,21 +1471,24 @@ if(fps<50&&dpr>.7){dpr=Math.max(.7,dpr-.2);renderer.setPixelRatio(dpr);renderer.
 else if(fps<50&&renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}}}
 document.body.classList.add('inmenu');applyLang();newOrder();animate();
 // test hooks
-window.__tea={renderer,scene,state:()=>({playing,score,level,served,guestIdx,guest:GUESTS[lang][guestIdx],orderTime:+orderTime.toFixed(1),orderTimeMax,sweet:SWEETS.en[sweetKind],stack:stack.length,orderIdx,orderLen:order.length,order:order.map(o=>o.type),lean:+lean.toFixed(3)}),
+window.__tea={renderer,scene,state:()=>({playing,score,level,served,guestIdx,guest:GUESTS[lang][guestIdx],orderTime:+orderTime.toFixed(1),orderTimeMax,sweet:SWEETS.en[sweetKind],stack:stack.length,orderIdx,orderLen:order.length,order:order.map(o=>o.type),lean:+lean.toFixed(3),teaSide,lowerDepth:+lowerDepth.toFixed(2),targetX:+topX().toFixed(2)}),
 start:startGame,drop:dropCup,swing:()=>({x:+trolley.position.x.toFixed(2),amp:+swingAmp().toFixed(2)}),
 choices:()=>({choices:choices.map(c=>c.type),selChoice,need:order[orderIdx]}),setSwing:p=>{swingPhase=p},setTime:v=>{orderTime=v;updateHUD()},
 serveTest:async()=>{startGame();const g0=GUESTS[lang][guestIdx];
-order.forEach((it,i)=>{const cup=makeItem(it);cup.position.set(0,i*CUP_H,0);towerG.add(cup);stack.push({cup,x:0,z:0,color:it.color??-1,item:it})});
+order.forEach((it,i)=>{const cup=makeItem(it);const x=(i===0?teaSide:-teaSide)*SIDE_X;cup.position.set(x,REST_Y,0);towerG.add(cup);stack.push({cup,x,z:0,color:it.color??-1,item:it,mass:i===0?1:.92})});
 orderIdx=order.length;await serveTower();
 return {orderedBy:g0,nextGuest:GUESTS[lang][guestIdx],...window.__tea.state()}},
-leanTest:async()=>{startGame();for(let i=0;i<8;i++){const c=makeCup(i%6);c.position.set(.45,i*CUP_H,0);towerG.add(c);stack.push({cup:c,x:.45,z:0,color:i%6})}await wait(3);return window.__tea.state()},
+leanTest:async()=>{startGame();const c=makeCup(0);const x=teaSide*SIDE_X;c.position.set(x,REST_Y,0);towerG.add(c);stack.push({cup:c,x,z:0,color:0,item:order[0],mass:1});await wait(2.5);return window.__tea.state()},
 missTest:async()=>{startGame();await wait(.3);const before=stack.length;await dropCup();await wait(2.2);return{before,...window.__tea.state()}},
-dropPerfect:async()=>{renderChoices();loadSwing(order[orderIdx]); // align swing, drop (autotest)
-for(let i=0;i<400;i++){const x=Math.sin(swingPhase)*swingAmp();
-if(Math.abs(x+swingVel()*.34*.51-topX())<.06)break;await wait(.02)}await dropCup();await wait(.4)}};
+dropPerfect:async()=>{renderChoices();loadSwing(order[orderIdx]);
+startLower();let guard=0;
+while(swingCup&&playing&&guard++<300){const frac=clamp(lowerDepth/Math.max(.01,lowerMax()),0,1);
+nudge=clamp(topX()-(armCenter+Math.sin(swingPhase)*swingAmp()*(1-.42*frac)),-.55,.55);
+await wait(.03)}stopLower();await wait(.4)}};
 if(location.search.includes('shot')){startGame();
-const c=makeItem(order[0]);c.position.set(0,0,0);
-towerG.add(c);stack.push({cup:c,x:0,z:0,color:order[0].color,item:order[0]});orderIdx=1;refreshChoices();updateHUD()}
+const c=makeItem(order[0]);const sx=teaSide*SIDE_X;c.position.set(sx,REST_Y,0);
+towerG.add(c);stack.push({cup:c,x:sx,z:0,color:order[0].color,item:order[0],mass:1});
+lean=-teaSide*.17;orderIdx=1;refreshChoices();updateHUD()}
 if(location.search.includes('autotest')){(async()=>{startGame();await wait(.6);
 for(let i=0;i<40&&served<2;i++){if(!busy&&playing&&orderIdx<order.length){await window.__tea.dropPerfect()}await wait(.3)}
 const d=document.createElement('div');d.id='autotest';
