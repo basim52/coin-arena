@@ -544,8 +544,8 @@ window.__RB_GUESTS=[{"name":"Male_Adult_01","prims":[{"mat":"m002_head","n":1153
 (()=>{'use strict';
 const el=id=>document.getElementById(id);
 // harmonious jewel teas: hibiscus, apricot, lemon, mint, blue-pea, grape (matched saturation/lightness)
-const COLORS=[0xbf3f5f,0xd97a2e,0xc9a82e,0x2f9670,0x3f74b8,0x7d4f9e];
-const CSS=['#bf3f5f','#d97a2e','#c9a82e','#2f9670','#3f74b8','#7d4f9e'];
+const COLORS=[0xbf3f5f,0xd97a2e,0xc9930a,0x2f9670,0x3f74b8,0x7d4f9e];
+const CSS=['#bf3f5f','#d97a2e','#c9930a','#2f9670','#3f74b8','#7d4f9e'];
 const TEA={en:['Hibiscus','Apricot','Lemon','Mint','Blue pea','Grape'],ar:['كركديه','مشمش','ليمون','نعناع','زهرة زرقاء','عنب']};
 const SWEETS={en:['Biscuit','Maamoul','Baklava','Date','Cake'],ar:['بسكويت','معمول','بقلاوة','تمر','كيكة'],ico:['🍪','🥮','🍯','🌴','🍰']};
 const GUESTS={en:['Salem','Zaid','Karim','Nour'],ar:['سالم','زيد','كريم','نور']};
@@ -670,7 +670,7 @@ marble:new THREE.MeshLambertMaterial({color:0xf3e5c8})};
 function skinMat(tone){return new THREE.MeshPhysicalMaterial({map:skinTex,bumpMap:skinTex,bumpScale:.015,color:tone,roughness:.5,specularIntensity:.55,sheen:.5,sheenColor:0xffb08a,sheenRoughness:.6,clearcoat:.07,clearcoatRoughness:.6,envMapIntensity:.55})}
 function clothMat(c){return new THREE.MeshStandardMaterial({color:c,map:weaveTex,bumpMap:weaveTex,bumpScale:.02,roughness:.88,envMapIntensity:.35})}
 function teaMat(c){const col=new THREE.Color(c).multiplyScalar(.86);return new THREE.MeshPhysicalMaterial({color:col,roughness:.07,clearcoat:.9,clearcoatRoughness:.08,emissive:col,emissiveIntensity:.1,envMapIntensity:1.1,side:THREE.DoubleSide})}
-function teaTopMat(c){const col=new THREE.Color(c).lerp(new THREE.Color(0xffffff),.28);
+function teaTopMat(c){const col=new THREE.Color(c).lerp(new THREE.Color(0xffffff),.14);
 return new THREE.MeshPhysicalMaterial({color:col,roughness:.03,clearcoat:1,clearcoatRoughness:.03,emissive:col,emissiveIntensity:.3,envMapIntensity:1.7})}
 function mesh(geo,mat,x,y,z,parent){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=false;m.receiveShadow=true;if(parent)parent.add(m);return m}
 
