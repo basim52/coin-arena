@@ -36,6 +36,10 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c94f30}
 .btn.alt{background:linear-gradient(180deg,#2ec4ae,#15917d);box-shadow:0 6px 0 #0d6a5a,0 12px 24px rgba(0,50,40,.35);font-size:17px;padding:12px 28px}
 .btn.ad{background:linear-gradient(180deg,#ffd166,#f4a93c);color:#5a3405;box-shadow:0 6px 0 #b97a1e,0 12px 24px rgba(0,50,40,.35);font-size:18px;padding:13px 30px}
+#stagePick{display:flex;align-items:center;gap:10px;justify-content:center;margin:2px 0 4px}
+#stageLabel{color:#fff;font-weight:1000;font-size:clamp(16px,4.4vw,21px);text-shadow:0 2px 8px rgba(0,50,40,.65);min-width:min(300px,62vw)}
+#stageRule{color:#fff7e6;font-weight:800;font-size:14px;text-shadow:0 2px 8px rgba(0,50,40,.65);margin-bottom:8px}
+.stageArrow{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(23,121,110,.85);color:#fff;font-size:22px;font-weight:1000;cursor:pointer}
 .card{background:rgba(255,250,238,.96);border:3px solid rgba(23,120,110,.35);border-radius:24px;padding:20px 22px;max-width:min(520px,94vw);box-shadow:0 16px 40px rgba(0,50,40,.35);margin:auto}
 .card h2{margin:0 0 8px;font-size:30px;color:#14665a}
 .card p{margin:6px 0;font-weight:700;color:#33554e;line-height:1.55}
@@ -82,6 +86,10 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
 <div class="screen" id="menuScreen">
   <h1 id="title">CAT ORCHARD<br>DASH</h1>
   <div class="sub" id="subtitle">Fill your basket, deposit the fruit, and outrun the goose!</div>
+  <div id="stagePick"><button class="stageArrow" id="stagePrev" aria-label="Previous stage">◀</button>
+    <div id="stageLabel">Stage 1/6</div>
+    <button class="stageArrow" id="stageNext" aria-label="Next stage">▶</button></div>
+  <div id="stageRule"></div>
   <div><button class="btn" id="playBtn">▶ Play</button></div>
   <div><button class="btn alt" id="howBtn">How to play</button></div>
   <div class="sub" id="bestLabel" style="font-size:14px"></div>
@@ -100,6 +108,7 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
   <h2 id="endTitle">You made it!</h2>
   <p id="endBody"></p>
   <div><button class="btn ad" id="reviveBtn">🎥 Ad · Revive</button></div>
+  <div><button class="btn" id="nextBtn" style="display:none">Next stage ▶</button></div>
   <div><button class="btn" id="againBtn">↻ Play again</button></div>
   <div><button class="btn alt" id="endMenuBtn">⌂ Menu</button></div>
 </div></div>
@@ -539,24 +548,37 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 let seed=7; const srand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 
 const L={
- en:{dir:'ltr',lang:'عربي',basket:'Basket',saved:'Saved',score:'Score',goose:'🪿 Goose distance',jam:'Jam',seasons:['🌸 Spring','☀️ Summer','🍂 Autumn','🌇 Golden dusk'],
+ en:{dir:'ltr',lang:'عربي',basket:'Basket',saved:'Saved',score:'Score',goose:'🪿 Goose distance',jam:'Jam',seasons:['☀️ Sunny orchard','🌊 Seaside','🏜️ Desert','❄️ Snowfield','🌲 Forest river','🌇 Golden dusk'],stage:'Stage',next:'Next stage ▶',locked:'🔒 Finish the previous stage',stageNames:['Orchard Dawn','Seaside Sprint','Desert Dates','Snowy Pines','Forest River','Golden World Tour'],stageRules:['🌸 Blossom rings shield you','🫙 Jam pays double','🍎 Toss pushes the goose further','🛡️ You start with a shield · slippery snow','🦌 Animals cross more often','✨ Golden fruit + double jam, fastest!'],
   title:'CAT ORCHARD<br>DASH',sub:'Fill your basket, deposit the fruit, and outrun the goose!',
   play:'▶ Play',how:'How to play',howT:'How to play',ok:'OK',
-  howB:'◀ ▶ lanes · ⬆ jump · ⬇ slide · swipe works too.<br>🍓 Three of the same fruit in a row = a jam jar: +300 and the goose falls back!<br>🍎 Toss button: throw 1 fruit back — the goose stops to eat it.<br>🌸 Spring blossom rings give a shield · 🍂 slide through leaf piles to boost · ✨ golden fruit counts as 3.<br>The orchard changes season every 225 m. Deposit fruit at the 🧺 gates!<br>🦌 Forest animals graze beside the track — some cross it! Watch for the ❗, change lane, jump small ones, slide under the deer.',
+  howB:'◀ ▶ lanes · ⬆ jump · ⬇ slide · swipe works too.<br>🍓 Three of the same fruit in a row = a jam jar: +300 and the goose falls back!<br>🍎 Toss button: throw 1 fruit back — the goose stops to eat it.<br>🌸 Spring blossom rings give a shield · 🍂 slide through leaf piles to boost · ✨ golden fruit counts as 3.<br>6 stages — the location changes every 150 m inside each stage: orchard, sea, desert, snow, forest, dusk! Deposit fruit at the 🧺 gates!<br>🦌 Forest animals graze beside the track — some cross it! Watch for the ❗, change lane, jump small ones, slide under the deer.',
   best:s=>'Best score: '+s,deposit:n=>'🧺 Deposited '+n+' fruit!',gooseNear:'🪿 She is close!',animalCross:'🦌 Animal crossing — change lane!',stumble:'Ouch! Fruit spilled!',
   win:'You made it!',caught:'The goose caught you!',again:'↻ Play again',menu:'⌂ Menu',revive:'🎥 Ad · Revive',
   endWin:(d,s)=>'Fruit saved: '+d+' 🍎<br>Score: '+s,endLose:(d,s,m)=>'You reached '+m+' m · Fruit saved: '+d+' 🍎<br>Score: '+s,
-  final:'🏁 Final stretch!',half:'Halfway there!',jamMade:'🫙 Jam jar! +300',shieldOn:'🌸 Bloom shield!',shieldUsed:'🌸 Shield saved you!',tossed:'🍎 She stops to eat!',noFruit:'🧺 Basket is empty!',leafBoost:'🍂 Leaf boost!',golden:'✨ Golden fruit +3!',seasonB:['🌸 Spring — blossom rings shield you','☀️ Summer — jam pays double','🍂 Autumn — slide leaf piles to boost','🌇 Golden dusk — golden fruit!']},
- ar:{dir:'rtl',lang:'EN',basket:'السلة',saved:'المحفوظ',score:'النقاط',goose:'🪿 مسافة الإوزة',jam:'المربّى',seasons:['🌸 الربيع','☀️ الصيف','🍂 الخريف','🌇 الغروب الذهبي'],
+  final:'🏁 Final stretch!',half:'Halfway there!',jamMade:'🫙 Jam jar! +300',shieldOn:'🌸 Bloom shield!',shieldUsed:'🌸 Shield saved you!',tossed:'🍎 She stops to eat!',noFruit:'🧺 Basket is empty!',leafBoost:'🍂 Leaf boost!',golden:'✨ Golden fruit +3!',seasonB:['☀️ Sunny orchard — blossom rings shield you','🌊 Seaside — quick lane changes on the boardwalk','🏜️ Desert — heat! Golden dates, keep moving','❄️ Snowfield — slippery! Longer slides, ice boosts','🌲 Forest river — animals cross here, leaf boosts','🌇 Golden dusk — golden fruit counts as 3!']},
+ ar:{dir:'rtl',lang:'EN',basket:'السلة',saved:'المحفوظ',score:'النقاط',goose:'🪿 مسافة الإوزة',jam:'المربّى',seasons:['☀️ بستان النهار','🌊 شاطئ البحر','🏜️ الصحراء','❄️ الثلوج','🌲 غابة النهر','🌇 الغروب الذهبي'],stage:'المرحلة',next:'المرحلة التالية ▶',locked:'🔒 أنهِ المرحلة السابقة',stageNames:['فجر البستان','سباق الشاطئ','تمر الصحراء','صنوبر الثلج','نهر الغابة','جولة العالم الذهبية'],stageRules:['🌸 حلقات الإزهار درع لك','🫙 المربّى بضعف النقاط','🍎 الرمي يبعد الإوزة أكثر','🛡️ تبدأ بدرع · ثلج زلق','🦌 الحيوانات تعبر أكثر','✨ فاكهة ذهبية ومربّى مضاعف، الأسرع!'],
   title:'عدّاء<br>البستان',sub:'املأ سلتك، أودع الفاكهة، واهرب من الإوزة!',
   play:'▶ العب',how:'كيف تلعب',howT:'كيف تلعب',ok:'حسناً',
-  howB:'◀ ▶ مسارات · ⬆ قفز · ⬇ انزلاق · السحب يعمل أيضاً.<br>🍓 ثلاث فواكه متماثلة متتالية = برطمان مربّى: +300 وتبتعد الإوزة!<br>🍎 زر الرمي: ارمِ فاكهة خلفك فتتوقف الإوزة لتأكلها.<br>🌸 حلقات إزهار الربيع درع · 🍂 انزلق في أكوام الورق لتندفع · ✨ الفاكهة الذهبية بثلاث.<br>البستان يبدّل فصله كل 225 م. أودع الفاكهة عند بوابات 🧺!<br>🦌 حيوانات الغابة ترعى بجانب المسار وبعضها يعبره! انتبه لعلامة ❗ وغيّر المسار، اقفز فوق الصغيرة وانزلق تحت الغزال.',
+  howB:'◀ ▶ مسارات · ⬆ قفز · ⬇ انزلاق · السحب يعمل أيضاً.<br>🍓 ثلاث فواكه متماثلة متتالية = برطمان مربّى: +300 وتبتعد الإوزة!<br>🍎 زر الرمي: ارمِ فاكهة خلفك فتتوقف الإوزة لتأكلها.<br>🌸 حلقات إزهار الربيع درع · 🍂 انزلق في أكوام الورق لتندفع · ✨ الفاكهة الذهبية بثلاث.<br>٦ مراحل — اللوكيشن يتبدل كل 150 م داخل المرحلة: بستان، بحر، صحراء، ثلوج، غابة، غروب! أودع الفاكهة عند بوابات 🧺!<br>🦌 حيوانات الغابة ترعى بجانب المسار وبعضها يعبره! انتبه لعلامة ❗ وغيّر المسار، اقفز فوق الصغيرة وانزلق تحت الغزال.',
   best:s=>'أفضل نقاط: '+s,deposit:n=>'🧺 أودعت '+n+' فاكهة!',gooseNear:'🪿 اقتربت منك!',animalCross:'🦌 حيوان يعبر — غيّر المسار!',stumble:'آخ! انسكبت الفاكهة!',
   win:'وصلت بسلام!',caught:'أمسكتك الإوزة!',again:'↻ العب مجدداً',menu:'⌂ القائمة',revive:'🎥 Ad · إحياء',
   endWin:(d,s)=>'الفاكهة المحفوظة: '+d+' 🍎<br>النقاط: '+s,endLose:(d,s,m)=>'وصلت '+m+' م · الفاكهة المحفوظة: '+d+' 🍎<br>النقاط: '+s,
-  final:'🏁 المرحلة الأخيرة!',half:'قطعت النصف!',jamMade:'🫙 برطمان مربّى! +300',shieldOn:'🌸 درع الإزهار!',shieldUsed:'🌸 الدرع أنقذك!',tossed:'🍎 توقفت لتأكل!',noFruit:'🧺 السلة فارغة!',leafBoost:'🍂 اندفاع الورق!',golden:'✨ فاكهة ذهبية +3!',seasonB:['🌸 الربيع — حلقات الإزهار درع','☀️ الصيف — المربّى بضعف النقاط','🍂 الخريف — انزلق في الورق لتندفع','🌇 الغروب الذهبي — فاكهة ذهبية!']}
+  final:'🏁 المرحلة الأخيرة!',half:'قطعت النصف!',jamMade:'🫙 برطمان مربّى! +300',shieldOn:'🌸 درع الإزهار!',shieldUsed:'🌸 الدرع أنقذك!',tossed:'🍎 توقفت لتأكل!',noFruit:'🧺 السلة فارغة!',leafBoost:'🍂 اندفاع الورق!',golden:'✨ فاكهة ذهبية +3!',seasonB:['☀️ بستان النهار — حلقات الإزهار درع','🌊 شاطئ البحر — تبديل مسار أسرع','🏜️ الصحراء — حرّ! تمر ذهبي، لا تتوقف','❄️ الثلوج — زلق! انزلاق أطول واندفاع جليد','🌲 غابة النهر — حيوانات تعبر واندفاع ورق','🌇 الغروب الذهبي — الفاكهة الذهبية بثلاث!']}
 };
 let lang='en'; const t=()=>L[lang];
+/* 6 stages; route = biome order inside the stage (changes every 150 m):
+   0 sunny orchard, 1 sea, 2 desert, 3 snow, 4 forest, 5 golden dusk */
+const STAGES=[
+ {route:[0,1,4,2,3,5],speed:13.5,goal:16},
+ {route:[1,0,2,4,5,3],speed:14.6,goal:18},
+ {route:[2,5,0,3,1,4],speed:15.7,goal:20},
+ {route:[3,4,1,0,2,5],speed:16.8,goal:22},
+ {route:[4,2,5,1,3,0],speed:17.9,goal:24},
+ {route:[5,3,2,1,4,0],speed:19.2,goal:26}];
+let curStage=0,unlocked=0;
+try{unlocked=clamp(+localStorage.getItem('catOrchardUnlocked')||0,0,5);
+ curStage=clamp(+localStorage.getItem('catOrchardStage')||0,0,unlocked);}catch(e){}
+const stageDef=()=>STAGES[curStage];
 
 /* ---------- renderer / scene ---------- */
 const canvas=$('gl');
@@ -744,6 +766,20 @@ const barkTex=canvasTex(128,256,(g,w,h)=>{
   g.lineWidth=rand(1.5,4);const x=Math.random()*w;g.beginPath();g.moveTo(x,0);
   g.bezierCurveTo(x+rand(-8,8),h*.33,x+rand(-8,8),h*.66,x+rand(-6,6),h);g.stroke();}
 },2,2);
+const sandTex=canvasTex(256,256,(g,w,h)=>{
+ g.fillStyle='#ecd29a';g.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=26){g.strokeStyle='rgba(190,150,90,.45)';g.lineWidth=3;
+  g.beginPath();for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x*.06+y)*5);g.stroke();}
+ for(let i=0;i<1600;i++){g.fillStyle='rgba('+(Math.random()<.5?'255,240,200':'200,160,100')+','+rand(.2,.6)+')';
+  g.fillRect(Math.random()*w,Math.random()*h,2,2);}
+},3,60);
+const snowTex=canvasTex(256,256,(g,w,h)=>{
+ g.fillStyle='#f2f7fc';g.fillRect(0,0,w,h);
+ for(let i=0;i<60;i++){g.fillStyle='rgba(200,220,240,.35)';g.beginPath();
+  g.ellipse(Math.random()*w,Math.random()*h,rand(14,44),rand(5,13),0,0,7);g.fill();}
+ for(let i=0;i<700;i++){g.fillStyle='rgba(255,255,255,'+rand(.5,1)+')';
+  g.fillRect(Math.random()*w,Math.random()*h,2,2);}
+},3,60);
 const grassMat=new THREE.MeshStandardMaterial({map:grassTex,roughness:1});
 const meadowMat=new THREE.MeshStandardMaterial({map:meadowTex,roughness:1});
 const waterMat=new THREE.MeshStandardMaterial({map:waterTex,roughness:.18,metalness:.08,color:0xd8fff4});
@@ -913,40 +949,50 @@ for(let b=0;b<6;b++){const g=new THREE.Group();
  g.position.z=-b*45-18;scene.add(g);buntings.push(g);}
 /* season palettes: spring blossom -> summer -> autumn -> golden dusk */
 const SEASONS=[
- {name:'spring',top:0x5fb6d9,mid:0xc9ead9,hor:0xffeec9,sun:0xffdf9e,fog:0xf3e3c2,
-  grass:0xffffff,meadow:0xffffff,water:0xd8fff4,petal:0xffc7d9,hemi:.95,sunI:2.1},
- {name:'summer',top:0x4fb3dd,mid:0xbfe6dd,hor:0xfff3cf,sun:0xfff0b0,fog:0xe8eec4,
-  grass:0xf4ffd8,meadow:0xeaffc8,water:0xc4f4ff,petal:0xfff3b0,hemi:1.05,sunI:2.45},
- {name:'autumn',top:0x7fb0cc,mid:0xe8d9b8,hor:0xffd9a8,sun:0xffc978,fog:0xf0d9ae,
-  grass:0xffe0ae,meadow:0xffd29a,water:0xbfe0d8,petal:0xe8862e,hemi:.9,sunI:2.0},
+ {name:'orchard',top:0x5fb6d9,mid:0xc9ead9,hor:0xffeec9,sun:0xffdf9e,fog:0xf3e3c2,
+  grass:0xffffff,meadow:0xffffff,water:0xd8fff4,track:0xffffff,petal:0xffc7d9,hemi:.95,sunI:2.1},
+ {name:'sea',top:0x3fa8d8,mid:0xaee3e8,hor:0xfff0d0,sun:0xfff3c0,fog:0xd8ecdc,
+  grass:0xffffff,meadow:0xf6ead0,water:0x9fe8ff,track:0xf6e3bc,petal:0xffffff,hemi:1.05,sunI:2.5},
+ {name:'desert',top:0x6fc3e0,mid:0xf2dfae,hor:0xffdfae,sun:0xffd98a,fog:0xf0d9a8,
+  grass:0xffe9c0,meadow:0xf2d8a8,water:0xcfe8d8,track:0xf0d09a,petal:0xf2d49a,hemi:1.1,sunI:2.7},
+ {name:'snow',top:0x8fb8d8,mid:0xdcecf4,hor:0xfff0e0,sun:0xffe8c8,fog:0xe4eef2,
+  grass:0xffffff,meadow:0xf4f8fc,water:0xcfe4f2,track:0xeef2f6,petal:0xffffff,hemi:1.0,sunI:1.9},
+ {name:'forest',top:0x4a9e8f,mid:0xa8d8b8,hor:0xe8f0c8,sun:0xffe9ae,fog:0xcfe0bc,
+  grass:0xb8e0a8,meadow:0x9ed49a,water:0xb8ecd8,track:0xe8d8ae,petal:0xb8e8a8,hemi:.88,sunI:1.95},
  {name:'dusk',top:0x5a6fae,mid:0xc9a0b8,hor:0xffb37a,sun:0xff9a52,fog:0xe0b294,
-  grass:0xd8b89a,meadow:0xcfa888,water:0xa8c4d8,petal:0xffd9a0,hemi:.72,sunI:1.65}];
+  grass:0xd8b89a,meadow:0xcfa888,water:0xa8c4d8,track:0xf0cfa8,petal:0xffd9a0,hemi:.72,sunI:1.65}];
 let curSeason=-1;
 const _c1=new THREE.Color(),_c2=new THREE.Color();
 function lerpCol(target,a,b,t){_c1.set(a);_c2.set(b);target.copy(_c1).lerp(_c2,t);}
 function canopyColors(season){
  const c=new THREE.Color();let idx=0;
+ const cols=[[0xff8fb8,0x74c25e,0x4f9e4c],[0x2ea88f,0x3fbf9a,0x67c98e],
+  [0x8a9a4e,0xa8a85e,0x6f8f4e],[0xeef4fa,0xdceaf4,0xb8d4e4],
+  [0x2e7a44,0x3f9452,0x57a85e],[0x3f7a4e,0x8a7a3a,0xd98a4e]][season];
  for(const o of scenery){if(o.k!=='tree')continue;
-  const blossom=o.v<.28;
-  if(season===0)c.set(blossom?0xff8fb8:(o.v<.6?0x74c25e:0x4f9e4c));
-  else if(season===1)c.set(o.v<.5?0x4da35c:0x67b85e);
-  else if(season===2)c.set([0xe8862e,0xd95f35,0xe8b13a,0xb85a30][Math.floor(o.v*4)%4]);
-  else c.set(o.v<.5?0x3f7a4e:0x8a7a3a);
+  c.set(cols[o.v<.28?0:(o.v<.62?1:2)]);
   for(let j=0;j<3;j++){canopies.setColorAt(idx++,c);}}
  if(canopies.instanceColor)canopies.instanceColor.needsUpdate=true;
 }
 function updateSeason(distance){
- const pos=clamp(distance/225,0,3.999),idx=Math.floor(pos);
- const a=SEASONS[idx],b=SEASONS[Math.min(3,idx+1)];
- const t=clamp((pos-idx-.72)/.28,0,1); /* blend near zone end */
+ const route=stageDef().route;
+ const pos=clamp(distance/150,0,5.999),seg=Math.floor(pos);
+ const idx=route[seg],nxt=route[Math.min(5,seg+1)];
+ const a=SEASONS[idx],b=SEASONS[nxt];
+ const t=clamp((pos-seg-.70)/.30,0,1); /* blend into next location */
  lerpCol(skyUni.top.value,a.top,b.top,t);lerpCol(skyUni.mid.value,a.mid,b.mid,t);
  lerpCol(skyUni.hor.value,a.hor,b.hor,t);lerpCol(skyUni.sunCol.value,a.sun,b.sun,t);
  lerpCol(scene.fog.color,a.fog,b.fog,t);
  lerpCol(grassMat.color,a.grass,b.grass,t);lerpCol(meadowMat.color,a.meadow,b.meadow,t);
  lerpCol(waterMat.color,a.water,b.water,t);lerpCol(petMat.color,a.petal,b.petal,t);
+ lerpCol(track.material.color,a.track,b.track,t);
  hemi.intensity=lerp(a.hemi,b.hemi,t);sun.intensity=lerp(a.sunI,b.sunI,t);
  lerpCol(sun.color,a.sun,b.sun,t);
- if(idx!==curSeason){curSeason=idx;canopyColors(idx);}
+ if(idx!==curSeason){curSeason=idx;canopyColors(idx);
+  const ground=[[grassTex,meadowTex],[sandTex,sandTex],[sandTex,sandTex],
+   [snowTex,snowTex],[meadowTex,meadowTex],[grassTex,meadowTex]][idx];
+  if(grassMat.map!==ground[0]){grassMat.map=ground[0];grassMat.needsUpdate=true;}
+  if(meadowMat.map!==ground[1]){meadowMat.map=ground[1];meadowMat.needsUpdate=true;}}
  return idx;
 }
 let envTime=0;
@@ -1355,10 +1401,10 @@ function updateAnimals(move,dt){
   if(a.state==='cross'&&Math.sign(a.x)!==a.side&&Math.abs(a.x)>7.0){
    a.side=-a.side;a.near=1;a.minX=5.75;a.maxX=7.15;a.state='graze';a.timer=rand(3,6);
    if(crossingAnimal===a){crossingAnimal=null;
-    if(typeof GS!=='undefined')nextCrossAt=GS.distance+rand(85,135);}}
+    if(typeof GS!=='undefined')nextCrossAt=GS.distance+rand(85,135)*(GS.season===4?.62:1)*(curStage===4?.75:1);}}
   if(a.z>20){a.z-=262;
    if(crossingAnimal===a){crossingAnimal=null;
-    if(typeof GS!=='undefined')nextCrossAt=GS.distance+rand(70,110);}
+    if(typeof GS!=='undefined')nextCrossAt=GS.distance+rand(70,110)*(GS.season===4?.62:1)*(curStage===4?.75:1);}
    a.side=Math.random()<.5?-1:1;a.near=Math.random()<.58?1:0;
    a.minX=a.near?5.75:11.8;a.maxX=a.near?7.15:17.5;
    a.x=a.side*rand(a.minX,a.maxX);pickAnimalState(a);}
@@ -1554,7 +1600,7 @@ function hud(){
  $('distLabel').textContent=Math.floor(GS.distance)+' m / '+STAGE+' m';
  $('gooseFill').style.width=clamp(GS.goose*100,0,100)+'%';
  $('jamN').textContent=GS.jam;
- $('seasonLabel').textContent=t().seasons[GS.season]+(GS.shield?' · 🌸🛡️':'')+(GS.streak===2?' · 🍓🍓':'');
+ $('seasonLabel').textContent=t().stage+' '+(curStage+1)+' · '+t().seasons[GS.season]+(GS.shield?' · 🌸🛡️':'')+(GS.streak===2?' · 🍓🍓':'');
  shieldBubble.visible=GS.shield&&GS.mode==='play';
  cat.pileFruit.forEach((f,i)=>f.visible=GS.carried>i);
 }
@@ -1569,13 +1615,16 @@ function applyLang(){
  $('againBtn').textContent=L1.again;$('endMenuBtn').textContent=L1.menu;
  $('reviveBtn').textContent=L1.revive;
  $('bestLabel').textContent=best?L1.best(best):'';
+ $('stageLabel').textContent=L1.stage+' '+(curStage+1)+'/6 · '+L1.stageNames[curStage];
+ $('stageRule').textContent=L1.stageRules[curStage]+' · 🏁900m';
+ $('nextBtn').textContent=L1.next;
 }
 function reset(){
  seed=1234567;
- GS.lane=1;GS.x=0;GS.y=0;GS.vy=0;GS.sliding=0;GS.distance=0;GS.speed=11;
+ GS.lane=1;GS.x=0;GS.y=0;GS.vy=0;GS.sliding=0;GS.distance=0;GS.speed=stageDef().speed;
  GS.carried=0;GS.saved=0;GS.score=0;GS.goose=.68;GS.stumbles=0;GS.invuln=0;
  GS.nextSpawn=2;GS.deposited=[false,false];GS.revived=false;GS.bannerFlags={};GS.shake=0;
- GS.jam=0;GS.shield=false;GS.streakKind='';GS.streak=0;GS.season=0;GS.tossCd=0;GS.boost=0;tossAnim.t=1;tossFruit.visible=false;
+ GS.jam=0;GS.shield=curStage===3;GS.streakKind='';GS.streak=0;GS.season=stageDef().route[0];curSeason=-1;updateSeason(0);GS.tossCd=0;GS.boost=0;tossAnim.t=1;tossFruit.visible=false;
  obstacles.forEach(o=>{o.active=false;o.g.visible=false;});
  specials.forEach(o=>{o.active=false;o.g.visible=false;});
  pickups.forEach(p=>{p.active=false;p.g.visible=false;});
@@ -1589,7 +1638,7 @@ function start(){
  $('menuScreen').classList.add('hidden');$('endScreen').classList.add('hidden');
  $('controls').style.display='flex';$('langBtn').style.display='none';
  ['topbar','progressWrap','gooseWrap'].forEach(i=>$(i).style.display='');
- sfx.honk();banner(lang==='ar'?'🏃 اهرب من الإوزة!':'🏃 Outrun the goose!',1300);
+ sfx.honk();banner(t().stage+' '+(curStage+1)+' · '+t().stageNames[curStage],1900);
 }
 function toMenu(){
  GS.mode='menu';reset();
@@ -1604,13 +1653,17 @@ function end(win){
   burst(GS.x,2.4,-2,[0xffd166,0xff7a59,0x37c978,0x4ab8ff],90,3.4,6);}
  else sfx.lose();
  if(GS.score>best){best=Math.floor(GS.score);try{localStorage.setItem('catOrchardBest',best);}catch(e){}}
- const stars=win?(GS.saved>=26?3:GS.saved>=16?2:1):0;
+ if(win&&curStage<5&&unlocked<curStage+1){unlocked=curStage+1;
+  try{localStorage.setItem('catOrchardUnlocked',unlocked);}catch(e){}}
+ const goal=stageDef().goal;
+ const stars=win?(GS.saved>=goal+10?3:GS.saved>=goal?2:1):0;
  $('endStars').textContent=win?'★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars):'🪿';
  $('endTitle').textContent=win?t().win:t().caught;
  $('endBody').innerHTML=(win?t().endWin(GS.saved,Math.floor(GS.score))
    :t().endLose(GS.saved,Math.floor(GS.score),Math.floor(GS.distance)))
    +'<br>🫙 '+t().jam+': '+GS.jam;
  $('reviveBtn').style.display=(!win&&!GS.revived)?'':'none';
+ $('nextBtn').style.display=(win&&curStage<5)?'':'none';
  $('controls').style.display='none';$('langBtn').style.display='';
  ['topbar','progressWrap','gooseWrap'].forEach(i=>$(i).style.display='none');
  setTimeout(()=>$('endScreen').classList.remove('hidden'),win?900:650);
@@ -1624,7 +1677,7 @@ function jump(){if(GS.mode!=='play')return;
   burst(GS.x,.15,.4,[0xfff2d0,0xd9c9a0],10,1.2,1.6);}}
 function slide(){if(GS.mode!=='play')return;
  if(GS.y>.25)GS.vy=Math.min(GS.vy,-13);
- GS.sliding=1;GS.slideT=.72;sfx.slide();}
+ GS.sliding=1;GS.slideT=GS.season===3?1.05:.72;sfx.slide();}
 function stumble(o){
  if(GS.invuln>0)return;
  if(GS.shield){GS.shield=false;GS.invuln=1.6;GS.shake=.25;sfx.deposit();
@@ -1642,14 +1695,14 @@ function stumble(o){
 function toss(){
  if(GS.mode!=='play'||GS.tossCd>0)return;
  if(GS.carried<=0){banner(t().noFruit,900);return;}
- GS.carried--;GS.tossCd=1.1;GS.goose=clamp(GS.goose+.20,0,1);
+ GS.carried--;GS.tossCd=1.1;GS.goose=clamp(GS.goose+(curStage===2?.32:.20),0,1);
  tossAnim.t=0;tossAnim.x0=GS.x;tossFruit.visible=true;
  sfx.honk();banner(t().tossed,1100);hud();
 }
 /* spawning: rows always leave a free lane; fruit rewards the free lane / jump arc */
 function spawnRow(){
  const free=Math.floor(srand()*3);
- const two=GS.distance>180&&srand()<.55;
+ const two=GS.distance>150&&srand()<(.42+curStage*.07);
  const lanes=[0,1,2].filter(l=>l!==free);
  const count=two?2:1;
  for(let i=0;i<count;i++){
@@ -1673,7 +1726,7 @@ function spawnRow(){
   p.g.visible=true;p.g.position.set(LANES[free],p.y,p.z);
  }
  /* season special in the free lane, a little further on */
- const want=GS.season===0?'ring':GS.season===2?'leaf':GS.season===3?'golden':null;
+ const want=curStage===5?(srand()<.5?'golden':'ring'):(GS.season===0||GS.season===1)?'ring':(GS.season===3||GS.season===4)?'leaf':'golden';
  if(want&&srand()<.62){
   const sp=specials.find(o=>!o.active&&o.type===want);
   if(sp){sp.active=true;sp.lane=free;sp.z=-88;sp.g.visible=true;
@@ -1737,24 +1790,24 @@ function update(dt){
  GS.time+=dt;
  const playing=GS.mode==='play';
  if(playing){
-  const target=(11+clamp(GS.distance/STAGE,0,1)*7.5)*(GS.boost>0?1.45:1);
-  GS.speed=lerp(GS.speed,target,dt*.55);
+  const target=(stageDef().speed+clamp(GS.distance/STAGE,0,1)*(8+curStage*.7))*(GS.boost>0?1.42:1);
+  GS.speed=lerp(GS.speed,target,dt*.8);
   const move=GS.speed*dt;GS.distance+=move;GS.score+=move*1.4;
-  GS.goose=clamp(GS.goose+dt*.016,0,1);
+  GS.goose=clamp(GS.goose+dt*(GS.season===2?.009:.017),0,1); /* desert heat slows recovery */
   GS.invuln=Math.max(0,GS.invuln-dt);GS.shake=Math.max(0,GS.shake-dt*1.6);
   /* physics */
   GS.vy-=22*dt;GS.y+=GS.vy*dt;
   if(GS.y<=0){if(GS.vy<-4)burst(GS.x,.12,.3,[0xfff2d0,0xd9c9a0],12,1.4,1.8);GS.y=0;GS.vy=0;}
   if(GS.sliding>0){GS.slideT-=dt;if(GS.slideT<=0)GS.sliding=0;
    if(Math.random()<dt*22)burst(GS.x,.1,.7,[0xfff2d0],2,.7,1);}
-  GS.x=lerp(GS.x,LANES[GS.lane],Math.min(1,dt*11));
+  GS.x=lerp(GS.x,LANES[GS.lane],Math.min(1,dt*(GS.season===1?15:GS.season===3?7.5:12))); /* sea quick, snow slippery */
   /* world scroll */
   trackTex.offset.y=(GS.distance/10)%1;waterTex.offset.y=(GS.distance/10)%1;
   updateScenery(move,dt);updateAnimals(move,dt);
   clouds.forEach(c=>{c.position.x+=dt*.7;if(c.position.x>70)c.position.x=-70;});
   /* spawns */
   if(GS.distance>GS.nextSpawn&&GS.distance<STAGE-55){spawnRow();
-   GS.nextSpawn=GS.distance+rand(17,25)-clamp(GS.distance/STAGE,0,1)*5;}
+   GS.nextSpawn=GS.distance+GS.speed*rand(.98,1.28)-curStage*.7;}
   /* obstacles */
   for(const o of obstacles){if(!o.active)continue;o.z+=move;o.g.position.z=o.z;
    if(o.z>14){o.active=false;o.g.visible=false;continue;}
@@ -1774,7 +1827,7 @@ function update(dt){
     p.active=false;p.g.visible=false;GS.carried++;GS.score+=25;sfx.collect();
     if(p.kind===GS.streakKind)GS.streak++;else{GS.streakKind=p.kind;GS.streak=1;}
     if(GS.streak>=3){GS.streak=0;GS.streakKind='';GS.jam++;
-     const pts=GS.season===1?600:300;GS.score+=pts;
+     const pts=(curStage===1||curStage===5)?600:300;GS.score+=pts;
      GS.goose=clamp(GS.goose+.13,0,1);sfx.deposit();
      burst(GS.x,GS.y+1.7,-.7,[0xff5a7a,0xffd166,0xffffff],34,2.2,4);
      banner(t().jamMade.replace('300',pts),1400);}
@@ -1857,6 +1910,13 @@ addEventListener('resize',resize);resize();
 
 /* ---------- input ---------- */
 $('playBtn').onclick=start;$('againBtn').onclick=start;$('endMenuBtn').onclick=toMenu;
+const pickStage=d=>{const n=clamp(curStage+d,0,5);
+ if(n>unlocked){banner(t().locked,1400);return;}
+ curStage=n;try{localStorage.setItem('catOrchardStage',curStage);}catch(e){}
+ reset();applyLang();hud();};
+$('stagePrev').onclick=()=>pickStage(-1);$('stageNext').onclick=()=>pickStage(1);
+$('nextBtn').onclick=()=>{if(curStage<5){curStage++;
+ try{localStorage.setItem('catOrchardStage',curStage);}catch(e){}start();}};
 $('menuBtn').onclick=()=>{if(GS.mode==='play'||GS.mode==='end')toMenu();};
 $('howBtn').onclick=()=>$('howScreen').classList.remove('hidden');
 $('howClose').onclick=()=>$('howScreen').classList.add('hidden');
@@ -1891,9 +1951,9 @@ canvas.addEventListener('touchend',e=>{
 reset();applyLang();hud();['topbar','progressWrap','gooseWrap'].forEach(i=>$(i).style.display='none');
 requestAnimationFrame(loop);
 /* test hooks (not shown in UI) */
-window.__game={G:GS,start,toMenu,move,jump,slide,toss,obstacles,pickups,specials,LANES,animals,
+window.__game={G:GS,start,toMenu,move,jump,slide,toss,obstacles,pickups,specials,LANES,animals,pickStage,get stage(){return curStage;},
  state:()=>({mode:GS.mode,distance:Math.floor(GS.distance),carried:GS.carried,saved:GS.saved,
-  score:Math.floor(GS.score),goose:+GS.goose.toFixed(2),stumbles:GS.stumbles,lane:GS.lane,y:+GS.y.toFixed(2),jam:GS.jam,shield:GS.shield,season:GS.season,streak:GS.streak})};
+  score:Math.floor(GS.score),goose:+GS.goose.toFixed(2),stumbles:GS.stumbles,lane:GS.lane,y:+GS.y.toFixed(2),jam:GS.jam,shield:GS.shield,season:GS.season,streak:GS.streak,stage:curStage+1,speed:+GS.speed.toFixed(1)})};
 
 })();
 </script>
