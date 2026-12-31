@@ -582,7 +582,7 @@ const createCanvasElement=ii;
 
 
 
-const THREE={ACESFilmicToneMapping,BackSide,BoxGeometry,BufferGeometry,CanvasTexture,CatmullRomCurve3,CircleGeometry,Color,ConeGeometry,CylinderGeometry,DirectionalLight,Float32BufferAttribute,Fog,Group,HemisphereLight,Mesh,MeshBasicMaterial,MeshPhysicalMaterial,MeshStandardMaterial,PCFSoftShadowMap,PMREMGenerator,PerspectiveCamera,PlaneGeometry,PointLight,RepeatWrapping,SRGBColorSpace,Scene,SphereGeometry,Sprite,SpriteMaterial,TorusGeometry,TubeGeometry,Vector3,WebGLRenderer};</script>
+const THREE={ACESFilmicToneMapping,AdditiveBlending,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,CatmullRomCurve3,CircleGeometry,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DynamicDrawUsage,Float32BufferAttribute,Fog,Group,HemisphereLight,Mesh,MeshBasicMaterial,MeshPhysicalMaterial,MeshStandardMaterial,NormalBlending,PCFSoftShadowMap,PMREMGenerator,PerspectiveCamera,PlaneGeometry,PointLight,Points,ShaderMaterial,RepeatWrapping,SRGBColorSpace,Scene,SphereGeometry,Sprite,SpriteMaterial,TorusGeometry,TubeGeometry,Vector3,WebGLRenderer};</script>
 <script>(()=>{
 'use strict';
 /* Thimble Turbo — original tiny steam-thimble racer on a giant table */
@@ -875,6 +875,173 @@ function trackPoint(s,lateral,out){const u=((s%TRACK_LEN)+TRACK_LEN)%TRACK_LEN/T
  out=out||new THREE.Vector3();out.copy(_p).addScaledVector(_nor,lateral||0);return out;}
 function trackAngle(s){const u=((s%TRACK_LEN)+TRACK_LEN)%TRACK_LEN/TRACK_LEN;
  curve.getTangentAt(u,_tan);return Math.atan2(_tan.x,_tan.z);}
+
+
+/* ---------- VFX (game_vfx_craft skill, 2026-12-31) ----------
+   One pooled Points system per blending mode = 2 draw calls total.
+   Glow layer (additive, eight-point stitch-star sprites) = energy:
+   gold sparks, sugar stars, gate light. Matter layer (normal alpha,
+   soft puffs) = steam, jam splash, quilt dust, confetti.
+   Timing: fast in, slow out; peak in first ~20% of life.
+   Identity only: saffron/rose/lilac/plum/cream — no stock fire. */
+const VFX_VERT=`attribute float aSize;attribute float aAlpha;attribute vec3 aColor;
+varying float vA;varying vec3 vC;uniform float uScale;
+void main(){vA=aAlpha;vC=aColor;vec4 mv=modelViewMatrix*vec4(position,1.0);
+gl_PointSize=aSize*uScale/max(1.0,-mv.z);gl_Position=projectionMatrix*mv;}`;
+const VFX_FRAG=`precision mediump float;varying float vA;varying vec3 vC;uniform float uShape;
+void main(){vec2 pc=gl_PointCoord-0.5;float d=length(pc);float a;
+if(uShape>0.5){float th=atan(pc.y,pc.x);float k=abs(cos(4.0*th));
+float bound=0.14+0.36*pow(k,2.4);a=smoothstep(bound,bound-0.10,d);
+a*=0.55+0.45*smoothstep(0.30,0.0,d);}
+else a=smoothstep(0.5,0.06,d);
+if(a*vA<0.004)discard;gl_FragColor=vec4(vC,a*vA);}`;
+function makeVfxPool(n,blending,shape){
+ const geo=new THREE.BufferGeometry();
+ const pos=new Float32Array(n*3),col=new Float32Array(n*3),
+       siz=new Float32Array(n),alp=new Float32Array(n);
+ for(let i=0;i<n;i++)pos[i*3+1]=-999;
+ const pa=new THREE.BufferAttribute(pos,3);pa.setUsage(THREE.DynamicDrawUsage);
+ const ca=new THREE.BufferAttribute(col,3);ca.setUsage(THREE.DynamicDrawUsage);
+ const sa=new THREE.BufferAttribute(siz,1);sa.setUsage(THREE.DynamicDrawUsage);
+ const aa=new THREE.BufferAttribute(alp,1);aa.setUsage(THREE.DynamicDrawUsage);
+ geo.setAttribute('position',pa);geo.setAttribute('aColor',ca);
+ geo.setAttribute('aSize',sa);geo.setAttribute('aAlpha',aa);
+ const mat=new THREE.ShaderMaterial({vertexShader:VFX_VERT,fragmentShader:VFX_FRAG,
+  uniforms:{uScale:{value:700},uShape:{value:shape}},
+  transparent:true,depthWrite:false,blending});
+ const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;pts.renderOrder=20;
+ scene.add(pts);
+ return{n,cursor:0,pos,col,siz,alp,pa,ca,sa,aa,mat,
+  vel:new Float32Array(n*3),life:new Float32Array(n),max:new Float32Array(n),
+  grav:new Float32Array(n),drag:new Float32Array(n),grow:new Float32Array(n),
+  base:new Float32Array(n),baseA:new Float32Array(n),
+  c0:new Float32Array(n*3),c1:new Float32Array(n*3),alive:0};}
+const vfxGlow=makeVfxPool(520,THREE.AdditiveBlending,1);
+const vfxMatter=makeVfxPool(520,THREE.NormalBlending,0);
+const _vc=new THREE.Color(),_vc2=new THREE.Color();
+function vfxEmit(pool,x,y,z,vx,vy,vz,life,size,grow,alpha,c0,c1,grav,drag){
+ const i=pool.cursor;pool.cursor=(pool.cursor+1)%pool.n;
+ pool.pos[i*3]=x;pool.pos[i*3+1]=y;pool.pos[i*3+2]=z;
+ pool.vel[i*3]=vx;pool.vel[i*3+1]=vy;pool.vel[i*3+2]=vz;
+ pool.life[i]=life;pool.max[i]=life;pool.base[i]=size;pool.grow[i]=grow;
+ pool.baseA[i]=alpha;pool.grav[i]=grav||0;pool.drag[i]=drag||0;
+ _vc.set(c0);_vc2.set(c1===undefined?c0:c1);
+ pool.c0[i*3]=_vc.r;pool.c0[i*3+1]=_vc.g;pool.c0[i*3+2]=_vc.b;
+ pool.c1[i*3]=_vc2.r;pool.c1[i*3+1]=_vc2.g;pool.c1[i*3+2]=_vc2.b;}
+function vfxUpdatePool(pool,dt){
+ let alive=0;
+ for(let i=0;i<pool.n;i++){
+  if(pool.life[i]<=0){if(pool.alp[i]!==0){pool.alp[i]=0;pool.pos[i*3+1]=-999;}continue;}
+  pool.life[i]-=dt;alive++;
+  const t=clamp(1-Math.max(0,pool.life[i])/pool.max[i],0,1);
+  const dr=Math.max(0,1-pool.drag[i]*dt);
+  pool.vel[i*3]*=dr;pool.vel[i*3+2]*=dr;
+  pool.vel[i*3+1]=pool.vel[i*3+1]*dr-pool.grav[i]*dt;
+  pool.pos[i*3]+=pool.vel[i*3]*dt;
+  pool.pos[i*3+1]+=pool.vel[i*3+1]*dt;
+  pool.pos[i*3+2]+=pool.vel[i*3+2]*dt;
+  if(pool.pos[i*3+1]<.12&&pool.vel[i*3+1]<0){pool.pos[i*3+1]=.12;pool.vel[i*3+1]*=-.35;}
+  /* fast in (15%), slow out — peak early, long decay */
+  const env=(t<.15?t/.15:1)*Math.pow(1-t,1.35);
+  pool.alp[i]=pool.baseA[i]*env;
+  pool.siz[i]=pool.base[i]*(1+pool.grow[i]*t);
+  for(let k=0;k<3;k++)pool.col[i*3+k]=pool.c0[i*3+k]+(pool.c1[i*3+k]-pool.c0[i*3+k])*t;}
+ pool.alive=alive;
+ pool.pa.needsUpdate=true;pool.ca.needsUpdate=true;
+ pool.sa.needsUpdate=true;pool.aa.needsUpdate=true;}
+/* ground shockwave rings: pooled torus, scale+fade (ground truth layer) */
+const vfxRings=[];
+for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(1,.045,8,36),
+ new THREE.MeshBasicMaterial({color:0xf0b429,transparent:true,opacity:0,depthWrite:false}));
+ m.rotation.x=Math.PI/2;m.visible=false;m.renderOrder=19;scene.add(m);
+ vfxRings.push({m,t:0,dur:0,maxR:1});}
+function vfxRing(x,y,z,color,maxR,dur){
+ const r=vfxRings.find(q=>q.t<=0)||vfxRings[0];
+ r.m.position.set(x,y,z);r.m.material.color.set(color);
+ r.t=dur||.55;r.dur=r.t;r.maxR=maxR||4;r.m.visible=true;}
+function vfxUpdate(dt){
+ if(state==='pause')return;
+ vfxUpdatePool(vfxGlow,dt);vfxUpdatePool(vfxMatter,dt);
+ vfxRings.forEach(r=>{if(r.t<=0)return;r.t-=dt;
+  const t=clamp(1-Math.max(0,r.t)/r.dur,0,1),e=1-Math.pow(1-t,3);
+  const s=.6+e*r.maxR;r.m.scale.set(s,s,1);
+  r.m.material.opacity=.55*(1-t);
+  if(r.t<=0)r.m.visible=false;});
+ /* scheduled payoff waves (finish confetti etc.) */
+ for(let i=vfxQueue.length-1;i>=0;i--){vfxQueue[i].t-=dt;
+  if(vfxQueue[i].t<=0){vfxQueue[i].fn();vfxQueue.splice(i,1);}}}
+const vfxQueue=[];
+function vfxClear(){[vfxGlow,vfxMatter].forEach(pool=>{pool.life.fill(0);pool.alp.fill(0);pool.alive=0;});
+ vfxRings.forEach(r=>{r.t=0;r.m.visible=false;});vfxQueue.length=0;}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+/* world position on the circuit */
+function vfxPos(s,lat,y){const p=trackPoint(s,lat,new THREE.Vector3());p.y=y||1;return p;}
+function vfxDir(s){const a=trackAngle(s);return{x:Math.sin(a),z:Math.cos(a),nx:-Math.cos(a),nz:Math.sin(a)};}
+/* gold stitch-star sparkle burst (pickup / gate / payoff) */
+function vfxSparkle(p,n,power,colors){
+ colors=colors||[0xfff3da,0xf0b429,0xe86aa8];
+ for(let i=0;i<n;i++){const a=Math.random()*TAU,sp=rnd(.4,1)*(power||5);
+  vfxEmit(vfxGlow,p.x,p.y,p.z,Math.cos(a)*sp,rnd(1.5,4.5),Math.sin(a)*sp,
+   rnd(.45,.9),rnd(.55,1.05),-.35,.95,colors[i%colors.length],0x8e5a7a,5.5,1.6);}}
+/* steam puffs (matter): grow + rise + drift, cream cooling to lilac */
+function vfxSteam(p,n,back,up,size){
+ for(let i=0;i<n;i++)
+  vfxEmit(vfxMatter,p.x+rnd(-.5,.5),p.y+rnd(-.2,.3),p.z+rnd(-.5,.5),
+   (back?back.x*rnd(2,5):0)+rnd(-.7,.7),rnd(1.2,2.6)*(up||1),
+   (back?back.z*rnd(2,5):0)+rnd(-.7,.7),
+   rnd(.7,1.3),rnd(.5,.85)*(size||1),1.9,.34,0xfffaf0,0xcbb8d9,-1.1,1.1);}
+/* jam/honey splash droplets in the puddle's own colour */
+function vfxSplash(p,n,color,power){
+ for(let i=0;i<n;i++){const a=Math.random()*TAU,sp=rnd(.5,1.15)*(power||6);
+  vfxEmit(vfxMatter,p.x,.5,p.z,Math.cos(a)*sp,rnd(3,7),Math.sin(a)*sp,
+   rnd(.5,.95),rnd(.4,.8),-.2,.92,color,0x6d2350,13,0.6);}}
+/* festival confetti: patch colours, flutter down */
+function vfxConfetti(p,n){
+ const cols=[0xf0b429,0xe86aa8,0x8f7fc4,0xa5c69a,0xfff3da,0xc2568a];
+ for(let i=0;i<n;i++){const a=Math.random()*TAU,sp=rnd(1,6);
+  vfxEmit(vfxMatter,p.x,p.y,p.z,Math.cos(a)*sp,rnd(6,11),Math.sin(a)*sp,
+   rnd(1.4,2.4),rnd(.45,.8),0,.95,cols[i%cols.length],cols[(i+2)%cols.length],7.5,1.9);}}
+/* continuous emitters, rate-accumulated so fps doesn't change density */
+const vfxAcc={boost:0,drift:0,draft:0,dust:0,jam:0,rival:0};
+function vfxContinuous(dt){
+ if(state!=='race'||!P)return;
+ const d=vfxDir(P.s),back={x:-d.x,z:-d.z};
+ /* boost: steam jet from the chimney + gold stitch sparks in the wake */
+ if(input.boost&&P.steam>1&&P.spinT<=0){
+  vfxAcc.boost+=dt*30;
+  while(vfxAcc.boost>=1){vfxAcc.boost--;
+   const p=vfxPos(P.s-2.3,P.lat+rnd(-.5,.5),1.7);
+   vfxSteam(p,1,back,1.15,1.05);
+   if(Math.random()<.45)vfxEmit(vfxGlow,p.x,p.y-.8,p.z,
+    back.x*rnd(6,10)+rnd(-1,1),rnd(.5,2),back.z*rnd(6,10)+rnd(-1,1),
+    rnd(.3,.6),rnd(.5,.9),-.4,.9,0xffe9a8,0xe86aa8,2,1.2);}}
+ /* thread drift: gold sparks off the sliding wheels */
+ if(P.drifting){vfxAcc.drift+=dt*38;
+  while(vfxAcc.drift>=1){vfxAcc.drift--;
+   const side=P.steerVis>=0?-1:1,p=vfxPos(P.s-1.1,P.lat+side*1.4,.5);
+   vfxEmit(vfxGlow,p.x,p.y,p.z,back.x*rnd(3,6)+d.nx*side*rnd(1,3),rnd(1,3),
+    back.z*rnd(3,6)+d.nz*side*rnd(1,3),rnd(.3,.65),rnd(.45,.8),-.3,.92,
+    0xf0b429,0xc2568a,7,1.4);}}
+ /* drafting: lilac wind motes streaming past, converging on the player */
+ if(P.drafting){vfxAcc.draft+=dt*30;
+  while(vfxAcc.draft>=1){vfxAcc.draft--;
+   const side=Math.random()<.5?-1:1,p=vfxPos(P.s+rnd(4,9),P.lat+side*rnd(1.6,2.6),rnd(.8,2.4));
+   vfxEmit(vfxGlow,p.x,p.y,p.z,back.x*rnd(14,20),rnd(-.4,.4),back.z*rnd(14,20),
+    rnd(.35,.6),rnd(.4,.7),-.5,.75,0xd9c8f0,0x8f7fc4,0,.4);}}
+ /* off the velvet: quilt dust from the wheels */
+ if(Math.abs(P.lat)>HALF_W&&P.speed>7){vfxAcc.dust+=dt*26;
+  while(vfxAcc.dust>=1){vfxAcc.dust--;
+   const p=vfxPos(P.s-1.2,P.lat+rnd(-1.2,1.2),.4);
+   vfxEmit(vfxMatter,p.x,p.y,p.z,back.x*rnd(2,5)+rnd(-1,1),rnd(.8,2.4),
+    back.z*rnd(2,5)+rnd(-1,1),rnd(.6,1.1),rnd(.7,1.2),2.2,.42,
+    0xe8dcc0,0xa5c69a,-.6,1.3);}}
+ /* rivals boosting nearby: their steam tells you they're coming */
+ vfxAcc.rival+=dt*7;
+ if(vfxAcc.rival>=1){vfxAcc.rival=0;
+  rivals.forEach(r=>{if(!r.boosting)return;
+   const ds=wrapDist(r.s-P.s,TRACK_LEN);if(Math.abs(ds)>48)return;
+   const rd=vfxDir(r.s),p=vfxPos(r.s-1.6,r.lat,2.6);
+   vfxSteam(p,1,{x:-rd.x,z:-rd.z},.9,.62);});}}
 
 let worldGroup=null,animProps=[],steamPuffs=[];
 function ribbon(lat0,lat1,y,mat,uvRep){const N=360,pos=[],uv=[],idx=[];
@@ -1322,7 +1489,7 @@ function resetRace(){
   r.base=st.rival[i];r.wob=Math.random()*TAU;r.def=d;r.steam=55+((i*13)%25);r.sugar=0;r.grace=0;r.airT=0;
   r.steerVis=0;r.bumpCool=0;r.wobble=0;r.wasAhead=true;r.burstT=2+i*1.7;r.mistakeT=4+Math.random()*6;r.mistake=0;r.boosting=false;r.drafting=false;
   return r;});
- raceTime=0;timeLeft=Math.round(st.time*DIFFS[diffIdx].time);lowSteamWarned=false;shake=0;
+ raceTime=0;timeLeft=Math.round(st.time*DIFFS[diffIdx].time);lowSteamWarned=false;shake=0;vfxClear();
  updateHUD._t=-1; /* standings throttle must restart with the clock, or the
     list stays frozen at the previous race until raceTime catches up */
  pickups.forEach(p=>{p.taken=false;p.respawn=0;p.grp.visible=true;});
@@ -1368,7 +1535,9 @@ function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+Strin
 function banner(msg){const b=$('banner');b.textContent=msg;b.style.opacity=1;bannerT=1.55;}
 function bankSugar(msgKey){if(!P||P.sugar<=0)return 0;const gain=P.sugar;P.banked+=gain;P.score+=gain*150;P.sugar=0;
  P.steam=clamp(P.steam+gain*3,0,steamCap());
- banner(t(msgKey||'banked')+' +'+gain+' ★');beep(880,.18,'sine',.12,1320);return gain;}
+ banner(t(msgKey||'banked')+' +'+gain+' ★');beep(880,.18,'sine',.12,1320);
+ const p=vfxPos(P.s,P.lat,1.6);vfxSparkle(p,16+gain*8,5.5);vfxConfetti(p,8+gain*6);
+ vfxRing(p.x,.25,p.z,0xf0b429,4.5,.6);return gain;}
 function updateHUD(force){
  if(!P)return;const st=STAGES[stageIdx];
  let near=null;rivals.forEach(r=>{const g=r.total-P.total;if(!near||Math.abs(g)<Math.abs(near))near=g;});
@@ -1415,7 +1584,8 @@ function updateRace(dt){
  const steer=(input.left?-1:0)+(input.right?1:0);
  const wasSpinning=P.spinT>0;
  P.spinT=Math.max(0,P.spinT-dt);P.jamSpinCool=Math.max(0,(P.jamSpinCool||0)-dt);
- P.grace=Math.max(0,(P.grace||0)-dt);P.airT=Math.max(0,(P.airT||0)-dt);
+ P.grace=Math.max(0,(P.grace||0)-dt);const wasAir=P.airT>0;P.airT=Math.max(0,(P.airT||0)-dt);
+ if(wasAir&&P.airT<=0){const p=vfxPos(P.s,P.lat,.5);vfxSteam(p,8,null,.45,1.15);vfxRing(p.x,.22,p.z,0xfff3da,3.4,.5);}
  if(wasSpinning&&P.spinT<=0)P.grace=2.2; /* plan 1: grace stitch after a spin, no chain punishment */
  const spinning=P.spinT>0,ctrl=spinControl(P);
  P.steerVis=lerp(P.steerVis,steer*ctrl*(input.drift?1.7:1),dt*8);
@@ -1447,8 +1617,11 @@ function updateRace(dt){
   /* hitting jam at speed spins the car round; it straightens and delays a little */
   if(!P.wasJam&&P.speed>14.5&&P.jamSpinCool<=0&&P.grace<=0&&startSpin(P,steer!==0?steer:(Math.random()<.5?-1:1),.95)){
    P.jamSpinCool=4;P.spins++;P.speed=Math.min(P.speed,10.5);shake=Math.max(shake,.4);
+   {const p=vfxPos(P.s,P.lat,.6);vfxSplash(p,26,STAGES[stageIdx].pud[0],7);vfxRing(p.x,.22,p.z,0xfff3da,3.6,.5);}
    banner(t('jam'));beep(300,.45,'sine',.11,120);}
   else if(!P.jamWarn||raceTime-P.jamWarn>4){P.jamWarn=raceTime;banner(t('jam'));beep(240,.3,'sine',.1,150);}}
+ if(inJam&&P.speed>6){vfxAcc.jam+=dt*30;while(vfxAcc.jam>=1){vfxAcc.jam--;
+   const p=vfxPos(P.s-1,P.lat+rnd(-1.3,1.3),.5);vfxSplash(p,1,STAGES[stageIdx].pud[0],3.5);}}
  P.wasJam=inJam;
  if(spinning)maxS=Math.min(maxS,9+5*spinProgress(P)); /* delayed until it straightens */
  if(input.brake)P.speed=Math.max(0,P.speed-30*dt);
@@ -1469,11 +1642,14 @@ function updateRace(dt){
   bankSugar('banked');
   if(P.lap>st.laps){finishRace(true);return;}
   banner(P.lap===st.laps?t('finalLap'):t('lapMsg')+' '+P.lap+'/'+st.laps);
+  {const p=vfxPos(P.s,P.lat,2);vfxConfetti(p,P.lap===st.laps?34:18);vfxSparkle(p,14,5);}
   beep(660,.2,'sine',.12,990);}
  /* gates */
  gates.forEach(g=>{g.cool=Math.max(0,g.cool-dt);
   const ds=wrapDist(g.s-P.s,TRACK_LEN);
   if(g.cool<=0&&Math.abs(ds)<1.6){g.cool=6;P.steam=clamp(P.steam+26,0,steamCap());
+   {const p=vfxPos(P.s,P.lat,2.2),d=vfxDir(P.s);vfxSteam(p,14,{x:-d.x,z:-d.z},1.6,1.25);
+    vfxSparkle(p,14,4.5,[0xfff3da,0xf0b429,0xd9c8f0]);vfxRing(p.x,.25,p.z,0xd9c8f0,4,.55);}
    banner(t('gate'));beep(520,.35,'sine',.12,1040);}});
  /* pickups */
  pickups.forEach(p=>{if(p.taken){p.respawn=(p.respawn||0)-dt;
@@ -1481,6 +1657,7 @@ function updateRace(dt){
   const ds=wrapDist(p.s-P.s,TRACK_LEN);
   if(Math.abs(ds)<2.5&&Math.abs(p.lat-P.lat)<2.7){
    if(P.sugar<sugarCap()){p.taken=true;p.respawn=9;p.grp.visible=false;P.sugar++;P.steam=clamp(P.steam+5,0,steamCap());
+    {const pp=vfxPos(p.s,p.lat,1.4);vfxSparkle(pp,18,4.2,[0xffffff,0xfff3da,0xf0b429]);vfxRing(pp.x,.22,pp.z,0xfff3da,2.6,.45);}
     banner(t('sugarGot')+' '+P.sugar+'/'+sugarCap());beep(1040,.16,'sine',.12,1560);}
    else if(!P.fullWarn||raceTime-P.fullWarn>4){P.fullWarn=raceTime;banner('🧊 '+sugarCap()+'/'+sugarCap());}}});
  /* barriers: spin right round, shake off sugar, delayed until straight, never death */
@@ -1491,18 +1668,23 @@ function updateRace(dt){
    if(P.grace<=0){startSpin(P,dir,1.2);P.spins++;}else banner(t('grace'));
    P.speed*=.45;shake=.55;P.lat+=dir*1.2;
    if(P.sugar>0)P.sugar--;
+   {const p=vfxPos(P.s,P.lat,1.2);vfxSparkle(p,20,6.5,[0xfff3da,0xe86aa8,0xf0b429]);
+    vfxSplash(p,10,0xfffaf0,5);vfxRing(p.x,.22,p.z,0xe86aa8,4.2,.55);}
    banner(t('button'));beep(420,.5,'square',.1,90);}});
  /* plan 4: bounce button + needle-eye shortcut */
  if(jumpPad){jumpPad.cool=Math.max(0,jumpPad.cool-dt);
   const ds=wrapDist(jumpPad.s-P.s,TRACK_LEN);
   if(jumpPad.cool<=0&&P.airT<=0&&Math.abs(ds)<2&&Math.abs(P.lat-jumpPad.lat)<2.6){
    jumpPad.cool=5;P.airT=.95;P.speed=Math.min(P.speed+4.5,car().boost);
+   {const p=vfxPos(P.s,P.lat,.6);vfxSteam(p,10,null,.7,1.2);vfxSparkle(p,16,5,[0xe86aa8,0xf0b429,0xfff3da]);vfxRing(p.x,.22,p.z,0xe86aa8,4.6,.6);}
    banner(t('jump'));beep(500,.35,'sine',.12,1200);}}
  if(shortcut){shortcut.cool=Math.max(0,shortcut.cool-dt);
   const ds=wrapDist(shortcut.s-P.s,TRACK_LEN);
   if(shortcut.cool<=0&&Math.abs(ds)<2&&Math.abs(P.lat-shortcut.lat)<2.2){
    shortcut.cool=6;
-   if(P.sugar>=1){P.sugar--;const beforeS=P.s;P.s+=48;P.total+=48;P.lat=0;
+   if(P.sugar>=1){P.sugar--;{const p=vfxPos(P.s,P.lat,2.4);vfxSparkle(p,30,6,[0xd9c8f0,0xf0b429,0xe86aa8]);vfxRing(p.x,.25,p.z,0x8f7fc4,5,.65);}
+    const beforeS=P.s;P.s+=48;P.total+=48;P.lat=0;
+    {const p=vfxPos(P.s,P.lat,2);vfxSparkle(p,22,5.5,[0xf0b429,0xfff3da,0xd9c8f0]);vfxSteam(p,8,null,1.2,1);}
     if(beforeS<.5*TRACK_LEN&&P.s>=.5*TRACK_LEN)bankSugar('saucer');
     if(P.s>=TRACK_LEN){P.s-=TRACK_LEN;P.lap++;bankSugar('banked');}
     P.steam=clamp(P.steam+12,0,steamCap());P.score+=150;
@@ -1522,6 +1704,7 @@ function updateRace(dt){
     if(ds>1.1){const rel=Math.max(0,P.speed-r.speed);P.speed-=1.4+rel*.5;r.speed+=1.5;shake=Math.max(shake,.55);}
     else if(ds<-1.1){P.speed+=1.1;r.speed-=1.8;shake=Math.max(shake,.4);}
     else{P.speed*=.95;r.speed*=.94;shake=Math.max(shake,.45);P.score+=25;}
+    {const p=vfxPos((P.s+r.s)/2,(P.lat+r.lat)/2,1.3);vfxSparkle(p,12,4.5,[0xfff3da,0xf0b429,0xe86aa8]);}
     beep(165,.2,'square',.11,85);
     if(raceTime>3&&(!P.bumpWarn||raceTime-P.bumpWarn>5)){P.bumpWarn=raceTime;banner(t('bump'));}}}});
  /* rivals: personalities + real decisions (dodge, draft, gates, sugar, block) */
@@ -1630,7 +1813,8 @@ function updateRace(dt){
   if(rJam)target=Math.min(target,14.5);
   barriers.forEach(b=>{const ds=wrapDist(b.s-r.s,TRACK_LEN);
    if(Math.abs(ds)<1.8&&Math.abs(b.lat-r.lat)<1.95&&r.mistake>0&&r.grace<=0&&startSpin(r,r.lat<b.lat?-1:1,1.15)){
-    target*=.45;if(r.sugar>0)r.sugar--;}});
+    target*=.45;if(r.sugar>0)r.sugar--;
+    if(Math.abs(wrapDist(r.s-P.s,TRACK_LEN))<55){const p=vfxPos(r.s,r.lat,1.2);vfxSparkle(p,14,5.5);}}});
   const rWasSpin=r.spinT>0;r.spinT=Math.max(0,r.spinT-dt);r.grace=Math.max(0,(r.grace||0)-dt);if(rWasSpin&&r.spinT<=0)r.grace=2.2;
   if(r.spinT>0)target=Math.min(target,9+5*spinProgress(r)); /* delayed until straight */
   if(r.mistake>0){target-=3.2;wantLat+=Math.sin(raceTime*9+r.wob)*2.2;}
@@ -1669,8 +1853,10 @@ function updateRace(dt){
  rivals.forEach(r=>{const ahead=r.total>P.total;
   if(raceTime>3.5&&ahead!==r.wasAhead&&P.passCool<=0){
    const nm=r.def.name.split(' · ')[lang==='ar'?1:0];
-   if(!ahead){P.score+=100;banner('🏎️ '+nm+' — '+t('passed'));beep(920,.16,'sine',.11,1380);}
-   else{banner('🏎️ '+nm+' '+t('passedYou'));beep(420,.18,'sine',.09,300);}
+   if(!ahead){P.score+=100;banner('🏎️ '+nm+' — '+t('passed'));beep(920,.16,'sine',.11,1380);
+    const p=vfxPos(P.s+2,P.lat,1.8);vfxSparkle(p,16,4.5);}
+   else{banner('🏎️ '+nm+' '+t('passedYou'));beep(420,.18,'sine',.09,300);
+    const p=vfxPos(r.s,r.lat,1.8);vfxSparkle(p,10,3.5,[0xe86aa8,0xd9c8f0,0xfff3da]);}
    P.passCool=2.6;}
   r.wasAhead=ahead;});
  placeRacers(dt);updateHUD();
@@ -1705,6 +1891,12 @@ function finishRace(completed){
  /* banked sugar becomes garage currency */
  if(P.banked>0||dailyReward){wallet+=P.banked+dailyReward;saveGarage();}
  dailyMode=false;
+ {const p=vfxPos(P.s,P.lat,4.6);
+  if(completed&&pos<=3){vfxConfetti(p,55);vfxSparkle(p,30,6.5);vfxRing(p.x,.25,p.z,0xf0b429,6,.8);
+   vfxQueue.push({t:.45,fn:()=>{const q=vfxPos(P.s,P.lat,5.2);vfxConfetti(q,45);vfxSparkle(q,22,6);}});
+   vfxQueue.push({t:.95,fn:()=>{const q=vfxPos(P.s,P.lat,5.8);vfxConfetti(q,40);vfxRing(q.x,.25,q.z,0xe86aa8,5.5,.8);}});}
+  else if(completed){vfxSparkle(p,16,4.5);vfxConfetti(p,18);}
+  else vfxSteam(p,10,null,.8,1.2);}
  $('finishTitle').textContent=!completed?t('timeUp'):(pos===1?t('win'):'🏁 '+t('finishPos')+' '+pos+'/'+(rivals.length+1));
  $('finishStars').textContent='★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars);
  $('finishStars').style.color='#f4b942';
@@ -1880,7 +2072,8 @@ function updateCamera(dt){
  sun.position.set(focus.x+55,85,focus.z+35);sun.target.position.copy(focus);
 }
 function resize(){renderer.setSize(innerWidth,innerHeight);
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ const sc=renderer.domElement.height*.866;vfxGlow.mat.uniforms.uScale.value=sc;vfxMatter.mat.uniforms.uScale.value=sc;}
 addEventListener('resize',resize);resize();
 
 let last=performance.now(),countShown=4;
@@ -1898,12 +2091,14 @@ function loop(now){
   countT-=dt;const n=Math.ceil(countT);
   if(n!==countShown&&n>0){countShown=n;$('count').textContent=n;beep(520,.16,'sine',.13);}
   if(countT<=0){state='race';countShown=4;$('count').textContent=t('go');beep(990,.4,'sine',.15);
+   {const p=vfxPos(P.s,P.lat,2);vfxSparkle(p,26,6);vfxSteam(p,8,null,1.3,1.1);vfxRing(p.x,.25,p.z,0xf0b429,5,.6);}
    audio();engineStart();setTimeout(()=>{$('count').style.display='none';},650);banner(ghostData?t('ghost'):t('draft'));}
   placeRacers(0);
  }else if(state==='race'){
   let remain=Math.min(dt,.14);
   while(remain>0&&state==='race'){const step=Math.min(remain,1/30);updateRace(step);remain-=step;}
  }
+ vfxContinuous(dt);vfxUpdate(dt);
  updateCamera(dt);
  renderer.render(scene,camera);
 }
@@ -1913,7 +2108,7 @@ requestAnimationFrame(loop);
 /* test hooks */
 window.__thimble={get state(){return state;},get player(){return P;},get rivals(){return rivals;},
  get stage(){return stageIdx;},get diff(){return diffIdx;},get car(){return carIdx;},get unlocked(){return unlocked;},
- get barriers(){return barriers;},get puddles(){return puddles;},get jumpPad(){return jumpPad;},get shortcut(){return shortcut;},get wallet(){return wallet;},get champ(){return champTotal();},get ghost(){return ghostData;},get trackLenNow(){return TRACK_LEN;},get halfW(){return HALF_W;},get playerMesh(){return playerMesh;},
+ get barriers(){return barriers;},get puddles(){return puddles;},get jumpPad(){return jumpPad;},get shortcut(){return shortcut;},get wallet(){return wallet;},get champ(){return champTotal();},get ghost(){return ghostData;},get trackLenNow(){return TRACK_LEN;},get halfW(){return HALF_W;},get playerMesh(){return playerMesh;},get vfx(){return{glow:vfxGlow.alive,matter:vfxMatter.alive,rings:vfxRings.filter(r=>r.t>0).length};},
  start:(i)=>{if(i!==undefined&&i<unlocked)stageIdx=i;startRace();},
  setStage:i=>{stageIdx=i;buildWorld(STAGES[i]);ensureRacers();resetRace();buildStageRow();},
  setDiff:i=>{diffIdx=i;resetRace();buildPickRows();},
