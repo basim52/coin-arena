@@ -1209,10 +1209,14 @@ function buildRacer(bodyColor,scarfColor,isPlayer,opts){opts=opts||{};
  mesh(new THREE.CylinderGeometry(.36,.42,.3,14),MAT.std(0xf4b942,.3,.7),0,1.5,1.28,g).rotation.x=Math.PI/2;
  if(opts.name){const c=document.createElement('canvas');c.width=256;c.height=64;const gg=c.getContext('2d');
   gg.font='900 34px Georgia,serif';gg.textAlign='center';gg.lineWidth=7;
-  gg.strokeStyle='rgba(255,246,236,.95)';gg.strokeText(opts.name,128,42);
-  gg.fillStyle='#6d2350';gg.fillText(opts.name,128,42);
+  gg.strokeStyle='rgba(255,246,236,.95)';gg.strokeText(opts.name,140,42);
+  gg.fillStyle='#6d2350';gg.fillText(opts.name,140,42);
+  /* coloured identity dot matching the standings list */
+  gg.beginPath();gg.arc(26,32,13,0,TAU);gg.fillStyle=opts.dot||'#a4133c';gg.fill();
+  gg.lineWidth=4;gg.strokeStyle='#fff6ec';gg.stroke();
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
-  sp.position.set(0,5.3,0);sp.scale.set(4.1,1.03,1);g.add(sp);}
+  /* staggered heights per rival so names stay readable when two run close */
+  sp.position.set(0,5.15+(opts.labelTier||0)*.62,0);sp.scale.set(3.7,.93,1);g.add(sp);}
  /* contact shadow blob */
  const blob=mesh(new THREE.CircleGeometry(2.05,24),new THREE.MeshBasicMaterial({color:0x4a1a38,transparent:true,opacity:.3,depthWrite:false}),0,.09,0,g);
  blob.rotation.x=-Math.PI/2;blob.castShadow=false;blob.receiveShadow=false;
@@ -1227,6 +1231,15 @@ const RIVAL_DEFS=[
  {name:'Mimi · ميمي',trait:'steady',body:0xe6dcf2,scarf:0x7d5ba6,fur:0xcbb8d9,acc:'glasses',dot:'#7d5ba6'},
  {name:'Fares · فارس',trait:'hunter',body:0xfbeecd,scarf:0xd9a441,fur:0xa89880,acc:'star',dot:'#d9a441'},
  {name:'Noor · نور',trait:'champion',body:0xf3e6ee,scarf:0xa4133c,fur:0xe3d3c0,acc:'crown',dot:'#a4133c'}];
+/* Anti-blob pack design (Basim review 2026-12-31: rivals moved as one
+   block with near-identical gaps and overlapping bodies/names).
+   Each rival owns a different slot centre around the player, a different
+   drift period/amplitude and a different home lane, so the five are five
+   drivers spread over ~50m — close enough to fight, never a platoon.
+   Lulu swings widest, Zaid lives ahead, Mimi holds the middle, Fares
+   starts back and comebacks, Noor stays near the front. */
+const SLOT_C=[8,26,2,-16,16],SLOT_A=[16,9,7,14,10],SLOT_F=[.09,.05,.04,.07,.06];
+const HOME_LANE=[-3.4,-1.7,0,1.7,3.4];
 let playerMesh=null,rivalMeshes=[],ghostMesh=null,ghostData=null,ghostRec=[],ghostClock=0;
 function ensureGhost(){if(ghostMesh){scene.remove(ghostMesh);ghostMesh=null;}
  ghostData=null;try{ghostData=JSON.parse(localStorage.getItem('thimbleGhost'+stageIdx)||'null');}catch(e){}
@@ -1253,14 +1266,16 @@ function resetRace(){
  const st=STAGES[stageIdx];
  P=newRacerState(-18.5,0);P.prevPos=99;P.passCool=0;P.steam=steamCap()*.62;P.sugar=0;P.banked=0;P.score=0;P.steerVis=0;P.drafting=false;P.spins=0;P.grace=0;P.airT=0;P.drifting=false;ghostRec=[];ghostClock=0;
  rivals=RIVAL_DEFS.slice(0,st.rivals).map((d,i)=>{
-  const r=newRacerState(-3-i*3.2,[2.6,-2.6,0,2.6,-2.6][i]);
+  const r=newRacerState(-1-i*6.5,HOME_LANE[i]);
   r.base=st.rival[i];r.wob=Math.random()*TAU;r.def=d;r.steam=55+((i*13)%25);r.sugar=0;r.grace=0;r.airT=0;
   r.steerVis=0;r.bumpCool=0;r.wobble=0;r.wasAhead=true;r.burstT=2+i*1.7;r.mistakeT=4+Math.random()*6;r.mistake=0;r.boosting=false;r.drafting=false;
   return r;});
  raceTime=0;timeLeft=Math.round(st.time*DIFFS[diffIdx].time);lowSteamWarned=false;shake=0;
+ updateHUD._t=-1; /* standings throttle must restart with the clock, or the
+    list stays frozen at the previous race until raceTime catches up */
  pickups.forEach(p=>{p.taken=false;p.grp.visible=true;});
  gates.forEach(g=>g.cool=0);barriers.forEach(b=>b.cool=0);
- placeRacers(0);updateHUD();
+ placeRacers(0);updateHUD(true);
 }
 function ensureRacers(force){
  if(force&&playerMesh){scene.remove(playerMesh);playerMesh=null;}
@@ -1268,7 +1283,7 @@ function ensureRacers(force){
  if(!playerMesh){playerMesh=buildRacer(garage.body||car().body,garage.scarf||car().scarf,true,{variant:car().variant});scene.add(playerMesh);}
  const want=STAGES[stageIdx].rivals;
  if(rivalMeshes.length!==want){rivalMeshes.forEach(m=>scene.remove(m));
-  rivalMeshes=RIVAL_DEFS.slice(0,want).map(d=>{const m=buildRacer(d.body,d.scarf,false,d);scene.add(m);return m;});}
+  rivalMeshes=RIVAL_DEFS.slice(0,want).map((d,i)=>{const m=buildRacer(d.body,d.scarf,false,Object.assign({},d,{labelTier:i%3}));scene.add(m);return m;});}
 }
 function poseRacer(meshObj,r,dt,steer){
  const p=trackPoint(r.s,r.lat,new THREE.Vector3());
@@ -1298,7 +1313,7 @@ function placeRacers(dt){
 function positionOf(){let pos=1;rivals.forEach(r=>{if(r.total>P.total)pos++;});return pos;}
 function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function banner(msg){const b=$('banner');b.textContent=msg;b.style.opacity=1;bannerT=2.1;}
-function updateHUD(){
+function updateHUD(force){
  if(!P)return;const st=STAGES[stageIdx];
  let near=null;rivals.forEach(r=>{const g=r.total-P.total;if(!near||Math.abs(g)<Math.abs(near))near=g;});
  $('posV').textContent=positionOf()+'/'+(rivals.length+1)+(near!==null&&Math.abs(near)<120?' · '+(near>=0?'+':'')+Math.round(near)+'m':'');
@@ -1308,8 +1323,9 @@ function updateHUD(){
  $('sugarV').textContent=P.sugar+'/'+sugarCap()+' · ★'+P.banked;
  $('steamFill').style.width=clamp(P.steam/steamCap()*100,0,100)+'%';
  drawMinimap();
- /* plan 6: live standings with names + gaps (throttled) */
- if(!updateHUD._t||raceTime-updateHUD._t>.3){updateHUD._t=raceTime;
+ /* plan 6: live standings with names + gaps (throttled; force on reset,
+    language change and finish so it can never show a stale race) */
+ if(force||updateHUD._t===undefined||raceTime<updateHUD._t||raceTime-updateHUD._t>.15){updateHUD._t=raceTime;
   const rows=rivals.map(r=>({name:r.def.name.split(' · ')[lang==='ar'?1:0],total:r.total,me:false,dot:r.def.dot}))
    .concat([{name:lang==='ar'?'أنت':'You',total:P.total,me:true,dot:'#a4133c'}])
    .sort((a,b)=>b.total-a.total);
@@ -1452,8 +1468,9 @@ function updateRace(dt){
  rivals.forEach((r,ri)=>{
   const skill=(0.72+ri*0.11+stageIdx*0.045)*diff.skill;
   const trait=r.def.trait;
-  /* desired line: racing line, then decisions override */
-  let wantLat=[-3.1,3.1,-1.3,1.5,0][ri]+Math.sin(r.total*.011+r.wob)*1.25;
+  /* desired line: personal home lane (spread across the velvet), then
+     decisions override. Distinct lanes = distinct drivers on screen. */
+  let wantLat=HOME_LANE[ri]+Math.sin(r.total*.011+r.wob)*.9;
   /* dodge puddles & barriers ahead (better rivals react earlier) */
   const look=16+22*skill;
   const dodge=(sPos,lat,rad)=>{const ds=wrapDist(sPos-r.s,TRACK_LEN);
@@ -1469,19 +1486,29 @@ function updateRace(dt){
    if(best&&(trait==='hunter'||bd<34))wantLat=best.lat;}
   /* Zaid blocks the player when just ahead (not forever: phases) */
   const pGap=r.total-P.total;
-  /* battle for position: defend the line, attack from behind, hold alongside */
-  if(pGap>2&&pGap<24&&Math.sin(raceTime*.5+r.wob)>-0.85)
+  /* battle for position — ONLY the nearest rival on each side fights the
+     player for the line; the rest keep their own lanes instead of all
+     converging onto the player's line as one block. */
+  const nearestAhead=pGap>0&&!rivals.some(o=>o!==r&&o.total-P.total>0&&o.total-P.total<pGap);
+  const nearestBehind=pGap<0&&!rivals.some(o=>o!==r&&o.total-P.total<0&&o.total-P.total>pGap);
+  if(nearestAhead&&pGap>2&&pGap<24&&Math.sin(raceTime*.5+r.wob)>-0.85)
    wantLat=lerp(wantLat,clamp(P.lat,-4.3,4.3),(trait==='blocker'?.85:.5)*Math.min(1.2,diff.aggro));
-  else if(pGap<-3&&pGap>-26)
-   wantLat=clamp(P.lat+(r.lat<P.lat?-3.5:3.5),-4.4,4.4);
+  else if(nearestBehind&&pGap<-3&&pGap>-26)
+   wantLat=clamp(P.lat+(HOME_LANE[ri]<P.lat?-3.5:3.5),-4.4,4.4);
   else if(Math.abs(pGap)<=3)
-   wantLat=clamp(P.lat+(r.lat<P.lat?-2.7:2.7),-4.4,4.4);
+   wantLat=clamp(P.lat+(HOME_LANE[ri]>=P.lat?2.9:-2.9),-4.4,4.4);
+  /* overtake other rivals: swing to a clear lane instead of queueing
+     nose-to-tail in the same line (a platoon reads as one block) */
+  rivals.forEach(o=>{if(o===r)return;const ds=wrapDist(o.s-r.s,TRACK_LEN);
+   if(ds>1.5&&ds<10&&Math.abs(o.lat-r.lat)<2.2)
+    wantLat=clamp(o.lat+(HOME_LANE[ri]>=o.lat?3.1:-3.1),-4.4,4.4);});
   /* drafting anyone just ahead */
   r.drafting=false;
   const all=[P].concat(rivals);
   all.forEach(o=>{if(o===r)return;const ds=wrapDist(o.s-r.s,TRACK_LEN);
    if(ds>3.5&&ds<15&&Math.abs(o.lat-r.lat)<2.1)r.drafting=true;});
-  if(r.drafting){r.steam+=dt*5;wantLat=lerp(wantLat,r.lat,.6);}
+  if(r.drafting)r.steam+=dt*5; /* draft pays steam; it must not freeze
+     the rival in its current lane or the whole pack locks together */
   /* steam + boosting by personality */
   r.steam=clamp(r.steam-dt*0.85,0,100);
   r.burstT-=dt;
@@ -1496,9 +1523,12 @@ function updateRace(dt){
   if(trait==='hunter')r.boosting=pGap<-34&&r.steam>30;
   if(trait==='steady')r.boosting=r.steam>72;
   if(trait==='blocker')r.boosting=pGap>0&&pGap<14&&r.steam>40;
-  if(pGap<-13&&r.steam>32)r.boosting=true;            /* chase the player down */
-  if(pGap>0&&pGap<20&&r.steam>44)r.boosting=true;     /* defend the lead */
-  if(Math.abs(pGap)<7&&r.steam>46)r.boosting=true;    /* wheel to wheel */
+  /* staggered thresholds per rival: identical triggers made all five
+     boost in the same instant and move as one block */
+  if(pGap<-(13+ri*6)&&r.steam>30+ri*4)r.boosting=true;   /* chase the player down */
+  if(pGap>ri*4&&pGap<20+ri*3&&r.steam>42+ri*3)r.boosting=true; /* defend the lead */
+  if(Math.abs(pGap)<7&&nearestAhead||Math.abs(pGap)<7&&nearestBehind)
+   if(r.steam>46)r.boosting=true;                      /* wheel to wheel: nearest only */
   if(pGap<-20)r.steam=clamp(r.steam+dt*4.2,0,100);    /* comeback steam */
   if(r.steam<=2)r.boosting=false;
   if(r.boosting)r.steam-=dt*23;
@@ -1512,14 +1542,20 @@ function updateRace(dt){
      Pacing fades on the final stretch so skill decides the finish,
      and only while the player is actually racing (no waiting for a stopped car). */
   const finalStretch=P.total>(st.laps-.38)*TRACK_LEN;
-  /* each rival has a slowly rotating slot around the player: some ahead,
-     some behind, slots swap -> constant overtaking, never a lonely field */
-  const slot=8+Math.sin(raceTime*.055+ri*2.4+r.wob)*23;
-  let pace=clamp(-(pGap-slot)*.10,-5.2,7.6)*diff.pace*clamp(P.speed/21,0,1);
+  /* each rival owns a different slot centre + drift period around the
+     player (see SLOT_C/A/F): spread over ~50m with distinct gaps that
+     keep changing, instead of one shared slot that glued them together.
+     Softer pace gain so base speed and personality still matter. */
+  const slot=SLOT_C[ri]+Math.sin(raceTime*SLOT_F[ri]+ri*2.4+r.wob)*SLOT_A[ri];
+  /* pace is anchored to the player's cruising speed (not each rival's
+     base), so equilibrium really is the personal slot: base+pace made
+     every rival settle at the same offset from the player — the blob. */
+  let pace=clamp((slot-pGap)*.09,-6,6.2)*diff.pace;
   if(finalStretch)pace*=.3;
-  let target=r.base*diff.speed+pace+Math.sin(raceTime*.16+ri*2.1+r.wob)*1.7;
-  if(!finalStretch&&pGap<-30)target=Math.max(target,P.speed+2.2);  /* hard chase */
-  if(!finalStretch&&pGap>46)target=Math.min(target,Math.max(19,P.speed-2.4));
+  const ref=clamp(P.speed,16,27.5);
+  let target=ref+(r.base-25.8)*diff.speed+(diff.speed-1)*14+pace+Math.sin(raceTime*(.13+ri*.035)+ri*2.1+r.wob)*(1.2+ri*.25);
+  if(!finalStretch&&pGap<-(34+ri*6))target=Math.max(target,P.speed+2.2);  /* hard chase, staggered */
+  if(!finalStretch&&pGap>38+ri*4)target=Math.min(target,Math.max(18,P.speed-2.2));
   if(trait==='champion'&&r.lap>=st.laps)target+=1.5;
   if(trait==='hunter'&&pGap<-34)target+=1.4;
   if(r.boosting)target+=6.8;
@@ -1553,13 +1589,18 @@ function updateRace(dt){
     pk.taken=true;pk.grp.visible=false;r.sugar++;r.steam=clamp(r.steam+4,0,100);}});
   if(r.s>=TRACK_LEN){r.s-=TRACK_LEN;r.lap++;r.sugar=0;}
  });
- /* rival-rival separation so they race, not overlap */
+ /* rival-rival separation so they race, not overlap: starts earlier
+     (5m), pushes sideways in proportion to the overlap so it beats the
+     steering toward a shared line, and the trailing rival lifts off —
+     distinct gaps instead of a nose-to-tail block with merged names */
  for(let i=0;i<rivals.length;i++)for(let j=i+1;j<rivals.length;j++){
-  const a=rivals[i],b=rivals[j],ds=wrapDist(b.s-a.s,TRACK_LEN);
-  if(Math.abs(ds)<2.6&&Math.abs(a.lat-b.lat)<2.0){
-   const push=(a.lat<b.lat?-1:1)*dt*5.5;a.lat=clamp(a.lat+push,-5,5);b.lat=clamp(b.lat-push,-5,5);
-   if(ds>0&&b.speed>a.speed){b.speed-=dt*7;a.speed+=dt*4;a.wobble=Math.max(a.wobble||0,.7);}
-   if(ds<0&&a.speed>b.speed){a.speed-=dt*7;b.speed+=dt*4;b.wobble=Math.max(b.wobble||0,.7);}}}
+  const a=rivals[i],b=rivals[j],ds=wrapDist(b.s-a.s,TRACK_LEN),dlat=b.lat-a.lat;
+  if(Math.abs(ds)<5&&Math.abs(dlat)<2.4){
+   const side=dlat>=0?1:-1,push=side*(2.4-Math.abs(dlat))*dt*11;
+   a.lat=clamp(a.lat-push,-5,5);b.lat=clamp(b.lat+push,-5,5);
+   const lift=dt*13*(1-Math.abs(ds)/5);
+   if(ds>0){a.speed-=lift;b.speed+=dt*2.5;a.wobble=Math.max(a.wobble||0,.5);}
+   else if(ds<0){b.speed-=lift;a.speed+=dt*2.5;b.wobble=Math.max(b.wobble||0,.5);}}}
  if(engineOsc){engineOsc.frequency.value=55+P.speed*4.2+(wantBoost?26:0);
   engineGain.gain.value=soundOn?.028:0;}
  /* overtake calls: name the rival you just passed / who passed you */
@@ -1574,7 +1615,7 @@ function updateRace(dt){
  placeRacers(dt);updateHUD();
 }
 function finishRace(completed){
- state='finish';document.body.classList.add('infinish');engineStop();updateHUD();
+ state='finish';document.body.classList.add('infinish');engineStop();updateHUD(true);
  const st=STAGES[stageIdx],pos=positionOf();
  const stars=completed?(pos===1?3:pos<=3?2:1):0;
  const sugarGoal=stageIdx<3?3:5;
@@ -1661,7 +1702,7 @@ function applyLang(){
  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(STR[lang][k])el.textContent=STR[lang][k];});
  $('langBtn').textContent=lang==='ar'?'English':'العربية';
  $('howList').innerHTML=t('howList').map(x=>'<li>'+x+'</li>').join('');
- buildStageRow();buildPickRows();buildChampLine();if(P)updateHUD();
+ buildStageRow();buildPickRows();buildChampLine();if(P)updateHUD(true);
 }
 function startRace(){
  audio();buildWorld(STAGES[stageIdx]);ensureRacers();ensureGhost();resetRace();
