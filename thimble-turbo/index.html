@@ -685,8 +685,8 @@ function dailySpec(){const d=new Date();const seed=d.getFullYear()*372+(d.getMon
 let AC=null,soundOn=true,engineOsc=null,engineGain=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
 function beep(f,d,type,vol,slide){if(!soundOn||!audio())return;const o=AC.createOscillator(),g=AC.createGain();
- o.type=type||'sine';o.frequency.setValueAtTime(f,AC.currentTime);
- if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);
+ o.type=type||'sine';const pv=1+(Math.random()-.5)*.07;o.frequency.setValueAtTime(f*pv,AC.currentTime);
+ if(slide)o.frequency.exponentialRampToValueAtTime(slide*pv,AC.currentTime+d);
  g.gain.setValueAtTime(vol||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
 function engineStart(){if(!soundOn||!audio()||engineOsc)return;engineOsc=AC.createOscillator();engineGain=AC.createGain();
@@ -1262,6 +1262,11 @@ function ensureGhost(){if(ghostMesh){scene.remove(ghostMesh);ghostMesh=null;}
   scene.add(ghostMesh);}}
 let state='menu'; /* menu | count | race | pause | finish */
 let P=null,rivals=[],raceTime=0,timeLeft=0,countT=0,bannerT=0,shake=0,lowSteamWarned=false;
+/* racing_game_feel_craft: trauma shake, hitstop, FOV punch, squash */
+let trauma=0,hitstopT=0,fovKick=0,squashT=0,wasBoosting=false;
+function addTrauma(v){trauma=Math.min(1,trauma+v);}
+function hitstop(ms){hitstopT=Math.max(hitstopT,ms/1000);}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 const input={left:false,right:false,brake:false,boost:false,drift:false};
 const camPos=new THREE.Vector3(0,26,60),camLook=new THREE.Vector3();
 
@@ -1284,7 +1289,7 @@ function resetRace(){
   r.base=st.rival[i];r.wob=Math.random()*TAU;r.def=d;r.steam=55+((i*13)%25);r.sugar=0;r.grace=0;r.airT=0;
   r.steerVis=0;r.bumpCool=0;r.wobble=0;r.wasAhead=true;r.burstT=2+i*1.7;r.mistakeT=4+Math.random()*6;r.mistake=0;r.boosting=false;r.drafting=false;
   return r;});
- raceTime=0;timeLeft=Math.round(st.time*DIFFS[diffIdx].time);lowSteamWarned=false;shake=0;
+ raceTime=0;timeLeft=Math.round(st.time*DIFFS[diffIdx].time);lowSteamWarned=false;shake=0;trauma=0;hitstopT=0;fovKick=0;squashT=0;wasBoosting=false;
  updateHUD._t=-1; /* standings throttle must restart with the clock, or the
     list stays frozen at the previous race until raceTime catches up */
  pickups.forEach(p=>{p.taken=false;p.respawn=0;p.grp.visible=true;});
@@ -1387,6 +1392,7 @@ function updateRace(dt){
  /* steam */
  P.steam-=dt*1.15*car().steam;
  const wantBoost=input.boost&&P.steam>1&&!spinning; /* no boost until straight */
+ if(wantBoost&&!wasBoosting){fovKick=6;squashT=Math.max(squashT,.6);}wasBoosting=wantBoost;
  if(wantBoost)P.steam-=dt*26*car().steam;
  if(P.drafting){P.steam+=dt*5.5;if(!P.draftWarn||raceTime-P.draftWarn>7){P.draftWarn=raceTime;banner(t('draft'));}}
  P.steam=clamp(P.steam,0,steamCap());
@@ -1407,7 +1413,7 @@ function updateRace(dt){
  if(inJam){maxS=Math.min(maxS,13.5);
   /* hitting jam at speed spins the car round; it straightens and delays a little */
   if(!P.wasJam&&P.speed>14.5&&P.jamSpinCool<=0&&P.grace<=0&&startSpin(P,steer!==0?steer:(Math.random()<.5?-1:1),.95)){
-   P.jamSpinCool=4;P.spins++;P.speed=Math.min(P.speed,10.5);shake=Math.max(shake,.4);
+   P.jamSpinCool=4;P.spins++;P.speed=Math.min(P.speed,10.5);addTrauma(.5);hitstop(60);buzz(35);
    banner(t('jam'));beep(300,.45,'sine',.11,120);}
   else if(!P.jamWarn||raceTime-P.jamWarn>4){P.jamWarn=raceTime;banner(t('jam'));beep(240,.3,'sine',.1,150);}}
  P.wasJam=inJam;
@@ -1420,7 +1426,7 @@ function updateRace(dt){
     gradually as it straightens up */
  const latRate=(7.5+P.speed*.16)*car().steer*(inJam?1.5:1)*(P.drifting?1.95:1);
  P.lat=clamp(P.lat+steer*ctrl*latRate*dt+(spinning?P.spinDir*2.4*(1-spinProgress(P))*dt:0),-HALF_W-2.4,HALF_W+2.4);
- if(offTrack&&P.speed>6)shake=Math.max(shake,.12);
+ if(offTrack&&P.speed>6)addTrauma(.05);
  /* advance */
  const prevS=P.s;
  P.s+=P.speed*dt;P.total+=P.speed*dt;
@@ -1441,7 +1447,7 @@ function updateRace(dt){
    if(p.respawn<=0){p.taken=false;p.grp.visible=true;}return;}
   const ds=wrapDist(p.s-P.s,TRACK_LEN);
   if(Math.abs(ds)<2.5&&Math.abs(p.lat-P.lat)<2.7){
-   if(P.sugar<sugarCap()){p.taken=true;p.respawn=9;p.grp.visible=false;P.sugar++;P.steam=clamp(P.steam+5,0,steamCap());
+   if(P.sugar<sugarCap()){p.taken=true;p.respawn=9;p.grp.visible=false;P.sugar++;squashT=.7;addTrauma(.12);P.steam=clamp(P.steam+5,0,steamCap());
     banner(t('sugarGot')+' '+P.sugar+'/'+sugarCap());beep(1040,.16,'sine',.12,1560);}
    else if(!P.fullWarn||raceTime-P.fullWarn>4){P.fullWarn=raceTime;banner('🧊 '+sugarCap()+'/'+sugarCap());}}});
  /* barriers: spin right round, shake off sugar, delayed until straight, never death */
@@ -1450,7 +1456,7 @@ function updateRace(dt){
   if(b.cool<=0&&P.airT<=0&&Math.abs(ds)<1.8&&Math.abs(b.lat-P.lat)<1.95){
    b.cool=5;const dir=P.lat<b.lat?-1:1;
    if(P.grace<=0){startSpin(P,dir,1.2);P.spins++;}else banner(t('grace'));
-   P.speed*=.45;shake=.55;P.lat+=dir*1.2;
+   P.speed*=.45;addTrauma(.65);hitstop(80);buzz(55);squashT=1;P.lat+=dir*1.2;
    if(P.sugar>0)P.sugar--;
    banner(t('button'));beep(420,.5,'square',.1,90);}});
  /* plan 4: bounce button + needle-eye shortcut */
@@ -1480,9 +1486,9 @@ function updateRace(dt){
    P.lat=clamp(P.lat+side*press*dt*9,-HALF_W-2.4,HALF_W+2.4);
    r.lat=clamp(r.lat-side*press*dt*(r.def.trait==='blocker'?4.5:8),-HALF_W-.6,HALF_W+.6);
    if(r.bumpCool<=0){r.bumpCool=.85;r.wobble=1;
-    if(ds>1.1){const rel=Math.max(0,P.speed-r.speed);P.speed-=1.4+rel*.5;r.speed+=1.5;shake=Math.max(shake,.55);}
-    else if(ds<-1.1){P.speed+=1.1;r.speed-=1.8;shake=Math.max(shake,.4);}
-    else{P.speed*=.95;r.speed*=.94;shake=Math.max(shake,.45);P.score+=25;}
+    if(ds>1.1){const rel=Math.max(0,P.speed-r.speed);P.speed-=1.4+rel*.5;r.speed+=1.5;addTrauma(.45);hitstop(40);buzz(25);}
+    else if(ds<-1.1){P.speed+=1.1;r.speed-=1.8;addTrauma(.3);}
+    else{P.speed*=.95;r.speed*=.94;addTrauma(.35);hitstop(35);P.score+=25;}
     beep(165,.2,'square',.11,85);
     if(raceTime>3&&(!P.bumpWarn||raceTime-P.bumpWarn>5)){P.bumpWarn=raceTime;banner(t('bump'));}}}});
  /* rivals: personalities + real decisions (dodge, draft, gates, sugar, block) */
@@ -1572,12 +1578,17 @@ function updateRace(dt){
   /* pace is anchored to the player's cruising speed (not each rival's
      base), so equilibrium really is the personal slot: base+pace made
      every rival settle at the same offset from the player — the blob. */
-  let pace=clamp((slot-pGap)*.09,-6,6.2)*diff.pace;
+  /* fair catch-up: deadzone around personal slot, hard cap ~14% of
+     cruising speed, final-sector lockout so skill decides finish */
+  const slotErr=slot-pGap;
+  let pace=Math.abs(slotErr)<7?0:clamp((slotErr-Math.sign(slotErr)*7)*.09,-3.6,3.8)*diff.pace;
+  const finalSector=P.lap>=st.laps&&P.s>TRACK_LEN*.85;
   if(finalStretch)pace*=.3;
+  if(finalSector)pace=0;
   const ref=clamp(P.speed,16,27.5);
   let target=ref+(r.base-25.8)*diff.speed+(diff.speed-1)*14+pace+Math.sin(raceTime*(.13+ri*.035)+ri*2.1+r.wob)*(1.2+ri*.25);
-  if(!finalStretch&&pGap<-(34+ri*6))target=Math.max(target,P.speed+2.2);  /* hard chase, staggered */
-  if(!finalStretch&&pGap>38+ri*4)target=Math.min(target,Math.max(18,P.speed-2.2));
+  if(!finalSector&&!finalStretch&&pGap<-(34+ri*6))target=Math.max(target,P.speed+2.2);  /* hard chase, staggered, locked out late */
+  if(!finalSector&&!finalStretch&&pGap>38+ri*4)target=Math.min(target,Math.max(18,P.speed-2.2));
   if(trait==='champion'&&r.lap>=st.laps)target+=1.5;
   if(trait==='hunter'&&pGap<-34)target+=1.4;
   if(r.boosting)target+=6.8;
@@ -1831,12 +1842,18 @@ function updateCamera(dt){
   camLook.lerp(ahead,1-Math.pow(.0009,dt));
  }
  camera.position.copy(camPos);
- if(shake>0){shake=Math.max(0,shake-dt*1.6);
-  camera.position.x+=(Math.random()-.5)*shake*1.4;
-  camera.position.y+=(Math.random()-.5)*shake*1.1;}
+ trauma=Math.max(0,trauma-dt*1.7);
+ if(trauma>0){const sh=trauma*trauma,tt2=performance.now()*.045;
+  camera.position.x+=(Math.sin(tt2*1.3)+Math.sin(tt2*2.7)*.6)*sh*.55;
+  camera.position.y+=(Math.cos(tt2*1.7)+Math.sin(tt2*3.1)*.6)*sh*.42;}
  camera.lookAt(camLook);
- camera.fov=lerp(camera.fov,60+(P&&state==='race'?clamp(P.speed-24,0,12)*.9:0),dt*3);
+ if(trauma>0)camera.rotation.z+=(Math.sin(performance.now()*.04)*trauma*trauma*.035);
+ fovKick=Math.max(0,fovKick-dt*14);
+ camera.fov=lerp(camera.fov,60+fovKick+(P&&state==='race'?clamp(P.speed-24,0,12)*.9:0),dt*5);
  camera.updateProjectionMatrix();
+ squashT=Math.max(0,squashT-dt*3.2);
+ if(playerMesh){const sq=Math.sin(squashT*Math.PI)*.14;
+  playerMesh.scale.set(1+sq,1-sq,1+sq*.5);}
  const focus=P?trackPoint(P.s,0,new THREE.Vector3()):new THREE.Vector3();
  sun.position.set(focus.x+55,85,focus.z+35);sun.target.position.copy(focus);
 }
@@ -1845,6 +1862,16 @@ function resize(){renderer.setSize(innerWidth,innerHeight);
 addEventListener('resize',resize);resize();
 
 let last=performance.now(),countShown=4;
+/* adaptive quality: sustained low fps steps DPR down, then shadows off */
+let fpsAcc=0,fpsN=0,fpsT=0,qualityStep=0;
+function adaptQuality(dt){if(state!=='race')return;fpsAcc+=dt;fpsN++;fpsT+=dt;
+ if(fpsT<2.5)return;const avg=fpsAcc/Math.max(1,fpsN);fpsAcc=0;fpsN=0;fpsT=0;
+ if(avg>.026&&qualityStep<3){qualityStep++;
+  if(qualityStep===1)renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+  else if(qualityStep===2)renderer.setPixelRatio(1);
+  else{renderer.shadowMap.enabled=false;
+   scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
+  resize();}}
 function loop(now){
  requestAnimationFrame(loop);
  let dt=Math.min(.16,(now-last)/1000);last=now;
@@ -1862,9 +1889,12 @@ function loop(now){
    audio();engineStart();setTimeout(()=>{$('count').style.display='none';},650);banner(ghostData?t('ghost'):t('draft'));}
   placeRacers(0);
  }else if(state==='race'){
-  let remain=Math.min(dt,.14);
+  let gdt=dt;
+  if(hitstopT>0){hitstopT-=dt;gdt=dt*.08;} /* freeze feel, render stays live */
+  let remain=Math.min(gdt,.14);
   while(remain>0&&state==='race'){const step=Math.min(remain,1/30);updateRace(step);remain-=step;}
  }
+ adaptQuality(dt);
  updateCamera(dt);
  renderer.render(scene,camera);
 }
@@ -1874,7 +1904,7 @@ requestAnimationFrame(loop);
 /* test hooks */
 window.__thimble={get state(){return state;},get player(){return P;},get rivals(){return rivals;},
  get stage(){return stageIdx;},get diff(){return diffIdx;},get car(){return carIdx;},get unlocked(){return unlocked;},
- get barriers(){return barriers;},get puddles(){return puddles;},get jumpPad(){return jumpPad;},get shortcut(){return shortcut;},get wallet(){return wallet;},get champ(){return champTotal();},get ghost(){return ghostData;},get trackLenNow(){return TRACK_LEN;},get halfW(){return HALF_W;},get playerMesh(){return playerMesh;},
+ get barriers(){return barriers;},get puddles(){return puddles;},get jumpPad(){return jumpPad;},get shortcut(){return shortcut;},get wallet(){return wallet;},get champ(){return champTotal();},get ghost(){return ghostData;},get trackLenNow(){return TRACK_LEN;},get trauma(){return trauma;},get hitstop(){return hitstopT;},get fovKick(){return fovKick;},get quality(){return qualityStep;},get halfW(){return HALF_W;},get playerMesh(){return playerMesh;},
  start:(i)=>{if(i!==undefined&&i<unlocked)stageIdx=i;startRace();},
  setStage:i=>{stageIdx=i;buildWorld(STAGES[i]);ensureRacers();resetRace();buildStageRow();},
  setDiff:i=>{diffIdx=i;resetRace();buildPickRows();},
