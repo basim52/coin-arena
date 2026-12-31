@@ -28,6 +28,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe8d8;font-family:sy
 .ctl:active{transform:scale(.93);background:#ff7a59}
 .ctl.big{width:78px;height:78px;background:rgba(255,122,89,.9)}
 .ctl.toss{width:62px;height:62px;font-size:21px;background:rgba(244,169,60,.92)}
+#rideBtn{position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom) + 118px);transform:translateX(-50%);
+ display:none;pointer-events:auto;border:4px solid #fff;border-radius:999px;padding:10px 30px;
+ font-size:23px;line-height:1.15;font-weight:1000;color:#fff;background:linear-gradient(180deg,#3ed97e,#159a4c);
+ box-shadow:0 8px 0 #0d6a34,0 16px 34px rgba(10,60,30,.45);cursor:pointer;
+ animation:ridePulse .55s ease-in-out infinite alternate}
+#rideBtn:active{transform:translateX(-50%) scale(.94)}
+@keyframes ridePulse{from{scale:1}to{scale:1.09}}
+@media (orientation:landscape) and (max-height:500px){#rideBtn{bottom:calc(env(safe-area-inset-bottom) + 92px);font-size:24px;padding:12px 34px}}
 .screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:18px 16px calc(env(safe-area-inset-bottom) + 26px);background:linear-gradient(180deg,rgba(10,60,55,0) 42%,rgba(10,60,55,.55) 100%);text-align:center}
 .screen.hidden{display:none}
 h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;color:#fff;text-shadow:0 3px 0 #17786e,0 8px 24px rgba(0,50,40,.5);letter-spacing:.01em}
@@ -94,6 +102,7 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
   <div class="pad"><button class="ctl" id="btnSlide">⬇</button><button class="ctl big" id="btnJump">⬆</button></div>
 </div>
 
+<button id="rideBtn" aria-label="Ride">🦌 RIDE!</button>
 <button class="iconbtn" id="langBtn">عربي</button>
 
 <div class="screen" id="menuScreen">
@@ -580,16 +589,16 @@ const L={
  en:{dir:'ltr',lang:'عربي',basket:'Basket',saved:'Saved',score:'Score',goose:'🪿 Goose distance',jam:'Jam',seasons:['☀️ Sunny orchard','🌊 Seaside','🏜️ Desert','❄️ Snowfield','🌲 Forest river','🌇 Golden dusk'],stage:'Stage',next:'Next stage ▶',locked:'🔒 Finish the previous stage',stageNames:['Orchard Dawn','Seaside Sprint','Desert Dates','Snowy Pines','Forest River','Golden World Tour'],stageRules:['🌸 Blossom rings shield you','🫙 Jam pays double','🍎 Toss pushes the goose further','🛡️ You start with a shield · slippery snow','🦌 Animals cross more often','✨ Golden fruit + double jam, fastest!'],
   title:'CAT ORCHARD<br>DASH',sub:'Fill your basket, deposit the fruit, and outrun the goose!',
   play:'▶ Play',how:'How to play',howT:'How to play',ok:'OK',
-  howB:'◀ ▶ lanes · ⬆ jump · ⬇ slide · swipe works too.<br>🍓 Three of the same fruit in a row = a jam jar: +300 and the goose falls back!<br>🍎 Toss button: throw 1 fruit back — the goose stops to eat it.<br>🌸 Spring blossom rings give a shield · 🍂 slide through leaf piles to boost · ✨ golden fruit counts as 3.<br>6 stages — the location changes every 150 m inside each stage: orchard, sea, desert, snow, forest, dusk! Deposit fruit at the 🧺 gates!<br>🦌 Forest animals graze beside the track — some cross it! Watch for the ❗ — then jump on its saddle to ride it, or change lane / slide under the deer.',
-  best:s=>'Best score: '+s,deposit:n=>'🧺 Deposited '+n+' fruit!',gooseNear:'🪿 She is close!',animalCross:'⬆ Animal crossing — jump on its back to RIDE it!',stumble:'Ouch! Fruit spilled!',
+  howB:'◀ ▶ lanes · ⬆ jump · ⬇ slide · swipe works too.<br>🍓 Three of the same fruit in a row = a jam jar: +300 and the goose falls back!<br>🍎 Toss button: throw 1 fruit back — the goose stops to eat it.<br>🌸 Spring blossom rings give a shield · 🍂 slide through leaf piles to boost · ✨ golden fruit counts as 3.<br>6 stages — the location changes every 150 m inside each stage: orchard, sea, desert, snow, forest, dusk! Deposit fruit at the 🧺 gates!<br>🦌 Forest animals graze beside the track — some cross it! Watch for the ❗ — it runs into your lane and waits ahead of you: tap the big green RIDE button (or jump) and the cat leaps onto its saddle automatically.',
+  best:s=>'Best score: '+s,deposit:n=>'🧺 Deposited '+n+' fruit!',gooseNear:'🪿 She is close!',animalCross:'🦌 Animal ahead — tap the green RIDE button (or jump)!',rideBtn:'🦌 RIDE!',stumble:'Ouch! Fruit spilled!',
   win:'You made it!',caught:'The goose caught you!',again:'↻ Play again',menu:'⌂ Menu',revive:'🎥 Ad · Revive',
   endWin:(d,s)=>'Fruit saved: '+d+' 🍎<br>Score: '+s,endLose:(d,s,m)=>'You reached '+m+' m · Fruit saved: '+d+' 🍎<br>Score: '+s,
   final:'🏁 Final stretch!',half:'Halfway there!',jamMade:'🫙 Jam jar! +300',shieldOn:'🌸 Bloom shield!',shieldUsed:'🌸 Shield saved you!',tossed:'🍎 She stops to eat!',noFruit:'🧺 Basket is empty!',leafBoost:'🍂 Leaf boost!',golden:'✨ Golden fruit +3!',seasonB:['☀️ Sunny orchard — blossom rings shield you','🌊 Seaside — quick lane changes on the boardwalk','🏜️ Desert — heat! Golden dates, keep moving','❄️ Snowfield — slippery! Longer slides, ice boosts','🌲 Forest river — animals cross here, leaf boosts','🌇 Golden dusk — golden fruit counts as 3!']},
  ar:{dir:'rtl',lang:'EN',basket:'السلة',saved:'المحفوظ',score:'النقاط',goose:'🪿 مسافة الإوزة',jam:'المربّى',seasons:['☀️ بستان النهار','🌊 شاطئ البحر','🏜️ الصحراء','❄️ الثلوج','🌲 غابة النهر','🌇 الغروب الذهبي'],stage:'المرحلة',next:'المرحلة التالية ▶',locked:'🔒 أنهِ المرحلة السابقة',stageNames:['فجر البستان','سباق الشاطئ','تمر الصحراء','صنوبر الثلج','نهر الغابة','جولة العالم الذهبية'],stageRules:['🌸 حلقات الإزهار درع لك','🫙 المربّى بضعف النقاط','🍎 الرمي يبعد الإوزة أكثر','🛡️ تبدأ بدرع · ثلج زلق','🦌 الحيوانات تعبر أكثر','✨ فاكهة ذهبية ومربّى مضاعف، الأسرع!'],
   title:'عدّاء<br>البستان',sub:'املأ سلتك، أودع الفاكهة، واهرب من الإوزة!',
   play:'▶ العب',how:'كيف تلعب',howT:'كيف تلعب',ok:'حسناً',
-  howB:'◀ ▶ مسارات · ⬆ قفز · ⬇ انزلاق · السحب يعمل أيضاً.<br>🍓 ثلاث فواكه متماثلة متتالية = برطمان مربّى: +300 وتبتعد الإوزة!<br>🍎 زر الرمي: ارمِ فاكهة خلفك فتتوقف الإوزة لتأكلها.<br>🌸 حلقات إزهار الربيع درع · 🍂 انزلق في أكوام الورق لتندفع · ✨ الفاكهة الذهبية بثلاث.<br>٦ مراحل — اللوكيشن يتبدل كل 150 م داخل المرحلة: بستان، بحر، صحراء، ثلوج، غابة، غروب! أودع الفاكهة عند بوابات 🧺!<br>🦌 حيوانات الغابة ترعى بجانب المسار وبعضها يعبره! انتبه لعلامة ❗ — ثم اقفز على سرجه لتركبه، أو غيّر المسار وانزلق تحت الغزال.',
-  best:s=>'أفضل نقاط: '+s,deposit:n=>'🧺 أودعت '+n+' فاكهة!',gooseNear:'🪿 اقتربت منك!',animalCross:'⬆ حيوان يعبر — اقفز على ظهره واركبه!',stumble:'آخ! انسكبت الفاكهة!',
+  howB:'◀ ▶ مسارات · ⬆ قفز · ⬇ انزلاق · السحب يعمل أيضاً.<br>🍓 ثلاث فواكه متماثلة متتالية = برطمان مربّى: +300 وتبتعد الإوزة!<br>🍎 زر الرمي: ارمِ فاكهة خلفك فتتوقف الإوزة لتأكلها.<br>🌸 حلقات إزهار الربيع درع · 🍂 انزلق في أكوام الورق لتندفع · ✨ الفاكهة الذهبية بثلاث.<br>٦ مراحل — اللوكيشن يتبدل كل 150 م داخل المرحلة: بستان، بحر، صحراء، ثلوج، غابة، غروب! أودع الفاكهة عند بوابات 🧺!<br>🦌 حيوانات الغابة ترعى بجانب المسار وبعضها يعبره! انتبه لعلامة ❗ — يركض إلى مسارك وينتظرك أمامك: اضغط زر «اركب» الأخضر الكبير أو اقفز، فيقفز القط على سرجه تلقائياً.',
+  best:s=>'أفضل نقاط: '+s,deposit:n=>'🧺 أودعت '+n+' فاكهة!',gooseNear:'🪿 اقتربت منك!',animalCross:'🦌 حيوان أمامك — اضغط زر «اركب» الأخضر أو اقفز!',rideBtn:'🦌 اركب!',stumble:'آخ! انسكبت الفاكهة!',
   win:'وصلت بسلام!',caught:'أمسكتك الإوزة!',again:'↻ العب مجدداً',menu:'⌂ القائمة',revive:'🎥 Ad · إحياء',
   endWin:(d,s)=>'الفاكهة المحفوظة: '+d+' 🍎<br>النقاط: '+s,endLose:(d,s,m)=>'وصلت '+m+' م · الفاكهة المحفوظة: '+d+' 🍎<br>النقاط: '+s,
   final:'🏁 المرحلة الأخيرة!',half:'قطعت النصف!',jamMade:'🫙 برطمان مربّى! +300',shieldOn:'🌸 درع الإزهار!',shieldUsed:'🌸 الدرع أنقذك!',tossed:'🍎 توقفت لتأكل!',noFruit:'🧺 السلة فارغة!',leafBoost:'🍂 اندفاع الورق!',golden:'✨ فاكهة ذهبية +3!',seasonB:['☀️ بستان النهار — حلقات الإزهار درع','🌊 شاطئ البحر — تبديل مسار أسرع','🏜️ الصحراء — حرّ! تمر ذهبي، لا تتوقف','❄️ الثلوج — زلق! انزلاق أطول واندفاع جليد','🌲 غابة النهر — حيوانات تعبر واندفاع ورق','🌇 الغروب الذهبي — الفاكهة الذهبية بثلاث!']}
@@ -602,14 +611,14 @@ const L2={
   weather:['☀️ Clear skies','🌧️ Rain — slippery lanes, longer slides','💨 Wind gusts push you sideways!','🌫️ Fog — obstacles appear late!','⛈️ Storm — lightning reveals treasure!'],
   boss:{fox:'🦊 Boss Fox — jump when he dashes!',monkey:'🐒 Boss Monkey — slide under coconuts!',eagle:'🦅 Boss Eagle — slide or switch lane!'},
   bossWin:'👑 Boss beaten! +400',bossSteal:'💨 Stolen fruit!',bossDodge:'💨 Dodged! +100',windGust:'💨 Gust!',
-  howExtra:'<br>🦌 Every animal wears a saddle — jump onto ANY crossing animal\'s back to RIDE it and smash through! Jump again to hop off.<br>⚖️ Living basket: heavy fruit slows you, light fruit speeds you — toss the heaviest!<br>🔄 Fill the basket (12) and the chase reverses: catch 4 dropped fruit!<br>🌧️ Weather changes the rules: rain, wind, fog, storms with treasure.<br>👑 Bosses at 450 m & 750 m: fox, monkey, eagle.<br>🛒 Spend deposited fruit in the Shop · 📋 daily missions · 👻 race your ghost!'},
+  howExtra:'<br>🦌 Every animal wears a saddle — tap RIDE (or jump) while it is ahead and the cat magnet-leaps onto ANY animal\'s saddle to smash through! Jump again to hop off.<br>⚖️ Living basket: heavy fruit slows you, light fruit speeds you — toss the heaviest!<br>🔄 Fill the basket (12) and the chase reverses: catch 4 dropped fruit!<br>🌧️ Weather changes the rules: rain, wind, fog, storms with treasure.<br>👑 Bosses at 450 m & 750 m: fox, monkey, eagle.<br>🛒 Spend deposited fruit in the Shop · 📋 daily missions · 👻 race your ghost!'},
  ar:{shop:'🛒 المتجر',missions:'📋 مهام اليوم',wallet:'محفظة الفاكهة',buy:'اشترِ',equip:'البس',equipped:'لابسه ✓',owned:'عندك',notEnough:'فاكهتك ما تكفي 🍎',close:'إغلاق',claim:'استلم',claimed:'استلمت ✓',ghost:'👻 أفضل شبح',
   ride:'🦌 تركب! اكسر طريقك!',rideEnd:'🦌 نطّيت عنها!',heavy:'⚖️ السلة ثقيلة — تبطئك! ارمِ الثقيل!',light:'🪶 سلة خفيفة — سرعة!',
   reverse:'🔄 مطاردة معكوسة! التقط ما تسقطه!',reverseWin:'🔄 مسكت مخزونها! +500',reverseEnd:'🪿 هربت… هالمرة',
   weather:['☀️ سماء صافية','🌧️ مطر — مسارات زلقة وانزلاق أطول','💨 هبّات ريح تدفعك جانباً!','🌫️ ضباب — العوائق تظهر متأخرة!','⛈️ عاصفة — البرق يكشف كنزاً!'],
   boss:{fox:'🦊 زعيم الثعلب — اقفز عند اندفاعه!',monkey:'🐒 زعيم القرد — انزلق تحت جوز الهند!',eagle:'🦅 زعيم النسر — انزلق أو غيّر المسار!'},
   bossWin:'👑 هزمت الزعيم! +400',bossSteal:'💨 سرق فاكهتك!',bossDodge:'💨 تفاديت! +100',windGust:'💨 هبّة!',
-  howExtra:'<br>🦌 كل حيوان لابس سرجاً — اقفز على ظهر أي حيوان يعبر لتركبه وتكسر طريقك! واقفز مجدداً لتنطّ عنه.<br>⚖️ سلة حية: الثقيل يبطئك والخفيف يسرّعك — ارمِ الأثقل!<br>🔄 املأ السلة (12) تنقلب المطاردة: التقط 4 فواكه مسقطة!<br>🌧️ الطقس يغيّر القوانين: مطر وريح وضباب وعواصف بكنوز.<br>👑 زعماء عند 450م و750م: ثعلب وقرد ونسر.<br>🛒 أنفق الفاكهة المودعة في المتجر · 📋 مهام يومية · 👻 سابق شبحك!'}};
+  howExtra:'<br>🦌 كل حيوان لابس سرجاً — اضغط «اركب» أو اقفز وهو أمامك فيقفز القط مغناطيسياً على سرج أي حيوان وتكسر طريقك! واقفز مجدداً لتنطّ عنه.<br>⚖️ سلة حية: الثقيل يبطئك والخفيف يسرّعك — ارمِ الأثقل!<br>🔄 املأ السلة (12) تنقلب المطاردة: التقط 4 فواكه مسقطة!<br>🌧️ الطقس يغيّر القوانين: مطر وريح وضباب وعواصف بكنوز.<br>👑 زعماء عند 450م و750م: ثعلب وقرد ونسر.<br>🛒 أنفق الفاكهة المودعة في المتجر · 📋 مهام يومية · 👻 سابق شبحك!'}};
 const t2=()=>L2[lang];
 /* persistent meta: wallet / shop / missions */
 let wallet=0,owned={},equipped={};
@@ -1597,7 +1606,7 @@ ANIMAL_PLAN.forEach(([kind,side,z,near],i)=>{
  a.root.position.set(a.x,0,a.z);a.root.rotation.y=a.heading;
  scene.add(a.root);animals.push(a);});
 const foxBoss=makeAnimal('fox');foxBoss.root.scale.setScalar(1.75);foxBoss.root.visible=false;foxBoss.saddle.visible=false;scene.add(foxBoss.root);
-let crossingAnimal=null,nextCrossAt=90;
+let crossingAnimal=null,nextCrossAt=48;
 function pickAnimalState(a){
  const r=Math.random();
  a.state=r<.48?'graze':r<.88?'walk':'look';
@@ -1620,14 +1629,14 @@ function poseAnimalLegs(a,gait,amp,bendAmp,dt){
 function updateAnimals(move,dt){
  /* fair crossing obstacles: one at a time, warned, never near a spawned row */
  if(typeof GS!=='undefined'&&GS.mode==='play'&&!crossingAnimal&&GS.distance>nextCrossAt&&GS.boost<=0&&GS.goose>.28){
-  const cand=animals.find(a=>a.near&&a.z<-36&&a.z>-47&&a.state!=='cross'&&a.state!=='ride'&&a.state!=='leave');
+  let cand=animals.find(a=>a.near&&a.z<-26&&a.z>-46&&a.state!=='cross'&&a.state!=='ride'&&a.state!=='leave');
+  if(!cand){cand=animals.find(a=>a.near&&a.state!=='cross'&&a.state!=='ride'&&a.state!=='leave');
+   if(cand){cand.z=-32;cand.x=cand.side*6.4;}} /* guarantee regular mount chances */
   if(cand){
-   const rowNear=obstacles.some(o=>o.active&&Math.abs(o.z-cand.z)<10);
-   if(rowNear)nextCrossAt=GS.distance+14;
-   else{crossingAnimal=cand;cand.state='warn';cand.timer=1.25;cand.hit=false;
-    cand.targetHeading=cand.side*Math.PI/2;
-    cand.speed=({deer:2.3,sheep:1.8,fox:2.6,rabbit:3.0}[cand.kind])*(1+GS.distance/STAGE*.22);
-    banner(t().animalCross,1500);sfx.warn();}}}
+   crossingAnimal=cand;cand.state='warn';cand.timer=.8;cand.hit=false;
+   cand.targetHeading=cand.side*Math.PI/2;
+   cand.speed=({deer:2.3,sheep:1.8,fox:2.6,rabbit:3.0}[cand.kind])*(1+GS.distance/STAGE*.22);
+   banner(t().animalCross,1900);sfx.warn();}}
  for(const a of animals){
   const cfg=a.cfg;
   if(a.state==='ride'){
@@ -1659,9 +1668,13 @@ function updateAnimals(move,dt){
    continue;}
   a.timer-=dt;
   if(a.timer<=0){
-   if(a.state==='warn'){a.state='cross';a.timer=16;}
+   if(a.state==='warn'){a.state='cross';a.timer=9;}
    else if(a.state==='leave'){a.state='graze';a.timer=rand(3,6);}
-   else if(a.state!=='cross')pickAnimalState(a);}
+   else if(a.state==='cross'){a.state='leave';a.timer=6;a.speed=4.4;
+     a.side=a.x>=0?1:-1;a.targetHeading=a.side*Math.PI/2;
+     if(crossingAnimal===a){crossingAnimal=null;GS.mountQueued=false;
+      nextCrossAt=GS.distance+rand(55,85);}}
+    else pickAnimalState(a);}
   /* smooth turning, banking into the turn, slowing while turning */
   let dh=a.targetHeading-a.heading;
   while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;
@@ -1669,7 +1682,19 @@ function updateAnimals(move,dt){
   a.heading+=turnRate;
   const walking=a.state==='walk'||a.state==='cross'||a.state==='leave';
   const warned=a.state==='warn';
-  if(walking){
+  if(a.state==='cross'&&typeof GS!=='undefined'&&GS.mode==='play'){
+   /* mount run: gallop into the cat's lane, then trot ahead of the cat
+      holding position so there is a long, forgiving mount window */
+   const targetX=LANES[GS.lane],dx=targetX-a.x;
+   a.x+=clamp(dx,-dt*4.8,dt*4.8);
+   const zRate=a.z<-9?10:a.z<-5?2.6:.5;
+   a.z+=zRate*dt;
+   a.heading=lerp(a.heading,clamp(-dx*.16,-.45,.45),Math.min(1,dt*5));
+   a.targetHeading=a.heading;
+   const stride=cfg.leg*2.5;
+   a.phase+=dt*Math.PI*2*(GS.speed*.88)/stride;
+   if(GS.mountQueued&&a.z>=-10.5)mountLeap();
+  }else if(walking){
    const effSpeed=a.speed*clamp(1-Math.abs(dh)*.55,.35,1);
    const stride=cfg.leg*(a.state==='cross'?2.5:1.85);
    a.phase+=dt*Math.PI*2*effSpeed/stride;
@@ -1681,14 +1706,14 @@ function updateAnimals(move,dt){
    if(a.state==='leave'&&Math.abs(a.x)>6.4){a.state='graze';a.timer=rand(3,6);
     a.side=Math.sign(a.x)||a.side;a.near=1;a.minX=5.75;a.maxX=7.15;}
   }else a.phase+=dt*1.2;
-  a.z+=move;
+  if(a.state!=='cross')a.z+=move;
   if(a.state==='cross'&&Math.sign(a.x)!==a.side&&Math.abs(a.x)>7.0){
    a.side=-a.side;a.near=1;a.minX=5.75;a.maxX=7.15;a.state='graze';a.timer=rand(3,6);
    if(crossingAnimal===a){crossingAnimal=null;
-    if(typeof GS!=='undefined')nextCrossAt=GS.distance+rand(85,135)*(GS.season===4?.62:1)*(curStage===4?.75:1);}}
+    if(typeof GS!=='undefined')nextCrossAt=GS.distance+rand(55,85)*(GS.season===4?.62:1)*(curStage===4?.75:1);}}
   if(a.z>20){a.z-=262;
    if(crossingAnimal===a){crossingAnimal=null;
-    if(typeof GS!=='undefined')nextCrossAt=GS.distance+rand(70,110)*(GS.season===4?.62:1)*(curStage===4?.75:1);}
+    if(typeof GS!=='undefined')nextCrossAt=GS.distance+rand(55,85)*(GS.season===4?.62:1)*(curStage===4?.75:1);}
    a.side=Math.random()<.5?-1:1;a.near=Math.random()<.58?1:0;
    a.minX=a.near?5.75:11.8;a.maxX=a.near?7.15:17.5;
    a.x=a.side*rand(a.minX,a.maxX);pickAnimalState(a);}
@@ -1748,22 +1773,27 @@ function updateAnimals(move,dt){
   if(a.warn.visible){const pu=.95+Math.sin(envTime*10)*.16;
    a.warn.scale.set(pu,pu,1);a.warn.position.y=cfg.bodyY+1.35+Math.sin(envTime*6)*.08;
    a.warn.rotation.y=faceCam;}
-  a.ridePrompt.visible=a.state==='cross'&&typeof GS!=='undefined'
+  a.ridePrompt.visible=(a.state==='cross'||warned)&&typeof GS!=='undefined'
     &&GS.mode==='play'&&GS.ride<=0&&!a.hit;
   if(a.ridePrompt.visible){const pu=1+Math.sin(envTime*9)*.18;
    a.ridePrompt.scale.set(pu,pu,1);
    a.ridePrompt.position.y=cfg.bodyY+1.42+Math.abs(Math.sin(envTime*5))*.16;
    a.ridePrompt.rotation.y=faceCam;}
   /* crossing: jump on ANY saddle to ride; else clear it or stumble */
-  if(typeof GS!=='undefined'&&GS.mode==='play'&&a.state==='cross'&&!a.hit&&
-     Math.abs(a.z)<1.45+move*.55&&Math.abs(a.x-GS.x)<1.45){
-   const canMount=GS.y>.42&&GS.y<1.85&&GS.vy<3.6&&GS.ride<=0&&GS.reverse<=0&&GS.sliding<=0;
-   if(canMount)mountAnimal(a);
-   else{
-    const cleared=a.kind==='deer'?(GS.sliding>0||GS.y>1.55)
-      :GS.y>({sheep:1.18,fox:.82,rabbit:.66}[a.kind]||.9);
-    if(!cleared&&Math.abs(a.z)<.72+move*.55&&Math.abs(a.x-GS.x)<(a.kind==='deer'?1.0:a.kind==='sheep'?.9:.78)){
-     a.hit=true;a.speed*=1.7;stumble(a);}}}
+  if(typeof GS!=='undefined'&&GS.mode==='play'&&a.state==='cross'&&!a.hit&&GS.ride<=0){
+   /* any jump near the animal magnet-mounts, however imperfect */
+   if(GS.y>.15&&GS.sliding<=0&&a.z>-8.5&&a.z<2.2&&Math.abs(a.x-GS.x)<3.0&&!GS.mountTarget)
+    mountLeap();
+   else if(a.z>-.7&&Math.abs(a.x-GS.x)<1.15&&GS.y<=.15&&GS.sliding<=0){
+    /* ignored it: gentle bump + slowdown (it still obstructs), no fruit
+       spill and no goose penalty — then it veers away */
+    a.hit=true;a.state='leave';a.timer=6;a.speed=4.6;
+    a.side=a.x>=0?1:-1;a.targetHeading=a.side*Math.PI/2;
+    if(crossingAnimal===a){crossingAnimal=null;GS.mountQueued=false;
+     nextCrossAt=GS.distance+rand(55,85);}
+    GS.speed=Math.max(8,GS.speed*.7);GS.shake=Math.max(GS.shake,.22);sfx.stumble();
+    burst(GS.x,1,-.6,[0xfff2d0,0xd9c9a0],16,1.6,2.4);
+    banner(t().animalCross,1200);}}
  }
 }
 
@@ -1907,7 +1937,7 @@ const GS={mode:'menu',lane:1,x:0,y:0,vy:0,sliding:0,slideT:0,distance:0,speed:0,
  carried:0,saved:0,score:0,goose:.68,stumbles:0,invuln:0,runPhase:0,time:0,
  nextSpawn:26,deposited:[false,false],revived:false,bannerFlags:{},gooseX:1.1,shake:0,menuAngle:0,
  jam:0,shield:false,streakKind:'',streak:0,season:0,tossCd:0,boost:0,
- kinds:[],weight:0,heavyWarned:false,ride:0,rideAnimal:null,
+ kinds:[],weight:0,heavyWarned:false,ride:0,rideAnimal:null,mountTarget:null,mountT:0,mountFromX:0,mountFromY:0,mountQueued:false,
  reverse:0,reverseGot:0,reverseDrop:0,nextReverseAt:0,
  weather:0,weatherSeg:-1,windT:0,windOff:0,windDir:1,flashT:0,treasureDone:false,
  boss:null,bossSpawned:[false,false],ghostRec:[],runFruit:0};
@@ -1923,11 +1953,29 @@ function stealFruit(n){const lost=Math.min(n,GS.kinds.length);
 /* ride a crossing deer/sheep */
 function mountAnimal(a){
  GS.ride=4.5;GS.rideAnimal=a;a.state='ride';a.hit=true;a.warn.visible=false;a.ridePrompt.visible=false;
+ GS.mountTarget=null;GS.mountQueued=false;GS.x=a.x;
+ GS.lane=LANES.reduce((bi,lx,i)=>Math.abs(lx-a.x)<Math.abs(LANES[bi]-a.x)?i:bi,0);
+ const rb=$('rideBtn');if(rb)rb.style.display='none';
  GS.y=a.rideY=(a.cfg.bodyY+a.cfg.rad*1.02)*a.scale-.46;GS.vy=0;
- if(crossingAnimal===a){crossingAnimal=null;nextCrossAt=GS.distance+rand(85,135);}
+ if(crossingAnimal===a){crossingAnimal=null;nextCrossAt=GS.distance+rand(55,85);}
  GS.invuln=Math.max(GS.invuln,4.6);GS.sliding=0;
  missionProgress('ride',1);sfx.deposit();banner(t2().ride,1500);
  burst(GS.x,1.6,-.5,[0xffd166,0xffffff,0x37c978],36,2.4,4);hud();}
+/* magnet mount: one tap (RIDE button or jump) while the animal is ahead
+   and the cat leaps onto the saddle by itself — no precision timing. */
+function mountReady(a){return a&&a.state==='cross'&&GS.ride<=0&&GS.reverse<=0&&a.z>-17&&a.z<2.5;}
+function mountLeap(){
+ const a=crossingAnimal;
+ if(!mountReady(a)||GS.mountTarget)return false;
+ if(a.z<-10.5){GS.mountQueued=true;banner(t().animalCross,1100);return true;}
+ GS.mountQueued=false;GS.mountTarget=a;GS.mountT=0;
+ GS.mountFromX=GS.x;GS.mountFromY=GS.y;GS.sliding=0;GS.vy=0;sfx.jump();
+ burst(GS.x,.2,.4,[0xfff2d0,0x37c978],12,1.4,2);return true;}
+function updateRideBtn(){
+ const rb=$('rideBtn');if(!rb)return;
+ const show=GS.mode==='play'&&mountReady(crossingAnimal)&&crossingAnimal.z>-15;
+ rb.style.display=show?'block':'none';
+ if(show)rb.textContent=GS.mountQueued?'🦌 …':t().rideBtn;}
 function dismount(hop){
  const a=GS.rideAnimal;GS.ride=0;GS.rideAnimal=null;
  if(a){a.state='leave';a.timer=6;a.side=a.x>=0?1:-1;
@@ -2092,6 +2140,7 @@ function applyLang(){
  $('stageRule').textContent=L1.stageRules[curStage]+' · 🏁900m';
  $('nextBtn').textContent=L1.next;
  $('shopBtn').textContent=t2().shop;$('missionBtn').textContent=t2().missions;
+ $('rideBtn').textContent=t().rideBtn;
  $('walletLabel').textContent='🍎 '+t2().wallet+': '+wallet+(ghostData?' · '+t2().ghost+': '+ghostData.score:'');
  renderShop();renderMissions();
 }
@@ -2111,7 +2160,7 @@ function reset(){
  obstacles.forEach(o=>{o.active=false;o.g.visible=false;});
  specials.forEach(o=>{o.active=false;o.g.visible=false;});
  pickups.forEach(p=>{p.active=false;p.g.visible=false;});
- crossingAnimal=null;nextCrossAt=90;
+ crossingAnimal=null;nextCrossAt=48;GS.mountTarget=null;GS.mountQueued=false;
  animals.forEach(a=>{if(a.state==='warn'||a.state==='cross'){a.state='graze';a.timer=rand(2,5);
   a.x=a.side*rand(a.minX,a.maxX);}a.warn.visible=false;a.hit=false;});
  seedScenery();updateScenery(0);hud();
@@ -2165,6 +2214,7 @@ function move(dir){if(GS.mode!=='play')return;
  const nl=clamp(GS.lane+dir,0,2);if(nl!==GS.lane){GS.lane=nl;sfx.lane();}}
 function jump(){if(GS.mode!=='play')return;
  if(GS.ride>0){dismount(false);GS.vy=8.6;GS.sliding=0;sfx.jump();return;}
+ if(mountLeap())return; /* animal ahead: leap straight onto its saddle */
  if(GS.y<=.01){GS.vy=8.6;GS.sliding=0;sfx.jump();
   burst(GS.x,.15,.4,[0xfff2d0,0xd9c9a0],10,1.2,1.6);}}
 function slide(){if(GS.mode!=='play')return;
@@ -2309,7 +2359,15 @@ function update(dt){
   GS.goose=clamp(GS.goose+dt*(GS.season===2?.009:.017),0,1); /* desert heat slows recovery */
   GS.invuln=Math.max(0,GS.invuln-dt);GS.shake=Math.max(0,GS.shake-dt*1.6);
   /* physics */
-  GS.vy-=22*dt;GS.y+=GS.vy*dt;
+  if(GS.mountTarget){
+   const a=GS.mountTarget;GS.mountT+=dt;
+   const u=clamp(GS.mountT/.42,0,1),e=u*u*(3-2*u);
+   const saddleY=(a.cfg.bodyY+a.cfg.rad*1.02)*a.scale-.46;
+   GS.x=lerp(GS.mountFromX,a.x,e);
+   GS.y=lerp(GS.mountFromY,saddleY,e)+Math.sin(u*Math.PI)*.85;
+   GS.vy=0;GS.sliding=0;
+   if(u>=1)mountAnimal(a);
+  }else{GS.vy-=22*dt;GS.y+=GS.vy*dt;}
   if(GS.y<=0){if(GS.vy<-4)burst(GS.x,.12,.3,[0xfff2d0,0xd9c9a0],12,1.4,1.8);GS.y=0;GS.vy=0;}
   if(GS.sliding>0){GS.slideT-=dt;if(GS.slideT<=0)GS.sliding=0;
    if(Math.random()<dt*22)burst(GS.x,.1,.7,[0xfff2d0],2,.7,1);}
@@ -2409,8 +2467,9 @@ function update(dt){
   if(GS.distance>430&&!GS.bannerFlags.half){GS.bannerFlags.half=1;banner(t().half,1200);}
   if(GS.distance>790&&!GS.bannerFlags.final){GS.bannerFlags.final=1;banner(t().final,1400);sfx.honk();}
   if(GS.distance>=STAGE){end(true);return;}
-  hud();
+  hud();updateRideBtn();
  }else{
+  const rb=$('rideBtn');if(rb)rb.style.display='none';
   updateScenery(GS.mode==='menu'?dt*1.1:0,dt);
   updateAnimals(GS.mode==='menu'?dt*1.1:0,dt);
   trackTex.offset.y=(GS.time*.11)%1;waterTex.offset.y=(GS.time*.11)%1;
@@ -2516,7 +2575,7 @@ $('reviveBtn').onclick=()=>{ /* simulated rewarded ad in trial; label carries Ad
 const bind=(id,fn)=>{const el=$(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();fn();});};
 bind('btnL',()=>move(-1));bind('btnR',()=>move(1));bind('btnToss',toss);
-bind('btnJump',jump);bind('btnSlide',slide);
+bind('btnJump',jump);bind('btnSlide',slide);bind('rideBtn',()=>{if(!mountLeap())jump();});
 addEventListener('keydown',e=>{
  if(e.repeat)return;
  if(e.key==='ArrowLeft'||e.key==='a')move(-1);
@@ -2550,6 +2609,7 @@ window.__game={G:GS,start,toMenu,move,jump,slide,toss,obstacles,pickups,specials
   score:Math.floor(GS.score),goose:+GS.goose.toFixed(2),stumbles:GS.stumbles,lane:GS.lane,y:+GS.y.toFixed(2),jam:GS.jam,shield:GS.shield,season:GS.season,streak:GS.streak,stage:curStage+1,speed:+GS.speed.toFixed(1),
   weight:+GS.weight.toFixed(1),kinds:GS.kinds.slice(),ride:+GS.ride.toFixed(1),
   reverse:+GS.reverse.toFixed(1),reverseGot:GS.reverseGot,weather:GS.weather,
+  crossing:crossingAnimal?{kind:crossingAnimal.kind,state:crossingAnimal.state,x:+crossingAnimal.x.toFixed(2),z:+crossingAnimal.z.toFixed(2)}:null,mountQueued:GS.mountQueued,
   boss:GS.boss?GS.boss.type:null,wallet,ghost:!!ghostData})};
 
 })();
