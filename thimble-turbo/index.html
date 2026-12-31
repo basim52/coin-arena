@@ -12,11 +12,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#f3d9e2;font-family:Ge
 #stats{display:flex;gap:7px;flex-wrap:wrap}
 .iconbtn{pointer-events:auto;min-width:46px;height:46px;padding:0 12px;border-radius:14px;border:2px dashed rgba(201,138,44,.8);background:rgba(255,246,236,.96);font-size:16px;font-weight:900;color:#7a2e5a;font-family:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(90,60,20,.18)}
 #minimap{top:calc(env(safe-area-inset-top) + 64px);right:10px;width:104px;height:104px;background:rgba(246,223,228,.6);border:2px dashed rgba(201,138,44,.8);border-radius:16px;pointer-events:none}
-#steamWrap{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 104px);width:min(360px,52vw);text-align:center;pointer-events:none}
-#steamLabel{font-weight:900;font-size:12px;color:#7a2e5a;text-shadow:0 1px 0 #fff8}
-#steamBar{height:16px;border-radius:99px;background:rgba(255,246,236,.85);border:2px dashed rgba(201,138,44,.85);overflow:hidden}
-#steamFill{height:100%;width:80%;border-radius:99px;background:repeating-linear-gradient(90deg,#8f7fc4 0 14px,#c2568a 14px 28px,#f0b429 28px 42px);transition:width .15s}
-#banner{left:50%;top:15%;transform:translate(-50%,-50%);font-size:clamp(16px,3.4vw,26px);font-weight:1000;color:#6d2350;background:rgba(255,246,236,.92);border:2px dashed rgba(201,138,44,.85);border-radius:999px;padding:6px 18px;box-shadow:0 6px 18px rgba(74,26,56,.25);opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;max-width:92vw}
+#steamWrap{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 104px);width:min(380px,56vw);text-align:center;pointer-events:none}
+#steamLabel{display:inline-block;font-weight:1000;font-size:13px;color:#fff3da;background:rgba(74,26,56,.92);border:2px solid rgba(240,180,41,.95);border-radius:999px;padding:2px 12px;margin-bottom:3px;box-shadow:0 3px 10px rgba(74,26,56,.35)}
+#steamBar{height:21px;border-radius:99px;background:rgba(46,14,36,.88);border:2px solid #f0b429;outline:2px solid rgba(255,246,236,.9);outline-offset:1px;overflow:hidden;box-shadow:0 4px 14px rgba(46,14,36,.45)}
+#steamFill{height:100%;width:80%;border-radius:99px;background:repeating-linear-gradient(90deg,#b7a6e8 0 14px,#e86aa8 14px 28px,#ffc93c 28px 42px);box-shadow:inset 0 3px 0 rgba(255,255,255,.65),0 0 12px rgba(255,201,60,.8);transition:width .15s}
+#steamWrap.low #steamFill{background:repeating-linear-gradient(90deg,#ff5a3c 0 14px,#ffb03c 14px 28px);animation:steamPulse .45s infinite alternate}
+#steamWrap.low #steamLabel{background:#a4133c}
+@keyframes steamPulse{from{filter:brightness(.85)}to{filter:brightness(1.3)}}
+#banner{left:50%;top:12.5%;transform:translate(-50%,-50%);font-size:clamp(13px,2.2vw,18px);font-weight:1000;color:#6d2350;background:rgba(255,246,236,.9);border:2px dashed rgba(201,138,44,.8);border-radius:999px;padding:3px 13px;box-shadow:0 4px 12px rgba(74,26,56,.22);opacity:0;transition:opacity .18s;pointer-events:none;text-align:center;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #standings{top:calc(env(safe-area-inset-top) + 64px);left:10px;background:rgba(255,246,236,.9);border:2px dashed rgba(201,138,44,.8);border-radius:14px;padding:6px 10px;font-size:12px;font-weight:900;color:#6d2350;pointer-events:none;line-height:1.55;min-width:118px}
 #standings .me{color:#a4133c}
 body.inmenu #topbar,body.inmenu #minimap,body.inmenu #steamWrap,body.inmenu .touch,body.inmenu #standings{display:none!important}
@@ -74,7 +77,7 @@ body.infinish .touch,body.infinish #steamWrap,body.infinish #standings,body.infi
  #standings{top:calc(env(safe-area-inset-top) + 56px);font-size:10px;line-height:1.4;min-width:96px;padding:4px 8px}
  .pill{font-size:13px;padding:3px 9px}.iconbtn{height:40px;min-width:40px}
 }
-@media (max-width:560px){#minimap{display:none}#standings{top:calc(env(safe-area-inset-top) + 118px);font-size:11px}#banner{top:22%}.tbtn{width:66px;height:66px}.tbtn.small{width:60px;height:60px;font-size:11px}.pill{font-size:13px;padding:4px 8px}
+@media (max-width:560px){#minimap{display:none}#standings{top:calc(env(safe-area-inset-top) + 118px);font-size:11px}#banner{top:19%;font-size:13px;max-width:86vw}.tbtn{width:66px;height:66px}.tbtn.small{width:60px;height:60px;font-size:11px}.pill{font-size:13px;padding:4px 8px}
  .stages{grid-template-columns:repeat(3,1fr);gap:5px}.stage{font-size:11px;padding:6px 2px}.stage .emoji{font-size:19px}.stage small{font-size:9px}.pick{flex:1 1 42%;font-size:12px;padding:6px 3px}.card{padding:12px 10px}h1{font-size:29px}.sub{font-size:13px}}
 </style></head><body class="inmenu">
 <canvas id="gl"></canvas>
@@ -94,7 +97,7 @@ body.infinish .touch,body.infinish #steamWrap,body.infinish #standings,body.infi
 </div>
 <canvas class="hud" id="minimap" width="208" height="208"></canvas>
 <div class="hud" id="standings"></div>
-<div class="hud" id="steamWrap"><div id="steamLabel">💨 <span data-i18n="steam">STEAM</span></div><div id="steamBar"><div id="steamFill"></div></div></div>
+<div class="hud" id="steamWrap"><div id="steamLabel">💨 <span data-i18n="steam">STEAM</span><span id="steamPct"> 62%</span></div><div id="steamBar"><div id="steamFill"></div></div></div>
 <div class="hud" id="banner"></div>
 <div class="hud" id="count">3</div>
 
@@ -599,11 +602,11 @@ const STR={
   diffs:[['🌸 Gentle','relaxed rivals'],['🎪 Festival','real competition'],['👑 Champion','fast & clever']],
   cars:[['🧵 Classic Thimble','balanced · 3 sugar'],['🪶 Feather Spool','quick · thirsty'],['🧊 Sugar Cart','carries 4 sugar'],['🪡 Needle Rocket','fastest · 2 sugar']],
   locked:'🔒 Locked',best:'Best',go:'GO!',draft:'💨 Drafting! +Steam',gate:'♨️ Steam gate! +Pressure',sugarGot:'🧊 Sugar loaded!',
-  banked:'★ Sugar banked',passed:'passed! +100',passedYou:'passed you!',bump:'💥 Bump!',battle:'⚔️ Wheel to wheel!',jam:'🍓 Jam spin! Straighten up…',button:'🔘 Button spin! Straighten up…',lowSteam:'💨 Steam low — draft or find a gate!',driftMsg:'🧵 Thread drift! +Steam',jump:'🔘 Button bounce!',shortcut:'🪡 Needle-eye shortcut! -1 🧊',needSugar:'🪡 Shortcut needs 1 sugar!',grace:'✦ Grace stitch!',dailyMsg:'📅 Daily challenge!',ghost:'👻 Ghost of your best!',
+  banked:'★ Sugar banked',saucer:'★ Saucer delivery!',passed:'passed! +100',passedYou:'passed you!',bump:'💥 Bump!',battle:'⚔️ Wheel to wheel!',jam:'🍓 Jam spin! Straighten up…',button:'🔘 Button spin! Straighten up…',lowSteam:'💨 Steam low — draft or find a gate!',driftMsg:'🧵 Thread drift! +Steam',jump:'🔘 Button bounce!',shortcut:'🪡 Needle-eye shortcut! -1 🧊',needSugar:'🪡 Shortcut needs 1 sugar!',grace:'✦ Grace stitch!',dailyMsg:'📅 Daily challenge!',ghost:'👻 Ghost of your best!',
   lapMsg:'Lap',finalLap:'🏁 Final lap!',win:'🏆 You win!',finishPos:'You finished',timeUp:'⏰ Time up!',
   howList:['🏎️ Your thimble accelerates by itself. Steer with ◀ ▶ (or arrow keys), hold 💨 BOOST to burn steam, 🛑 BRAKE for tight turns.',
    '💨 STEAM LAW: pressure always drains. Refill it by drafting right behind a rival, driving through ♨️ steam gates, or grabbing sugar. Empty tank = slow car (you never die).',
-   '🧊 SUGAR CARGO: carry up to 3 cubes — each one makes you a little heavier and slower. Cross the golden saucer line each lap to bank them for ★ points.',
+   '🧊 SUGAR CARGO: carry up to 3 cubes — each one makes you a little heavier and slower. Cross a golden saucer — one at half-lap, one at the lap line — to bank them for ★ points. Sugar cubes regrow quickly, and any sugar you still carry at the finish is banked too.',
    '🍓 Jam and honey puddles spin you around. 🔘 Giant buttons spin you right round and shake off a sugar cube. You lose a moment straightening up — steering returns as the car settles. One touch never ends your race.',
    '🚗 Choose your cart: Classic (balanced), Feather Spool (quick but thirsty), Sugar Cart (carries 4), Needle Rocket (fastest, carries 2). Pick Gentle, Festival or Champion difficulty too.',
    '🐭 Know your rivals: Lulu bursts ahead, Zaid blocks your line, Mimi never panics, Fares hunts sugar and comebacks, Noor the champion surges on the final lap. They dodge jam, chase steam gates and draft each other!',
@@ -618,11 +621,11 @@ const STR={
   diffs:[['🌸 هادئة','منافسون ألطف'],['🎪 المهرجان','منافسة حقيقية'],['👑 البطل','سريعون وأذكياء']],
   cars:[['🧵 الكشتبان الكلاسيكي','متوازنة · ٣ سكر'],['🪶 بكرة الريشة','سريعة · تعطش'],['🧊 عربة السكر','تحمل ٤ سكر'],['🪡 صاروخ الإبرة','الأسرع · ٢ سكر']],
   locked:'🔒 مقفلة',best:'الأفضل',go:'انطلق!',draft:'💨 خلف المنافس! +بخار',gate:'♨️ بوابة بخار! +ضغط',sugarGot:'🧊 حمّلت سكر!',
-  banked:'★ سلّمت السكر',passed:'تجاوزته! +١٠٠',passedYou:'تجاوزك!',bump:'💥 صدام!',battle:'⚔️ جنباً إلى جنب!',jam:'🍓 دارت في المربى! اعتدل…',button:'🔘 دارت السيارة! اعتدل…',lowSteam:'💨 البخار قليل — اقترب من منافس أو بوابة!',driftMsg:'🧵 انجراف الخيط! +بخار',jump:'🔘 نطّة الزر!',shortcut:'🪡 اختصار عين الإبرة! -١ 🧊',needSugar:'🪡 الاختصار يحتاج مكعب سكر!',grace:'✦ غرزة حماية!',dailyMsg:'📅 التحدي اليومي!',ghost:'👻 شبح أفضل وقتك!',
+  banked:'★ سلّمت السكر',saucer:'★ تسليم الصحن!',passed:'تجاوزته! +١٠٠',passedYou:'تجاوزك!',bump:'💥 صدام!',battle:'⚔️ جنباً إلى جنب!',jam:'🍓 دارت في المربى! اعتدل…',button:'🔘 دارت السيارة! اعتدل…',lowSteam:'💨 البخار قليل — اقترب من منافس أو بوابة!',driftMsg:'🧵 انجراف الخيط! +بخار',jump:'🔘 نطّة الزر!',shortcut:'🪡 اختصار عين الإبرة! -١ 🧊',needSugar:'🪡 الاختصار يحتاج مكعب سكر!',grace:'✦ غرزة حماية!',dailyMsg:'📅 التحدي اليومي!',ghost:'👻 شبح أفضل وقتك!',
   lapMsg:'لفة',finalLap:'🏁 اللفة الأخيرة!',win:'🏆 فزت!',finishPos:'أنهيت في المركز',timeUp:'⏰ انتهى الوقت!',
   howList:['🏎️ الكشتبان يتسارع وحده. وجّه بـ ◀ ▶ (أو الأسهم)، واضغط 💨 دفع لحرق البخار، و🛑 فرامل للمنعطفات.',
    '💨 قانون البخار: الضغط ينقص دائماً. اشحنه بالاقتراب خلف منافس، أو عبور ♨️ بوابات البخار، أو أخذ السكر. الخزان الفارغ = سيارة بطيئة (لا تموت أبداً).',
-   '🧊 حمولة السكر: احمل حتى ٣ مكعبات — كل مكعب يثقّلك ويبطئك قليلاً. اعبر خط الصحن الذهبي كل لفة لتسليمها وكسب ★.',
+   '🧊 حمولة السكر: احمل حتى ٣ مكعبات — كل مكعب يثقّلك ويبطئك قليلاً. اعبر صحناً ذهبياً — واحد بنصف اللفة وواحد عند خط اللفة — لتسليمها وكسب ★. مكعبات السكر تعود بسرعة، وأي سكر تحمله عند النهاية يُسلَّم أيضاً.',
    '🍓 برك المربى والعسل تُدوّر سيارتك. 🔘 الأزرار العملاقة تُدوّرك دورة كاملة وتسقط مكعب سكر. تتأخر قليلاً حتى تعتدل، ويعود التوجيه تدريجياً مع استقامتها. لمسة واحدة لا تنهي سباقك أبداً.',
    '🚗 اختر عربتك: الكلاسيكية (متوازنة)، بكرة الريشة (سريعة وتعطش)، عربة السكر (تحمل ٤)، صاروخ الإبرة (الأسرع وتحمل ٢). واختر الصعوبة: هادئة أو المهرجان أو البطل.',
    '🐭 اعرف منافسيك: لولو تنطلق فجأة، زيد يسد خطك، ميمي لا ترتبك، فارس يطارد السكر ويعود من الخلف، ونور البطلة تنطلق في اللفة الأخيرة. يتفادون المربى ويطاردون بوابات البخار ويلتصقون ببعضهم!',
@@ -700,7 +703,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(58,1,0.1,600);
+const camera=new THREE.PerspectiveCamera(60,1,0.1,600);
 const hemi=new THREE.HemisphereLight(0xffe9d6,0x8fae7d,1.0);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff2d8,2.0);
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
@@ -1122,11 +1125,22 @@ function buildObstacles(stage){
   const b=bigButton(worldGroup,col,2.1);b.position.set(p.x,0,p.z);b.rotation.y=trackAngle(s);
   const top=bigButton(worldGroup,0xfffaf0,1.45);top.position.set(p.x,.72,p.z);
   barriers.push({s,lat,r:2.5,cool:0});});
- lay.pick.forEach((d,i)=>{const s=d[0]*TRACK_LEN,p=trackPoint(s,d[1],new THREE.Vector3());
+ const allPick=lay.pick.concat([[.14,-1.6],[.34,1.6],[.56,-1.6],[.76,1.6],[.88,0]]);
+ allPick.forEach((d,i)=>{const s=d[0]*TRACK_LEN,p=trackPoint(s,d[1],new THREE.Vector3());
   const g=new THREE.Group();g.position.set(p.x,0,p.z);worldGroup.add(g);
   const cube=sugarCube(g,1.35);cube.position.y=.55;
   const ring=mesh(new THREE.TorusGeometry(1.65,.13,8,26),MAT.std(0xf0b429,.3,.5),0,.22,0,g);ring.rotation.x=Math.PI/2;
-  pickups.push({s,lat:d[1],grp:g,taken:false,ph:i*1.1});});
+  pickups.push({s,lat:d[1],grp:g,taken:false,ph:i*1.1,respawn:0});});
+ /* half-lap golden saucer: bank sugar twice per lap, not once */
+ {const s=.5*TRACK_LEN,p=trackPoint(s,0,new THREE.Vector3());
+  const g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=trackAngle(s);worldGroup.add(g);
+  const strip=mesh(new THREE.BoxGeometry((HALF_W+.7)*2,.22,1.5),MAT.std(0xf0b429,.3,.65),0,.2,0,g);
+  strip.castShadow=false;
+  for(let i=-4;i<=4;i++){const dash=mesh(new THREE.BoxGeometry(.9,.26,.34),MAT.std(0x7a2e5a,.5),i*1.45,.24,0,g);dash.castShadow=false;}
+  [-HALF_W-.4,HALF_W+.4].forEach(x=>{const m1=mesh(new THREE.BoxGeometry(1.5,1.5,.3),MAT.std(0xf0b429,.35,.5),x,2.6,0,g);
+   const m2=mesh(new THREE.BoxGeometry(1.5,1.5,.3),MAT.std(0xf0b429,.35,.5),x,2.6,0,g);m2.rotation.z=Math.PI/4;
+   mesh(new THREE.CylinderGeometry(.14,.22,2.6,10),MAT.std(0xc9b8a8,.3,.7),x,1.3,0,g);});
+  [-HALF_W-.4,HALF_W+.4].forEach(x=>{const c=sugarCube(g,1.5);c.position.set(x,0,0);});}
  /* plan 4a: bounce-button jump pad */
  {const s=lay.jump*TRACK_LEN,lat=0,p=trackPoint(s,lat,new THREE.Vector3());
   const g=new THREE.Group();g.position.set(p.x,0,p.z);g.rotation.y=trackAngle(s);worldGroup.add(g);
@@ -1273,7 +1287,7 @@ function resetRace(){
  raceTime=0;timeLeft=Math.round(st.time*DIFFS[diffIdx].time);lowSteamWarned=false;shake=0;
  updateHUD._t=-1; /* standings throttle must restart with the clock, or the
     list stays frozen at the previous race until raceTime catches up */
- pickups.forEach(p=>{p.taken=false;p.grp.visible=true;});
+ pickups.forEach(p=>{p.taken=false;p.respawn=0;p.grp.visible=true;});
  gates.forEach(g=>g.cool=0);barriers.forEach(b=>b.cool=0);
  placeRacers(0);updateHUD(true);
 }
@@ -1312,7 +1326,10 @@ function placeRacers(dt){
 }
 function positionOf(){let pos=1;rivals.forEach(r=>{if(r.total>P.total)pos++;});return pos;}
 function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-function banner(msg){const b=$('banner');b.textContent=msg;b.style.opacity=1;bannerT=2.1;}
+function banner(msg){const b=$('banner');b.textContent=msg;b.style.opacity=1;bannerT=1.55;}
+function bankSugar(msgKey){if(!P||P.sugar<=0)return 0;const gain=P.sugar;P.banked+=gain;P.score+=gain*150;P.sugar=0;
+ P.steam=clamp(P.steam+gain*3,0,steamCap());
+ banner(t(msgKey||'banked')+' +'+gain+' ★');beep(880,.18,'sine',.12,1320);return gain;}
 function updateHUD(force){
  if(!P)return;const st=STAGES[stageIdx];
  let near=null;rivals.forEach(r=>{const g=r.total-P.total;if(!near||Math.abs(g)<Math.abs(near))near=g;});
@@ -1321,7 +1338,10 @@ function updateHUD(force){
  $('timeV').textContent=fmtTime(timeLeft);
  $('timeV').parentElement.style.color=timeLeft<12?'#a4133c':'';
  $('sugarV').textContent=P.sugar+'/'+sugarCap()+' · ★'+P.banked;
- $('steamFill').style.width=clamp(P.steam/steamCap()*100,0,100)+'%';
+ const steamPct=Math.round(clamp(P.steam/steamCap()*100,0,100));
+ $('steamFill').style.width=steamPct+'%';
+ const sp=$('steamPct');if(sp)sp.textContent=' '+steamPct+'%';
+ $('steamWrap').classList.toggle('low',steamPct<25);
  drawMinimap();
  /* plan 6: live standings with names + gaps (throttled; force on reset,
     language change and finish so it can never show a stale race) */
@@ -1404,10 +1424,10 @@ function updateRace(dt){
  /* advance */
  const prevS=P.s;
  P.s+=P.speed*dt;P.total+=P.speed*dt;
+ if(prevS<.5*TRACK_LEN&&P.s>=.5*TRACK_LEN)bankSugar('saucer'); /* half-lap delivery */
  if(P.s>=TRACK_LEN){P.s-=TRACK_LEN;P.lap++;
-  pickups.forEach(p=>{p.taken=false;p.grp.visible=true;});
-  if(P.sugar>0){const gain=P.sugar;P.banked+=gain;P.score+=gain*150;P.sugar=0;
-   banner(t('banked')+' +'+gain+' ★');beep(880,.18,'sine',.12,1320);}
+  pickups.forEach(p=>{p.taken=false;p.respawn=0;p.grp.visible=true;});
+  bankSugar('banked');
   if(P.lap>st.laps){finishRace(true);return;}
   banner(P.lap===st.laps?t('finalLap'):t('lapMsg')+' '+P.lap+'/'+st.laps);
   beep(660,.2,'sine',.12,990);}
@@ -1417,10 +1437,11 @@ function updateRace(dt){
   if(g.cool<=0&&Math.abs(ds)<1.6){g.cool=6;P.steam=clamp(P.steam+26,0,steamCap());
    banner(t('gate'));beep(520,.35,'sine',.12,1040);}});
  /* pickups */
- pickups.forEach(p=>{if(p.taken)return;
+ pickups.forEach(p=>{if(p.taken){p.respawn=(p.respawn||0)-dt;
+   if(p.respawn<=0){p.taken=false;p.grp.visible=true;}return;}
   const ds=wrapDist(p.s-P.s,TRACK_LEN);
-  if(Math.abs(ds)<1.9&&Math.abs(p.lat-P.lat)<2.1){
-   if(P.sugar<sugarCap()){p.taken=true;p.grp.visible=false;P.sugar++;P.steam=clamp(P.steam+4,0,steamCap());
+  if(Math.abs(ds)<2.5&&Math.abs(p.lat-P.lat)<2.7){
+   if(P.sugar<sugarCap()){p.taken=true;p.respawn=9;p.grp.visible=false;P.sugar++;P.steam=clamp(P.steam+5,0,steamCap());
     banner(t('sugarGot')+' '+P.sugar+'/'+sugarCap());beep(1040,.16,'sine',.12,1560);}
    else if(!P.fullWarn||raceTime-P.fullWarn>4){P.fullWarn=raceTime;banner('🧊 '+sugarCap()+'/'+sugarCap());}}});
  /* barriers: spin right round, shake off sugar, delayed until straight, never death */
@@ -1442,8 +1463,9 @@ function updateRace(dt){
   const ds=wrapDist(shortcut.s-P.s,TRACK_LEN);
   if(shortcut.cool<=0&&Math.abs(ds)<2&&Math.abs(P.lat-shortcut.lat)<2.2){
    shortcut.cool=6;
-   if(P.sugar>=1){P.sugar--;P.s+=48;P.total+=48;P.lat=0;
-    if(P.s>=TRACK_LEN){P.s-=TRACK_LEN;P.lap++;}
+   if(P.sugar>=1){P.sugar--;const beforeS=P.s;P.s+=48;P.total+=48;P.lat=0;
+    if(beforeS<.5*TRACK_LEN&&P.s>=.5*TRACK_LEN)bankSugar('saucer');
+    if(P.s>=TRACK_LEN){P.s-=TRACK_LEN;P.lap++;bankSugar('banked');}
     P.steam=clamp(P.steam+12,0,steamCap());P.score+=150;
     banner(t('shortcut'));beep(880,.3,'sine',.12,1560);}
    else banner(t('needSugar'));}}
@@ -1586,7 +1608,7 @@ function updateRace(dt){
    if(Math.abs(ds)<1.6&&(!r.gateCool||raceTime-r.gateCool>6)){r.gateCool=raceTime;r.steam=clamp(r.steam+26,0,100);}});
   pickups.forEach(pk=>{if(pk.taken)return;const ds=wrapDist(pk.s-r.s,TRACK_LEN);
    if(Math.abs(ds)<1.9&&Math.abs(pk.lat-r.lat)<2.1&&r.sugar<3){
-    pk.taken=true;pk.grp.visible=false;r.sugar++;r.steam=clamp(r.steam+4,0,100);}});
+    pk.taken=true;pk.respawn=9;pk.grp.visible=false;r.sugar++;r.steam=clamp(r.steam+4,0,100);}});
   if(r.s>=TRACK_LEN){r.s-=TRACK_LEN;r.lap++;r.sugar=0;}
  });
  /* rival-rival separation so they race, not overlap: starts earlier
@@ -1615,6 +1637,7 @@ function updateRace(dt){
  placeRacers(dt);updateHUD();
 }
 function finishRace(completed){
+ if(P&&P.sugar>0){P.banked+=P.sugar;P.score+=P.sugar*150;P.sugar=0;} /* carried sugar always delivered */
  state='finish';document.body.classList.add('infinish');engineStop();updateHUD(true);
  const st=STAGES[stageIdx],pos=positionOf();
  const stars=completed?(pos===1?3:pos<=3?2:1):0;
@@ -1792,8 +1815,8 @@ canvas.addEventListener('pointerup',swipeEnd);canvas.addEventListener('pointerca
 /* ---------- camera & loop ---------- */
 function snapCamera(){
  const p=trackPoint(P.s,P.lat,new THREE.Vector3());
- const back=trackPoint(P.s-18,P.lat*.6,new THREE.Vector3());
- camPos.set(back.x,11,back.z);camLook.copy(p);
+ const back=trackPoint(P.s-13.5,P.lat*.6,new THREE.Vector3());
+ camPos.set(back.x,innerHeight>innerWidth?10.6:8.6,back.z);camLook.copy(p);
 }
 function updateCamera(dt){
  if(state==='menu'){
@@ -1801,10 +1824,10 @@ function updateCamera(dt){
   camPos.lerp(new THREE.Vector3(Math.sin(a)*86,47,Math.cos(a)*86),dt*1.4);
   camLook.lerp(new THREE.Vector3(0,0,0),dt*2.2);
  }else if(P){
-  const back=trackPoint(P.s-17.5-P.speed*.16,P.lat*.55,new THREE.Vector3());
   const portrait=innerHeight>innerWidth;
-  camPos.lerp(new THREE.Vector3(back.x,portrait?13.5:10.8,back.z),1-Math.pow(.0018,dt));
-  const ahead=trackPoint(P.s+10,P.lat*.8,new THREE.Vector3());
+  const back=trackPoint(P.s-(portrait?14.5:12.5)-P.speed*.1,P.lat*.55,new THREE.Vector3());
+  camPos.lerp(new THREE.Vector3(back.x,portrait?11.2:8.8,back.z),1-Math.pow(.0018,dt));
+  const ahead=trackPoint(P.s+8,P.lat*.8,new THREE.Vector3());
   camLook.lerp(ahead,1-Math.pow(.0009,dt));
  }
  camera.position.copy(camPos);
@@ -1812,7 +1835,7 @@ function updateCamera(dt){
   camera.position.x+=(Math.random()-.5)*shake*1.4;
   camera.position.y+=(Math.random()-.5)*shake*1.1;}
  camera.lookAt(camLook);
- camera.fov=lerp(camera.fov,58+(P&&state==='race'?clamp(P.speed-24,0,12)*.9:0),dt*3);
+ camera.fov=lerp(camera.fov,60+(P&&state==='race'?clamp(P.speed-24,0,12)*.9:0),dt*3);
  camera.updateProjectionMatrix();
  const focus=P?trackPoint(P.s,0,new THREE.Vector3()):new THREE.Vector3();
  sun.position.set(focus.x+55,85,focus.z+35);sun.target.position.copy(focus);
