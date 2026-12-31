@@ -9,6 +9,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe8d8;font-family:sy
 #topbar{top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
 .pill{background:rgba(255,250,238,.92);border:2px solid rgba(23,120,110,.35);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;box-shadow:0 3px 10px rgba(20,70,60,.18);white-space:nowrap}
 .pill small{display:block;font-size:10px;font-weight:700;color:#5b7d76;letter-spacing:.06em;text-transform:uppercase}
+#heartsPill{padding-inline:10px}
+#heartsN{display:inline-block;font-size:17px;letter-spacing:1px;line-height:1}
+#heartsPill.pending{border-color:rgba(232,50,42,.65);background:rgba(255,238,238,.96)}
+#heartsPill.pending #heartsN{animation:heartPulse .32s ease-in-out infinite alternate}
+@keyframes heartPulse{from{transform:scale(1)}to{transform:scale(1.16)}}
 #stats{display:flex;gap:8px;flex-wrap:wrap}
 .iconbtn{pointer-events:auto;width:46px;height:46px;border-radius:14px;border:2px solid rgba(23,120,110,.35);background:rgba(255,250,238,.94);font-size:19px;font-weight:900;color:#17695e;cursor:pointer;box-shadow:0 3px 10px rgba(20,70,60,.18)}
 #progressWrap{top:calc(env(safe-area-inset-top) + 66px);left:50%;transform:translateX(-50%);width:min(520px,86vw);text-align:center}
@@ -67,6 +72,14 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
 .stars{font-size:44px;letter-spacing:6px;color:#f4a93c;text-shadow:0 2px 0 #b97a1e}
 #langBtn{position:fixed;z-index:11;top:calc(env(safe-area-inset-top) + 8px);inset-inline-end:8px;width:auto;padding:0 16px}
 [dir=rtl] .pill small{letter-spacing:0}
+@media (max-width:560px){
+ #stats{gap:5px;max-width:calc(100vw - 112px)}
+ .pill{padding:4px 8px;font-size:13px}
+ #heartsN{font-size:14px}
+ .iconbtn{width:40px;height:40px}
+ #progressWrap{top:calc(env(safe-area-inset-top) + 112px)}
+ #gooseWrap{top:calc(env(safe-area-inset-top) + 150px)}
+}
 @media (orientation:landscape) and (max-height:500px){
  .screen{justify-content:center;padding-bottom:10px}
  h1{font-size:40px}.sub{margin:6px 0 8px;font-size:15px}.btn{padding:11px 34px;font-size:19px}
@@ -81,6 +94,7 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
 
 <div class="hud" id="topbar">
   <div id="stats">
+    <div class="pill" id="heartsPill"><small id="lblHearts">Hearts</small><span id="heartsN" aria-label="3 hearts">❤️❤️❤️</span></div>
     <div class="pill"><small id="lblBasket">Basket</small>🧺 <span id="fruitN">0</span> · 🫙 <span id="jamN">0</span></div>
     <div class="pill"><small id="lblSaved">Saved</small>🍎 <span id="savedN">0</span></div>
     <div class="pill"><small id="lblScore">Score</small>⭐ <span id="scoreN">0</span></div>
@@ -586,20 +600,20 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 let seed=7; const srand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 
 const L={
- en:{dir:'ltr',lang:'عربي',basket:'Basket',saved:'Saved',score:'Score',goose:'🪿 Goose distance',jam:'Jam',seasons:['☀️ Sunny orchard','🌊 Seaside','🏜️ Desert','❄️ Snowfield','🌲 Forest river','🌇 Golden dusk'],stage:'Stage',next:'Next stage ▶',locked:'🔒 Finish the previous stage',stageNames:['Orchard Dawn','Seaside Sprint','Desert Dates','Snowy Pines','Forest River','Golden World Tour'],stageRules:['🌸 Blossom rings shield you','🫙 Jam pays double','🍎 Toss pushes the goose further','🛡️ You start with a shield · slippery snow','🦌 Animals cross more often','✨ Golden fruit + double jam, fastest!'],
+ en:{dir:'ltr',lang:'عربي',hearts:'Hearts',basket:'Basket',saved:'Saved',score:'Score',goose:'🪿 Goose distance',jam:'Jam',seasons:['☀️ Sunny orchard','🌊 Seaside','🏜️ Desert','❄️ Snowfield','🌲 Forest river','🌇 Golden dusk'],stage:'Stage',next:'Next stage ▶',locked:'🔒 Finish the previous stage',stageNames:['Orchard Dawn','Seaside Sprint','Desert Dates','Snowy Pines','Forest River','Golden World Tour'],stageRules:['🌸 Blossom rings shield you','🫙 Jam pays double','🍎 Toss pushes the goose further','🛡️ You start with a shield · slippery snow','🦌 Animals cross more often','✨ Golden fruit + double jam, fastest!'],
   title:'CAT ORCHARD<br>DASH',sub:'Fill your basket, deposit the fruit, and outrun the goose!',
   play:'▶ Play',how:'How to play',howT:'How to play',ok:'OK',
   howB:'◀ ▶ lanes · ⬆ jump · ⬇ slide · swipe works too.<br>🍓 Three of the same fruit in a row = a jam jar: +300 and the goose falls back!<br>🍎 Toss button: throw 1 fruit back — the goose stops to eat it.<br>🌸 Spring blossom rings give a shield · 🍂 slide through leaf piles to boost · ✨ golden fruit counts as 3.<br>6 stages — the location changes every 150 m inside each stage: orchard, sea, desert, snow, forest, dusk! Deposit fruit at the 🧺 gates!<br>🦌 Forest animals graze beside the track — some cross it! Watch for the ❗ — it runs into your lane and waits ahead of you: tap the big green RIDE button (or jump) and the cat leaps onto its saddle automatically.',
   best:s=>'Best score: '+s,deposit:n=>'🧺 Deposited '+n+' fruit!',gooseNear:'🪿 She is close!',animalCross:'🦌 Animal ahead — tap the green RIDE button (or jump)!',rideBtn:'🦌 RIDE!',stumble:'Ouch! Fruit spilled!',
-  win:'You made it!',caught:'The goose caught you!',again:'↻ Play again',menu:'⌂ Menu',revive:'🎥 Ad · Revive',
+  win:'You made it!',caught:'The goose caught you!',noHearts:'Out of hearts!',heartLost:n=>'💔 Heart lost! '+n+' left',again:'↻ Play again',menu:'⌂ Menu',revive:'🎥 Ad · Revive',
   endWin:(d,s)=>'Fruit saved: '+d+' 🍎<br>Score: '+s,endLose:(d,s,m)=>'You reached '+m+' m · Fruit saved: '+d+' 🍎<br>Score: '+s,
   final:'🏁 Final stretch!',half:'Halfway there!',jamMade:'🫙 Jam jar! +300',shieldOn:'🌸 Bloom shield!',shieldUsed:'🌸 Shield saved you!',tossed:'🍎 She stops to eat!',noFruit:'🧺 Basket is empty!',leafBoost:'🍂 Leaf boost!',golden:'✨ Golden fruit +3!',seasonB:['☀️ Sunny orchard — blossom rings shield you','🌊 Seaside — quick lane changes on the boardwalk','🏜️ Desert — heat! Golden dates, keep moving','❄️ Snowfield — slippery! Longer slides, ice boosts','🌲 Forest river — animals cross here, leaf boosts','🌇 Golden dusk — golden fruit counts as 3!']},
- ar:{dir:'rtl',lang:'EN',basket:'السلة',saved:'المحفوظ',score:'النقاط',goose:'🪿 مسافة الإوزة',jam:'المربّى',seasons:['☀️ بستان النهار','🌊 شاطئ البحر','🏜️ الصحراء','❄️ الثلوج','🌲 غابة النهر','🌇 الغروب الذهبي'],stage:'المرحلة',next:'المرحلة التالية ▶',locked:'🔒 أنهِ المرحلة السابقة',stageNames:['فجر البستان','سباق الشاطئ','تمر الصحراء','صنوبر الثلج','نهر الغابة','جولة العالم الذهبية'],stageRules:['🌸 حلقات الإزهار درع لك','🫙 المربّى بضعف النقاط','🍎 الرمي يبعد الإوزة أكثر','🛡️ تبدأ بدرع · ثلج زلق','🦌 الحيوانات تعبر أكثر','✨ فاكهة ذهبية ومربّى مضاعف، الأسرع!'],
+ ar:{dir:'rtl',lang:'EN',hearts:'القلوب',basket:'السلة',saved:'المحفوظ',score:'النقاط',goose:'🪿 مسافة الإوزة',jam:'المربّى',seasons:['☀️ بستان النهار','🌊 شاطئ البحر','🏜️ الصحراء','❄️ الثلوج','🌲 غابة النهر','🌇 الغروب الذهبي'],stage:'المرحلة',next:'المرحلة التالية ▶',locked:'🔒 أنهِ المرحلة السابقة',stageNames:['فجر البستان','سباق الشاطئ','تمر الصحراء','صنوبر الثلج','نهر الغابة','جولة العالم الذهبية'],stageRules:['🌸 حلقات الإزهار درع لك','🫙 المربّى بضعف النقاط','🍎 الرمي يبعد الإوزة أكثر','🛡️ تبدأ بدرع · ثلج زلق','🦌 الحيوانات تعبر أكثر','✨ فاكهة ذهبية ومربّى مضاعف، الأسرع!'],
   title:'عدّاء<br>البستان',sub:'املأ سلتك، أودع الفاكهة، واهرب من الإوزة!',
   play:'▶ العب',how:'كيف تلعب',howT:'كيف تلعب',ok:'حسناً',
   howB:'◀ ▶ مسارات · ⬆ قفز · ⬇ انزلاق · السحب يعمل أيضاً.<br>🍓 ثلاث فواكه متماثلة متتالية = برطمان مربّى: +300 وتبتعد الإوزة!<br>🍎 زر الرمي: ارمِ فاكهة خلفك فتتوقف الإوزة لتأكلها.<br>🌸 حلقات إزهار الربيع درع · 🍂 انزلق في أكوام الورق لتندفع · ✨ الفاكهة الذهبية بثلاث.<br>٦ مراحل — اللوكيشن يتبدل كل 150 م داخل المرحلة: بستان، بحر، صحراء، ثلوج، غابة، غروب! أودع الفاكهة عند بوابات 🧺!<br>🦌 حيوانات الغابة ترعى بجانب المسار وبعضها يعبره! انتبه لعلامة ❗ — يركض إلى مسارك وينتظرك أمامك: اضغط زر «اركب» الأخضر الكبير أو اقفز، فيقفز القط على سرجه تلقائياً.',
   best:s=>'أفضل نقاط: '+s,deposit:n=>'🧺 أودعت '+n+' فاكهة!',gooseNear:'🪿 اقتربت منك!',animalCross:'🦌 حيوان أمامك — اضغط زر «اركب» الأخضر أو اقفز!',rideBtn:'🦌 اركب!',stumble:'آخ! انسكبت الفاكهة!',
-  win:'وصلت بسلام!',caught:'أمسكتك الإوزة!',again:'↻ العب مجدداً',menu:'⌂ القائمة',revive:'🎥 Ad · إحياء',
+  win:'وصلت بسلام!',caught:'أمسكتك الإوزة!',noHearts:'خلصت القلوب!',heartLost:n=>'💔 نقص قلب! تبقى '+n,again:'↻ العب مجدداً',menu:'⌂ القائمة',revive:'🎥 Ad · إحياء',
   endWin:(d,s)=>'الفاكهة المحفوظة: '+d+' 🍎<br>النقاط: '+s,endLose:(d,s,m)=>'وصلت '+m+' م · الفاكهة المحفوظة: '+d+' 🍎<br>النقاط: '+s,
   final:'🏁 المرحلة الأخيرة!',half:'قطعت النصف!',jamMade:'🫙 برطمان مربّى! +300',shieldOn:'🌸 درع الإزهار!',shieldUsed:'🌸 الدرع أنقذك!',tossed:'🍎 توقفت لتأكل!',noFruit:'🧺 السلة فارغة!',leafBoost:'🍂 اندفاع الورق!',golden:'✨ فاكهة ذهبية +3!',seasonB:['☀️ بستان النهار — حلقات الإزهار درع','🌊 شاطئ البحر — تبديل مسار أسرع','🏜️ الصحراء — حرّ! تمر ذهبي، لا تتوقف','❄️ الثلوج — زلق! انزلاق أطول واندفاع جليد','🌲 غابة النهر — حيوانات تعبر واندفاع ورق','🌇 الغروب الذهبي — الفاكهة الذهبية بثلاث!']}
 };
@@ -611,14 +625,14 @@ const L2={
   weather:['☀️ Clear skies','🌧️ Rain — slippery lanes, longer slides','💨 Wind gusts push you sideways!','🌫️ Fog — obstacles appear late!','⛈️ Storm — lightning reveals treasure!'],
   boss:{fox:'🦊 Boss Fox — jump when he dashes!',monkey:'🐒 Boss Monkey — slide under coconuts!',eagle:'🦅 Boss Eagle — slide or switch lane!'},
   bossWin:'👑 Boss beaten! +400',bossSteal:'💨 Stolen fruit!',bossDodge:'💨 Dodged! +100',windGust:'💨 Gust!',
-  howExtra:'<br>🦌 Every animal wears a saddle — tap RIDE (or jump) while it is ahead and the cat magnet-leaps onto ANY animal\'s saddle to smash through! Jump again to hop off.<br>⚖️ Living basket: heavy fruit slows you, light fruit speeds you — toss the heaviest!<br>🔄 Fill the basket (12) and the chase reverses: catch 4 dropped fruit!<br>🌧️ Weather changes the rules: rain, wind, fog, storms with treasure.<br>👑 Bosses at 450 m & 750 m: fox, monkey, eagle.<br>🛒 Spend deposited fruit in the Shop · 📋 daily missions · 👻 race your ghost!'},
+  howExtra:'<br>🦌 Every animal wears a saddle — tap RIDE (or jump) while it is ahead and the cat magnet-leaps onto ANY animal\'s saddle to smash through! Jump again to hop off.<br>⚖️ Living basket: heavy fruit slows you, light fruit speeds you — toss the heaviest!<br>🔄 Fill the basket (12) and the chase reverses: catch 4 dropped fruit!<br>🌧️ Weather changes the rules: rain, wind, fog, storms with treasure.<br>👑 Bosses at 450 m & 750 m: fox, monkey, eagle.<br>🛒 Spend deposited fruit in the Shop · 📋 daily missions · 👻 race your ghost!<br>❤️ You have 3 hearts — after a collision, one heart is lost after a short moment. A shield prevents the loss.'},
  ar:{shop:'🛒 المتجر',missions:'📋 مهام اليوم',wallet:'محفظة الفاكهة',buy:'اشترِ',equip:'البس',equipped:'لابسه ✓',owned:'عندك',notEnough:'فاكهتك ما تكفي 🍎',close:'إغلاق',claim:'استلم',claimed:'استلمت ✓',ghost:'👻 أفضل شبح',
   ride:'🦌 تركب! اكسر طريقك!',rideEnd:'🦌 نطّيت عنها!',heavy:'⚖️ السلة ثقيلة — تبطئك! ارمِ الثقيل!',light:'🪶 سلة خفيفة — سرعة!',
   reverse:'🔄 مطاردة معكوسة! التقط ما تسقطه!',reverseWin:'🔄 مسكت مخزونها! +500',reverseEnd:'🪿 هربت… هالمرة',
   weather:['☀️ سماء صافية','🌧️ مطر — مسارات زلقة وانزلاق أطول','💨 هبّات ريح تدفعك جانباً!','🌫️ ضباب — العوائق تظهر متأخرة!','⛈️ عاصفة — البرق يكشف كنزاً!'],
   boss:{fox:'🦊 زعيم الثعلب — اقفز عند اندفاعه!',monkey:'🐒 زعيم القرد — انزلق تحت جوز الهند!',eagle:'🦅 زعيم النسر — انزلق أو غيّر المسار!'},
   bossWin:'👑 هزمت الزعيم! +400',bossSteal:'💨 سرق فاكهتك!',bossDodge:'💨 تفاديت! +100',windGust:'💨 هبّة!',
-  howExtra:'<br>🦌 كل حيوان لابس سرجاً — اضغط «اركب» أو اقفز وهو أمامك فيقفز القط مغناطيسياً على سرج أي حيوان وتكسر طريقك! واقفز مجدداً لتنطّ عنه.<br>⚖️ سلة حية: الثقيل يبطئك والخفيف يسرّعك — ارمِ الأثقل!<br>🔄 املأ السلة (12) تنقلب المطاردة: التقط 4 فواكه مسقطة!<br>🌧️ الطقس يغيّر القوانين: مطر وريح وضباب وعواصف بكنوز.<br>👑 زعماء عند 450م و750م: ثعلب وقرد ونسر.<br>🛒 أنفق الفاكهة المودعة في المتجر · 📋 مهام يومية · 👻 سابق شبحك!'}};
+  howExtra:'<br>🦌 كل حيوان لابس سرجاً — اضغط «اركب» أو اقفز وهو أمامك فيقفز القط مغناطيسياً على سرج أي حيوان وتكسر طريقك! واقفز مجدداً لتنطّ عنه.<br>⚖️ سلة حية: الثقيل يبطئك والخفيف يسرّعك — ارمِ الأثقل!<br>🔄 املأ السلة (12) تنقلب المطاردة: التقط 4 فواكه مسقطة!<br>🌧️ الطقس يغيّر القوانين: مطر وريح وضباب وعواصف بكنوز.<br>👑 زعماء عند 450م و750م: ثعلب وقرد ونسر.<br>🛒 أنفق الفاكهة المودعة في المتجر · 📋 مهام يومية · 👻 سابق شبحك!<br>❤️ عندك ٣ قلوب — عند الاصطدام ينقص قلب بعد لحظة قصيرة، والدرع يمنع النقص.'}};
 const t2=()=>L2[lang];
 /* persistent meta: wallet / shop / missions */
 let wallet=0,owned={},equipped={};
@@ -1785,15 +1799,18 @@ function updateAnimals(move,dt){
    if(GS.y>.15&&GS.sliding<=0&&a.z>-8.5&&a.z<2.2&&Math.abs(a.x-GS.x)<3.0&&!GS.mountTarget)
     mountLeap();
    else if(a.z>-.7&&Math.abs(a.x-GS.x)<1.15&&GS.y<=.15&&GS.sliding<=0){
-    /* ignored it: gentle bump + slowdown (it still obstructs), no fruit
-       spill and no goose penalty — then it veers away */
+    /* ignored it: a real collision — slowdown and one heart is lost after
+       the short grace period (shield/invulnerability still protect) */
     a.hit=true;a.state='leave';a.timer=6;a.speed=4.6;
     a.side=a.x>=0?1:-1;a.targetHeading=a.side*Math.PI/2;
     if(crossingAnimal===a){crossingAnimal=null;GS.mountQueued=false;
      nextCrossAt=GS.distance+rand(55,85);}
     GS.speed=Math.max(8,GS.speed*.7);GS.shake=Math.max(GS.shake,.22);sfx.stumble();
-    burst(GS.x,1,-.6,[0xfff2d0,0xd9c9a0],16,1.6,2.4);
-    banner(t().animalCross,1200);}}
+    if(GS.invuln<=0){
+     if(GS.shield){GS.shield=false;GS.invuln=1.6;banner(t().shieldUsed,1300);}
+     else{GS.invuln=1.8;queueHeartLoss();banner(t().animalCross,1200);}
+    }else banner(t().animalCross,1200);
+    burst(GS.x,1,-.6,[0xfff2d0,0xd9c9a0],16,1.6,2.4);hud();}}
  }
 }
 
@@ -1935,6 +1952,7 @@ const sfx={
 const STAGE=900,DEPOSITS=[300,600];
 const GS={mode:'menu',lane:1,x:0,y:0,vy:0,sliding:0,slideT:0,distance:0,speed:0,
  carried:0,saved:0,score:0,goose:.68,stumbles:0,invuln:0,runPhase:0,time:0,
+ hearts:3,maxHearts:3,heartLossT:0,endReason:'',
  nextSpawn:26,deposited:[false,false],revived:false,bannerFlags:{},gooseX:1.1,shake:0,menuAngle:0,
  jam:0,shield:false,streakKind:'',streak:0,season:0,tossCd:0,boost:0,
  kinds:[],weight:0,heavyWarned:false,ride:0,rideAnimal:null,mountTarget:null,mountT:0,mountFromX:0,mountFromY:0,mountQueued:false,
@@ -2110,6 +2128,12 @@ function updateBoss(dt){
 function banner(txt,ms){const b=$('banner');b.textContent=txt;b.classList.add('show');
  clearTimeout(banner._h);banner._h=setTimeout(()=>b.classList.remove('show'),ms||1500);}
 function hud(){syncBasket();
+ const heartsEl=$('heartsN'),heartsPill=$('heartsPill');
+ if(heartsEl){let hearts='';for(let i=0;i<GS.maxHearts;i++)
+   hearts+=i<GS.hearts?(GS.heartLossT>0&&i===GS.hearts-1?'💔':'❤️'):'🖤';
+  heartsEl.textContent=hearts;
+  heartsEl.setAttribute('aria-label',GS.hearts+' / '+GS.maxHearts+' hearts');}
+ if(heartsPill)heartsPill.classList.toggle('pending',GS.heartLossT>0);
  $('fruitN').textContent=GS.carried;$('savedN').textContent=GS.saved;
  $('scoreN').textContent=Math.floor(GS.score);
  $('progressFill').style.width=clamp(GS.distance/STAGE*100,0,100)+'%';
@@ -2127,7 +2151,7 @@ function hud(){syncBasket();
 }
 function applyLang(){
  const L1=t();document.documentElement.lang=lang;document.documentElement.dir=L1.dir;
- $('langBtn').textContent=L1.lang;$('lblBasket').textContent=L1.basket;
+ $('langBtn').textContent=L1.lang;$('lblHearts').textContent=L1.hearts;$('lblBasket').textContent=L1.basket;
  $('lblSaved').textContent=L1.saved;$('lblScore').textContent=L1.score;
  $('gooseLabel').textContent=L1.goose;$('title').innerHTML=L1.title;
  $('subtitle').textContent=L1.sub;$('playBtn').textContent=L1.play;
@@ -2148,6 +2172,7 @@ function reset(){
  seed=1234567;
  GS.lane=1;GS.x=0;GS.y=0;GS.vy=0;GS.sliding=0;GS.distance=0;GS.speed=stageDef().speed;
  GS.carried=0;GS.saved=0;GS.score=0;GS.goose=.68;GS.stumbles=0;GS.invuln=0;
+ GS.hearts=GS.maxHearts;GS.heartLossT=0;GS.endReason='';
  GS.nextSpawn=2;GS.deposited=[false,false];GS.revived=false;GS.bannerFlags={};GS.shake=0;
  GS.jam=0;GS.shield=curStage===3||!!owned.shieldcharm;GS.streakKind='';GS.streak=0;GS.season=stageDef().route[0];curSeason=-1;updateSeason(0);GS.tossCd=0;GS.boost=0;tossAnim.t=1;tossFruit.visible=false;
  GS.kinds=[];GS.weight=0;GS.heavyWarned=false;GS.ride=0;GS.rideAnimal=null;
@@ -2179,8 +2204,8 @@ function toMenu(){
  ['topbar','progressWrap','gooseWrap'].forEach(i=>$(i).style.display='none');
  applyLang();
 }
-function end(win){
- GS.mode='end';
+function end(win,reason){
+ GS.mode='end';GS.endReason=reason||(win?'win':'goose');GS.heartLossT=0;
  missionProgress('distance',Math.floor(GS.distance),true);
  if(win){wallet+=GS.carried;saveMeta();GS.saved+=GS.carried;GS.score+=GS.carried*50+500;
   GS.kinds=[];syncBasket();sfx.win();
@@ -2197,8 +2222,8 @@ function end(win){
   try{localStorage.setItem('catOrchardUnlocked',unlocked);}catch(e){}}
  const goal=stageDef().goal;
  const stars=win?(GS.saved>=goal+10?3:GS.saved>=goal?2:1):0;
- $('endStars').textContent=win?'★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars):'🪿';
- $('endTitle').textContent=win?t().win:t().caught;
+ $('endStars').textContent=win?'★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars):(GS.endReason==='hearts'?'💔':'🪿');
+ $('endTitle').textContent=win?t().win:(GS.endReason==='hearts'?t().noHearts:t().caught);
  $('endBody').innerHTML=(win?t().endWin(GS.saved,Math.floor(GS.score))
    :t().endLose(GS.saved,Math.floor(GS.score),Math.floor(GS.distance)))
    +'<br>🫙 '+t().jam+': '+GS.jam;
@@ -2220,17 +2245,35 @@ function jump(){if(GS.mode!=='play')return;
 function slide(){if(GS.mode!=='play')return;
  if(GS.y>.25)GS.vy=Math.min(GS.vy,-13);
  GS.sliding=1;GS.slideT=(GS.season===3?1.05:.72)*(GS.weather===1?1.35:1);sfx.slide();}
+/* A collision cracks one heart first; it is actually lost after a short
+   grace period, with invulnerability preventing chain losses. */
+function queueHeartLoss(){
+ if(GS.mode!=='play'||GS.hearts<=0||GS.heartLossT>0)return false;
+ GS.heartLossT=.65;hud();return true;
+}
+function updateHeartLoss(dt){
+ if(GS.heartLossT<=0)return;
+ GS.heartLossT-=dt;
+ if(GS.heartLossT>0)return;
+ GS.heartLossT=0;GS.hearts=Math.max(0,GS.hearts-1);
+ GS.shake=Math.max(GS.shake,.35);sfx.stumble();
+ burst(GS.x,1.8,-.5,[0xe8322a,0xff7a9a,0xffffff],28,2.1,3.6);
+ if(navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(90);
+ if(GS.hearts<=0){hud();end(false,'hearts');return;}
+ banner(t().heartLost(GS.hearts),1400);hud();
+}
 function stumble(o){
  if(GS.invuln>0)return;
  if(GS.shield){GS.shield=false;GS.invuln=1.6;GS.shake=.25;sfx.deposit();
   burst(GS.x,1.4,-.5,[0xffc7d9,0xffffff,0xff9fc0],36,2.2,3.6);
   banner(t().shieldUsed,1300);hud();return;}
- GS.invuln=1.3;GS.stumbles++;GS.shake=.55;GS.streak=0;GS.streakKind='';
+ GS.invuln=1.8;GS.stumbles++;GS.shake=.55;GS.streak=0;GS.streakKind='';
+ queueHeartLoss();
  stealFruit(3);
  GS.goose-=.30;GS.speed=Math.max(8,GS.speed*.62);sfx.stumble();sfx.honk();
  burst(GS.x,1.2,-.6,[0xff7a59,0xffd166,0xe8322a],34,2.4,4);
  banner(GS.goose<.34?t().gooseNear:t().stumble,1200);
- if(navigator.vibrate)navigator.vibrate(70);
+ if(navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(70);
  if(GS.goose<=.02){GS.goose=0;end(false);}
  hud();
 }
@@ -2358,6 +2401,7 @@ function update(dt){
   const move=GS.speed*dt;GS.distance+=move;GS.score+=move*1.4;
   GS.goose=clamp(GS.goose+dt*(GS.season===2?.009:.017),0,1); /* desert heat slows recovery */
   GS.invuln=Math.max(0,GS.invuln-dt);GS.shake=Math.max(0,GS.shake-dt*1.6);
+  updateHeartLoss(GS.realDt||dt);if(GS.mode!=='play')return;
   /* physics */
   if(GS.mountTarget){
    const a=GS.mountTarget;GS.mountT+=dt;
@@ -2500,8 +2544,9 @@ function update(dt){
 let last=performance.now();
 function loop(now){
  requestAnimationFrame(loop);
- let dt=Math.min(.05,(now-last)/1000)*(GS.timeScale||1);last=now;
- if(dt<0)dt=0;
+ const rawDt=Math.max(0,(now-last)/1000);last=now;
+ GS.realDt=rawDt*(GS.timeScale||1);
+ let dt=Math.min(.05,rawDt)*(GS.timeScale||1);
  update(dt);renderer.render(scene,camera);
 }
 function resize(){
@@ -2570,6 +2615,7 @@ $('langBtn').onclick=()=>{lang=lang==='en'?'ar':'en';applyLang();};
 $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)audio();};
 $('reviveBtn').onclick=()=>{ /* simulated rewarded ad in trial; label carries Ad */
  GS.revived=true;GS.goose=.62;GS.invuln=2;GS.mode='play';
+ GS.hearts=Math.max(GS.hearts,2);GS.heartLossT=0;GS.endReason='';
  $('endScreen').classList.add('hidden');$('controls').style.display='flex';
  $('langBtn').style.display='none';['topbar','progressWrap','gooseWrap'].forEach(i=>$(i).style.display='');banner('🪿💨',900);sfx.honk();hud();};
 const bind=(id,fn)=>{const el=$(id);
@@ -2597,7 +2643,7 @@ canvas.addEventListener('touchend',e=>{
 reset();applyLang();hud();['topbar','progressWrap','gooseWrap'].forEach(i=>$(i).style.display='none');
 requestAnimationFrame(loop);
 /* test hooks (not shown in UI) */
-window.__game={G:GS,start,toMenu,move,jump,slide,toss,obstacles,pickups,specials,LANES,animals,pickStage,
+window.__game={G:GS,start,toMenu,move,jump,slide,toss,stumble,queueHeartLoss,updateHeartLoss,obstacles,pickups,specials,LANES,animals,pickStage,
  startReverse,setWeather,spawnBoss,buyItem,claimMission,dailyMissions,missionProgress,
  get wallet(){return wallet;},set wallet(v){wallet=v;saveMeta();},
  get owned(){return owned;},get equipped(){return equipped;},
@@ -2606,7 +2652,7 @@ window.__game={G:GS,start,toMenu,move,jump,slide,toss,obstacles,pickups,specials
   if(a){a.x=GS.x;a.z=0;a.state='cross';mountAnimal(a);}return !!a;},
  get stage(){return curStage;},
  state:()=>({mode:GS.mode,distance:Math.floor(GS.distance),carried:GS.carried,saved:GS.saved,
-  score:Math.floor(GS.score),goose:+GS.goose.toFixed(2),stumbles:GS.stumbles,lane:GS.lane,y:+GS.y.toFixed(2),jam:GS.jam,shield:GS.shield,season:GS.season,streak:GS.streak,stage:curStage+1,speed:+GS.speed.toFixed(1),
+  score:Math.floor(GS.score),goose:+GS.goose.toFixed(2),stumbles:GS.stumbles,hearts:GS.hearts,maxHearts:GS.maxHearts,heartLossT:+GS.heartLossT.toFixed(2),endReason:GS.endReason,lane:GS.lane,y:+GS.y.toFixed(2),jam:GS.jam,shield:GS.shield,season:GS.season,streak:GS.streak,stage:curStage+1,speed:+GS.speed.toFixed(1),
   weight:+GS.weight.toFixed(1),kinds:GS.kinds.slice(),ride:+GS.ride.toFixed(1),
   reverse:+GS.reverse.toFixed(1),reverseGot:GS.reverseGot,weather:GS.weather,
   crossing:crossingAnimal?{kind:crossingAnimal.kind,state:crossingAnimal.state,x:+crossingAnimal.x.toFixed(2),z:+crossingAnimal.z.toFixed(2)}:null,mountQueued:GS.mountQueued,
