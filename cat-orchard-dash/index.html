@@ -43,7 +43,19 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
 .card{background:rgba(255,250,238,.96);border:3px solid rgba(23,120,110,.35);border-radius:24px;padding:20px 22px;max-width:min(520px,94vw);box-shadow:0 16px 40px rgba(0,50,40,.35);margin:auto}
 .card h2{margin:0 0 8px;font-size:30px;color:#14665a}
 .card p{margin:6px 0;font-weight:700;color:#33554e;line-height:1.55}
-#howScreen,#endScreen{justify-content:center;background:rgba(10,55,50,.45)}
+#howScreen,#endScreen,#shopScreen,#missionScreen{justify-content:center;background:rgba(10,55,50,.45)}
+.shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52vh;overflow-y:auto;padding:2px}
+.shopItem{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid rgba(23,120,110,.35);
+ background:#fffdf4;border-radius:16px;padding:10px 6px;font-weight:800;font-size:13px;color:#33554e;cursor:pointer}
+.shopItem.eq{border-color:#f4a93c;background:#fff3d6}
+.shopItem b{color:#c94f30}
+.shopIcon{font-size:28px}
+.missionRow{display:flex;align-items:center;gap:10px;background:#fffdf4;border:2px solid rgba(23,120,110,.3);
+ border-radius:16px;padding:10px 12px;margin:8px 0;text-align:start}
+.missionTxt{flex:1;font-weight:800;color:#33554e}
+.missionTxt small{display:block;color:#5b7d76;font-weight:700}
+.claimBtn{padding:8px 18px;font-size:15px}
+.menuRow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .stars{font-size:44px;letter-spacing:6px;color:#f4a93c;text-shadow:0 2px 0 #b97a1e}
 #langBtn{position:fixed;z-index:11;top:calc(env(safe-area-inset-top) + 8px);inset-inline-end:8px;width:auto;padding:0 16px}
 [dir=rtl] .pill small{letter-spacing:0}
@@ -51,7 +63,8 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
  .screen{justify-content:center;padding-bottom:10px}
  h1{font-size:40px}.sub{margin:6px 0 8px;font-size:15px}.btn{padding:11px 34px;font-size:19px}
  #progressWrap{top:calc(env(safe-area-inset-top) + 58px);width:min(420px,52vw)}
- #gooseWrap{top:calc(env(safe-area-inset-top) + 96px)}
+ #gooseWrap{top:calc(env(safe-area-inset-top) + 88px)}
+ #seasonLabel{font-size:11px;margin-top:2px}
  .ctl{width:56px;height:56px;font-size:24px}.ctl.big{width:64px;height:64px}
  .card{padding:14px 18px}.card h2{font-size:24px}
 }
@@ -91,7 +104,10 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
     <button class="stageArrow" id="stageNext" aria-label="Next stage">▶</button></div>
   <div id="stageRule"></div>
   <div><button class="btn" id="playBtn">▶ Play</button></div>
-  <div><button class="btn alt" id="howBtn">How to play</button></div>
+  <div class="menuRow"><button class="btn alt" id="howBtn">How to play</button>
+  <button class="btn alt" id="shopBtn">🛒 Shop</button>
+  <button class="btn alt" id="missionBtn">📋 Daily missions</button></div>
+  <div class="sub" id="walletLabel" style="font-size:15px;margin:6px 0 0"></div>
   <div class="sub" id="bestLabel" style="font-size:14px"></div>
 </div>
 
@@ -101,6 +117,19 @@ h1{margin:0;font-size:clamp(34px,9vw,64px);line-height:.98;font-weight:1000;colo
   Swipe works too. Collect fruit 🍎🍊🫐 and deposit it at the 🧺 gates.<br>
   Stumble and the goose gets closer — three stumbles and she catches you!</p>
   <button class="btn alt" id="howClose">OK</button>
+</div></div>
+
+<div class="screen hidden" id="shopScreen"><div class="card">
+  <h2 id="shopTitle">🛒 Shop</h2>
+  <p id="shopWallet"></p>
+  <div class="shopGrid" id="shopList"></div>
+  <button class="btn alt" id="shopClose">Close</button>
+</div></div>
+
+<div class="screen hidden" id="missionScreen"><div class="card">
+  <h2 id="missionTitle">📋 Daily missions</h2>
+  <div id="missionList"></div>
+  <button class="btn alt" id="missionClose">Close</button>
 </div></div>
 
 <div class="screen hidden" id="endScreen"><div class="card">
@@ -566,6 +595,58 @@ const L={
   final:'🏁 المرحلة الأخيرة!',half:'قطعت النصف!',jamMade:'🫙 برطمان مربّى! +300',shieldOn:'🌸 درع الإزهار!',shieldUsed:'🌸 الدرع أنقذك!',tossed:'🍎 توقفت لتأكل!',noFruit:'🧺 السلة فارغة!',leafBoost:'🍂 اندفاع الورق!',golden:'✨ فاكهة ذهبية +3!',seasonB:['☀️ بستان النهار — حلقات الإزهار درع','🌊 شاطئ البحر — تبديل مسار أسرع','🏜️ الصحراء — حرّ! تمر ذهبي، لا تتوقف','❄️ الثلوج — زلق! انزلاق أطول واندفاع جليد','🌲 غابة النهر — حيوانات تعبر واندفاع ورق','🌇 الغروب الذهبي — الفاكهة الذهبية بثلاث!']}
 };
 let lang='en'; const t=()=>L[lang];
+const L2={
+ en:{shop:'🛒 Shop',missions:'📋 Daily missions',wallet:'Fruit wallet',buy:'Buy',equip:'Equip',equipped:'Equipped ✓',owned:'Owned',notEnough:'Not enough fruit 🍎',close:'Close',claim:'Claim',claimed:'Claimed ✓',ghost:'👻 Ghost best',
+  ride:'🦌 Riding! Smash through!',rideEnd:'🦌 Hop off!',heavy:'⚖️ Basket is heavy — you slow down! Toss heavy fruit!',light:'🪶 Light basket — speedy!',
+  reverse:'🔄 REVERSE CHASE! Catch the fruit she drops!',reverseWin:'🔄 You caught her stash! +500',reverseEnd:'🪿 She escaped… this time',
+  weather:['☀️ Clear skies','🌧️ Rain — slippery lanes, longer slides','💨 Wind gusts push you sideways!','🌫️ Fog — obstacles appear late!','⛈️ Storm — lightning reveals treasure!'],
+  boss:{fox:'🦊 Boss Fox — jump when he dashes!',monkey:'🐒 Boss Monkey — slide under coconuts!',eagle:'🦅 Boss Eagle — slide or switch lane!'},
+  bossWin:'👑 Boss beaten! +400',bossSteal:'💨 Stolen fruit!',bossDodge:'💨 Dodged! +100',windGust:'💨 Gust!',
+  howExtra:'<br>🦌 Jump onto a crossing deer/sheep to RIDE it and smash through!<br>⚖️ Living basket: heavy fruit slows you, light fruit speeds you — toss the heaviest!<br>🔄 Fill the basket (12) and the chase reverses: catch 4 dropped fruit!<br>🌧️ Weather changes the rules: rain, wind, fog, storms with treasure.<br>👑 Bosses at 450 m & 750 m: fox, monkey, eagle.<br>🛒 Spend deposited fruit in the Shop · 📋 daily missions · 👻 race your ghost!'},
+ ar:{shop:'🛒 المتجر',missions:'📋 مهام اليوم',wallet:'محفظة الفاكهة',buy:'اشترِ',equip:'البس',equipped:'لابسه ✓',owned:'عندك',notEnough:'فاكهتك ما تكفي 🍎',close:'إغلاق',claim:'استلم',claimed:'استلمت ✓',ghost:'👻 أفضل شبح',
+  ride:'🦌 تركب! اكسر طريقك!',rideEnd:'🦌 نطّيت عنها!',heavy:'⚖️ السلة ثقيلة — تبطئك! ارمِ الثقيل!',light:'🪶 سلة خفيفة — سرعة!',
+  reverse:'🔄 مطاردة معكوسة! التقط ما تسقطه!',reverseWin:'🔄 مسكت مخزونها! +500',reverseEnd:'🪿 هربت… هالمرة',
+  weather:['☀️ سماء صافية','🌧️ مطر — مسارات زلقة وانزلاق أطول','💨 هبّات ريح تدفعك جانباً!','🌫️ ضباب — العوائق تظهر متأخرة!','⛈️ عاصفة — البرق يكشف كنزاً!'],
+  boss:{fox:'🦊 زعيم الثعلب — اقفز عند اندفاعه!',monkey:'🐒 زعيم القرد — انزلق تحت جوز الهند!',eagle:'🦅 زعيم النسر — انزلق أو غيّر المسار!'},
+  bossWin:'👑 هزمت الزعيم! +400',bossSteal:'💨 سرق فاكهتك!',bossDodge:'💨 تفاديت! +100',windGust:'💨 هبّة!',
+  howExtra:'<br>🦌 اقفز على غزال أو خروف يعبر لتركبه وتكسر طريقك!<br>⚖️ سلة حية: الثقيل يبطئك والخفيف يسرّعك — ارمِ الأثقل!<br>🔄 املأ السلة (12) تنقلب المطاردة: التقط 4 فواكه مسقطة!<br>🌧️ الطقس يغيّر القوانين: مطر وريح وضباب وعواصف بكنوز.<br>👑 زعماء عند 450م و750م: ثعلب وقرد ونسر.<br>🛒 أنفق الفاكهة المودعة في المتجر · 📋 مهام يومية · 👻 سابق شبحك!'}};
+const t2=()=>L2[lang];
+/* persistent meta: wallet / shop / missions */
+let wallet=0,owned={},equipped={};
+try{wallet=+localStorage.getItem('catOrchardWallet')||0;
+ owned=JSON.parse(localStorage.getItem('catOrchardOwned')||'{}');
+ equipped=JSON.parse(localStorage.getItem('catOrchardEquipped')||'{}');}catch(e){}
+const saveMeta=()=>{try{localStorage.setItem('catOrchardWallet',wallet);
+ localStorage.setItem('catOrchardOwned',JSON.stringify(owned));
+ localStorage.setItem('catOrchardEquipped',JSON.stringify(equipped));}catch(e){}};
+const SHOP=[
+ {id:'strawhat',icon:'👒',price:30,type:'hat',en:'Straw hat',ar:'قبعة قش'},
+ {id:'cap',icon:'🧢',price:50,type:'hat',en:'Sport cap',ar:'كاب رياضي'},
+ {id:'crown',icon:'👑',price:90,type:'hat',en:'Golden crown',ar:'تاج ذهبي'},
+ {id:'scarfRed',icon:'🧣',price:25,type:'scarf',color:0xe8483f,en:'Red scarf',ar:'وشاح أحمر'},
+ {id:'scarfGold',icon:'🧣',price:45,type:'scarf',color:0xf4a93c,en:'Gold scarf',ar:'وشاح ذهبي'},
+ {id:'scarfPurple',icon:'🧣',price:65,type:'scarf',color:0x8a5fc0,en:'Purple scarf',ar:'وشاح بنفسجي'},
+ {id:'bigbasket',icon:'🧺',price:120,type:'gear',en:'Big basket (half weight)',ar:'سلة كبيرة (نصف الوزن)'},
+ {id:'magnet',icon:'🧲',price:150,type:'gear',en:'Magnet paw',ar:'كف مغناطيسي'},
+ {id:'shieldcharm',icon:'🛡️',price:100,type:'gear',en:'Shield charm (start shielded)',ar:'تعويذة درع (تبدأ بدرع)'}];
+const MISSION_POOL=[
+ {id:'collect',icon:'🍎',goal:40,reward:30,en:'Collect 40 fruit today',ar:'اجمع 40 فاكهة اليوم'},
+ {id:'jam',icon:'🫙',goal:3,reward:40,en:'Make 3 jam jars today',ar:'اصنع 3 برطمانات مربّى اليوم'},
+ {id:'deposit',icon:'🧺',goal:25,reward:35,en:'Deposit 25 fruit today',ar:'أودع 25 فاكهة اليوم'},
+ {id:'ride',icon:'🦌',goal:2,reward:45,en:'Ride 2 animals today',ar:'اركب حيوانين اليوم'},
+ {id:'boss',icon:'👑',goal:1,reward:60,en:'Beat a boss today',ar:'اهزم زعيماً اليوم'},
+ {id:'reverse',icon:'🔄',goal:1,reward:50,en:'Win a reverse chase today',ar:'اكسب مطاردة معكوسة اليوم'},
+ {id:'distance',icon:'🏁',goal:750,reward:50,en:'Reach 750 m in one run',ar:'صل 750م في جولة واحدة'}];
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+let missionState={date:'',prog:{},claimed:{}};
+try{missionState=JSON.parse(localStorage.getItem('catOrchardMissions')||'{}');}catch(e){}
+if(missionState.date!==todayKey())missionState={date:todayKey(),prog:{},claimed:{}};
+const saveMissions=()=>{try{localStorage.setItem('catOrchardMissions',JSON.stringify(missionState));}catch(e){}};
+const dailyMissions=()=>{let h=0;for(const c of todayKey())h=(h*31+c.charCodeAt(0))>>>0;
+ return [0,1,2].map(i=>MISSION_POOL[(h+i*2)%MISSION_POOL.length]);};
+function missionProgress(id,amt,max){
+ const cur=missionState.prog[id]||0;
+ missionState.prog[id]=max?Math.max(cur,amt):cur+amt;saveMissions();}
 /* 6 stages; route = biome order inside the stage (changes every 150 m):
    0 sunny orchard, 1 sea, 2 desert, 3 snow, 4 forest, 5 golden dusk */
 const STAGES=[
@@ -1111,9 +1192,10 @@ function makeCat(){
    .10,.022,.03,s*.36,-.02-i*.11,-.20,head);st.rotation.y=s*.7;}
  });
  /* teal scarf with knot + tail */
- const scarf=mesh(TOR,M.teal,0,.42,-.14,body);scarf.scale.set(.34,.34,.30);scarf.rotation.x=Math.PI/2-.25;
- const knot=ball(M.teal,.11,.11,.11,.30,.34,-.34,body);
- const scarfTail=cap(M.teal,.085,.34,.40,.10,-.28,body);scarfTail.rotation.z=.5;
+ const scarfMat=new THREE.MeshStandardMaterial({color:0x1a9e8c,roughness:.8});
+ const scarf=mesh(TOR,scarfMat,0,.42,-.14,body);scarf.scale.set(.34,.34,.30);scarf.rotation.x=Math.PI/2-.25;
+ const knot=ball(scarfMat,.11,.11,.11,.30,.34,-.34,body);
+ const scarfTail=cap(scarfMat,.085,.34,.40,.10,-.28,body);scarfTail.rotation.z=.5;
  /* arms holding basket in front */
  const arms=[];
  [-1,1].forEach(s=>{
@@ -1154,7 +1236,26 @@ function makeCat(){
   const m=cap(i===5?catCream:(i%2?catMat:new THREE.MeshStandardMaterial({color:0xd97f26,roughness:.95})),
    .105-i*.008,.20,0,0,.13,seg);m.rotation.x=Math.PI/2;
   tailSegs.push(seg);parent=seg;px=0;py=.05;pz=.26;}
- return {root,body,head,arms,legs,tailSegs,basket,pileFruit,scarfTail};
+ /* shop hats (toggled by applyOutfit) */
+ const hats={};
+ {const g=new THREE.Group();g.position.set(0,.30,-.02);g.rotation.x=-.12;head.add(g);
+  const brim=mesh(CYL,new THREE.MeshStandardMaterial({color:0xe8c96a,roughness:.9}),0,0,0,g);brim.scale.set(.52,.035,.52);
+  const dome=ball(new THREE.MeshStandardMaterial({color:0xf0d47e,roughness:.9}),.34,.24,.34,0,.08,0,g);
+  const band=mesh(TOR,new THREE.MeshStandardMaterial({color:0xff7a59,roughness:.8}),0,.03,0,g);band.scale.set(.35,.35,.35);band.rotation.x=Math.PI/2;
+  g.visible=false;hats.strawhat=g;}
+ {const g=new THREE.Group();g.position.set(0,.28,-.02);g.rotation.x=-.10;head.add(g);
+  const dome=ball(new THREE.MeshStandardMaterial({color:0x2e7fd9,roughness:.7}),.40,.26,.40,0,.02,.02,g);
+  const peak=ball(new THREE.MeshStandardMaterial({color:0x1f5fa8,roughness:.7}),.30,.05,.30,0,-.02,-.48,g);
+  ball(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6}),.09,.09,.09,0,.28,.02,g);
+  g.visible=false;hats.cap=g;}
+ {const g=new THREE.Group();g.position.set(0,.34,-.02);g.rotation.x=-.08;head.add(g);
+  const band=mesh(new THREE.CylinderGeometry(.34,.36,.24,18,1,true),M.gold,0,.10,0,g);
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
+   const spike=mesh(CONE,M.gold,Math.cos(a)*.33,.34,Math.sin(a)*.33,g);spike.scale.set(.09,.26,.09);
+   ball(new THREE.MeshPhysicalMaterial({color:[0xe8322a,0x2e7fd9,0x37c978][i%3],roughness:.15,clearcoat:1}),
+    .055,.055,.055,Math.cos(a)*.35,.10,Math.sin(a)*.35,g);}
+  g.visible=false;hats.crown=g;}
+ return {root,body,head,arms,legs,tailSegs,basket,pileFruit,scarfTail,scarfMat,hats};
 }
 const cat=makeCat();scene.add(cat.root);
 const menuTrees=new THREE.Group();scene.add(menuTrees);
@@ -1204,6 +1305,82 @@ function makeGoose(){
  return {root,body,head,neck,wings,legs};
 }
 const goose=makeGoose();scene.add(goose.root);
+/* ghost of your best run on this stage */
+const ghostCat=makeCat();ghostCat.root.visible=false;scene.add(ghostCat.root);
+ghostCat.root.traverse(o=>{if(o.isMesh){o.material=o.material.clone();
+ o.material.transparent=true;o.material.opacity=.32;o.material.depthWrite=false;o.castShadow=false;}});
+let ghostData=null;
+const loadGhost=()=>{try{ghostData=JSON.parse(localStorage.getItem('catOrchardGhost'+curStage)||'null');}catch(e){ghostData=null;}};
+loadGhost();
+function applyOutfit(){
+ Object.entries(cat.hats).forEach(([id,g])=>g.visible=equipped.hat===id);
+ const sc=SHOP.find(i=>i.id===equipped.scarf);
+ cat.scarfMat.color.set(sc?sc.color:0x1a9e8c);
+ cat.basket.scale.setScalar(owned.bigbasket?1.28:1);
+}
+/* weather rain */
+const RAIN_N=650,rainPos=new Float32Array(RAIN_N*3);
+for(let i=0;i<RAIN_N;i++){rainPos[i*3]=rand(-16,16);rainPos[i*3+1]=rand(0,16);rainPos[i*3+2]=rand(-46,10);}
+const rainGeo=new THREE.BufferGeometry();
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfe3ff,size:.13,transparent:true,opacity:.75,depthWrite:false}));
+rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+/* boss visuals: monkey + eagle (fox boss reuses makeAnimal below) */
+function makeMonkey(){
+ const root=new THREE.Group();
+ const log=mesh(CYL,M.wood,0,-.55,0,root);log.scale.set(.16,3.4,.16);log.rotation.z=Math.PI/2;
+ for(let i=0;i<5;i++)ball(M.leaf,rand(.35,.55),rand(.25,.4),rand(.35,.5),-1.5+i*.75,-.28,rand(-.2,.2),root);
+ const fur=new THREE.MeshStandardMaterial({color:0x8a5a34,roughness:.95});
+ const pale=new THREE.MeshStandardMaterial({color:0xe8c49a,roughness:.9});
+ ball(fur,.42,.48,.40,0,.15,0,root);ball(pale,.30,.36,.16,0,.05,-.32,root);
+ const head=new THREE.Group();head.position.set(0,.82,-.05);root.add(head);
+ ball(fur,.34,.32,.32,0,0,0,head);ball(pale,.26,.22,.14,0,-.06,-.24,head);
+ [-1,1].forEach(s=>{ball(fur,.13,.13,.06,s*.36,.08,0,head);ball(pinkMat,.08,.08,.03,s*.38,.08,-.04,head);
+  ball(M.eye,.05,.06,.03,s*.13,.06,-.30,head);ball(M.eyeHi,.018,.018,.01,s*.12,.09,-.33,head).castShadow=false;});
+ ball(pinkMat,.06,.04,.04,0,-.10,-.38,head);
+ const arms=[];
+ [-1,1].forEach(s=>{const sh=new THREE.Group();sh.position.set(s*.40,.42,0);root.add(sh);
+  cap(fur,.11,.42,0,-.28,0,sh);ball(pale,.12,.10,.14,0,-.62,-.05,sh);arms.push({sh,s});});
+ [-1,1].forEach(s=>{const hip=new THREE.Group();hip.position.set(s*.24,-.28,.05);root.add(hip);
+  cap(fur,.13,.34,0,-.20,0,hip);ball(pale,.12,.08,.20,0,-.44,-.08,hip);});
+ const tailSegs=[];let par=root,px=0,py=-.1,pz=.4;
+ for(let i=0;i<5;i++){const seg=new THREE.Group();seg.position.set(px,py,pz);par.add(seg);
+  const m=cap(fur,.07-i*.008,.2,0,.1,.1,seg);m.rotation.x=.8;tailSegs.push(seg);par=seg;px=0;py=.18;pz=.14;}
+ root.visible=false;scene.add(root);
+ return {root,head,arms,tailSegs};
+}
+function makeEagle(){
+ const root=new THREE.Group();
+ const brown=new THREE.MeshStandardMaterial({color:0x6b4423,roughness:.92});
+ const dark=new THREE.MeshStandardMaterial({color:0x4a2e16,roughness:.92});
+ ball(brown,.44,.40,.66,0,0,0,root);ball(M.white,.30,.28,.34,0,.22,-.42,root);
+ const head=new THREE.Group();head.position.set(0,.34,-.58);root.add(head);
+ ball(M.white,.26,.24,.28,0,0,0,head);
+ const beak=mesh(CONE,new THREE.MeshStandardMaterial({color:0xf4a93c,roughness:.45}),0,-.06,-.34,head);
+ beak.scale.set(.13,.36,.10);beak.rotation.x=-Math.PI/2+.35;
+ [-1,1].forEach(s=>{ball(M.eye,.05,.055,.03,s*.17,.06,-.18,head);
+  const brow=ball(dark,.10,.03,.04,s*.17,.15,-.19,head);brow.rotation.z=-s*.6;});
+ const wings=[];
+ [-1,1].forEach(s=>{const w=new THREE.Group();w.position.set(s*.40,.22,-.05);root.add(w);
+  for(let i=0;i<5;i++){const f=ball(i%2?dark:brown,.55-i*.05,.07,.30-i*.03,s*(.42+i*.30),-i*.05,.02+i*.10,w);
+   f.rotation.z=s*(.12+i*.10);f.rotation.y=-s*i*.10;}
+  wings.push({w,s});});
+ const tail=ball(M.white,.34,.06,.42,0,.05,.72,root);tail.rotation.x=.25;
+ [-1,1].forEach(s=>{const leg=mesh(CYL,new THREE.MeshStandardMaterial({color:0xf4a93c,roughness:.6}),s*.18,-.42,-.1,root);
+  leg.scale.set(.05,.3,.05);
+  for(let i=-1;i<=1;i++){const tal=mesh(CONE,M.eye,s*.18+i*.07,-.60,-.16,root);
+   tal.scale.set(.035,.16,.035);tal.rotation.x=Math.PI;}});
+ root.visible=false;scene.add(root);
+ return {root,head,wings};
+}
+const monkeyBoss=makeMonkey(),eagleBoss=makeEagle();eagleBoss.root.scale.setScalar(1.35);
+const shadowRing=mesh(TOR,new THREE.MeshBasicMaterial({color:0xe8322a,transparent:true,opacity:.85}),0,.06,0,scene);
+shadowRing.scale.set(1,1,1);shadowRing.rotation.x=Math.PI/2;shadowRing.visible=false;shadowRing.castShadow=false;
+const coconuts=[];
+for(let i=0;i<6;i++){const g=new THREE.Group();
+ ball(new THREE.MeshStandardMaterial({color:0x6b4423,roughness:.95}),.30,.32,.30,0,0,0,g);
+ for(let j=0;j<3;j++)ball(M.eye,.045,.045,.03,(j-1)*.10,.16,-.24,g);
+ g.visible=false;scene.add(g);coconuts.push({g,active:false,lane:1,z:0});}
 
 /* ---------- forest animals: detailed, walking & grazing ----------
    Same craft as the cat: procedural fur, layered eyes, inner ears,
@@ -1359,6 +1536,7 @@ ANIMAL_PLAN.forEach(([kind,side,z,near],i)=>{
  a.state=i%3===1?'walk':'graze';a.timer=rand(2.5,7);
  a.root.position.set(a.x,0,a.z);a.root.rotation.y=a.heading;
  scene.add(a.root);animals.push(a);});
+const foxBoss=makeAnimal('fox');foxBoss.root.scale.setScalar(1.75);foxBoss.root.visible=false;scene.add(foxBoss.root);
 let crossingAnimal=null,nextCrossAt=90;
 function pickAnimalState(a){
  const r=Math.random();
@@ -1372,7 +1550,8 @@ function pickAnimalState(a){
 function updateAnimals(move,dt){
  /* fair crossing obstacles: one at a time, warned, never near a spawned row */
  if(typeof GS!=='undefined'&&GS.mode==='play'&&!crossingAnimal&&GS.distance>nextCrossAt&&GS.boost<=0&&GS.goose>.28){
-  const cand=animals.find(a=>a.near&&a.z<-36&&a.z>-47&&a.state!=='cross');
+  const cand=animals.find(a=>a.near&&a.z<-36&&a.z>-47&&a.state!=='cross'&&(a.kind==='deer'||a.kind==='sheep'))
+   ||animals.find(a=>a.near&&a.z<-36&&a.z>-47&&a.state!=='cross');
   if(cand){
    const rowNear=obstacles.some(o=>o.active&&Math.abs(o.z-cand.z)<10);
    if(rowNear)nextCrossAt=GS.distance+14;
@@ -1381,6 +1560,17 @@ function updateAnimals(move,dt){
     cand.speed=({deer:2.15,sheep:1.65,fox:2.55,rabbit:2.95}[cand.kind])*(1+GS.distance/STAGE*.22);
     banner(t().animalCross,1250);sfx.warn();}}}
  for(const a of animals){
+  if(a.state==='ride'){
+   a.phase+=dt*9.5;a.heading=lerp(a.heading,0,dt*6);
+   a.x=lerp(a.x,GS.x,Math.min(1,dt*9));a.z=lerp(a.z,.30,Math.min(1,dt*9));
+   a.root.position.set(a.x,Math.abs(Math.sin(a.phase))*.09,a.z);
+   a.root.rotation.y=a.heading;
+   a.body.position.y=a.cfg.bodyY+Math.abs(Math.sin(a.phase))*.05;
+   a.neck.rotation.x=lerp(a.neck.rotation.x,-.12,dt*5);
+   a.legs.forEach(L=>{L.hip.rotation.x=Math.sin(a.phase+L.phase)*.95;
+    L.knee.rotation.x=Math.max(0,-Math.cos(a.phase+L.phase))*1.1+.06;});
+   a.tail.rotation.y=Math.sin(envTime*7+a.phase)*.35;a.warn.visible=false;
+   continue;}
   a.timer-=dt;
   if(a.timer<=0){
    if(a.state==='warn'){a.state='cross';a.timer=14;}
@@ -1446,7 +1636,9 @@ function updateAnimals(move,dt){
      Math.abs(a.z)<.72+move*.55&&Math.abs(a.x-GS.x)<(a.kind==='deer'?1.0:a.kind==='sheep'?.9:.78)){
    const cleared=a.kind==='deer'?GS.sliding>0:
     GS.y>(a.kind==='rabbit'?.55:a.kind==='fox'?.70:.95);
-   if(!cleared){a.hit=true;a.speed*=1.75;stumble(a);}}
+   if((a.kind==='deer'||a.kind==='sheep')&&GS.y>.82&&GS.vy<3&&GS.ride<=0&&GS.reverse<=0){
+    mountAnimal(a);}
+   else if(!cleared){a.hit=true;a.speed*=1.75;stumble(a);}}
  }}
 
 /* ---------- obstacles & collectibles ---------- */
@@ -1588,21 +1780,174 @@ const STAGE=900,DEPOSITS=[300,600];
 const GS={mode:'menu',lane:1,x:0,y:0,vy:0,sliding:0,slideT:0,distance:0,speed:0,
  carried:0,saved:0,score:0,goose:.68,stumbles:0,invuln:0,runPhase:0,time:0,
  nextSpawn:26,deposited:[false,false],revived:false,bannerFlags:{},gooseX:1.1,shake:0,menuAngle:0,
- jam:0,shield:false,streakKind:'',streak:0,season:0,tossCd:0,boost:0};
+ jam:0,shield:false,streakKind:'',streak:0,season:0,tossCd:0,boost:0,
+ kinds:[],weight:0,heavyWarned:false,ride:0,rideAnimal:null,
+ reverse:0,reverseGot:0,reverseDrop:0,nextReverseAt:0,
+ weather:0,weatherSeg:-1,windT:0,windOff:0,windDir:1,flashT:0,treasureDone:false,
+ boss:null,bossSpawned:[false,false],ghostRec:[],runFruit:0};
 let best=0;try{best=+localStorage.getItem('catOrchardBest')||0;}catch(e){}
+/* living basket: fruit has weight; heavy slows, light speeds */
+const FRUIT_W={berry:.5,pear:.8,peach:.9,apple:1,apple2:1,orange:1.5,golden:.2};
+function syncBasket(){GS.carried=GS.kinds.length;
+ GS.weight=GS.kinds.reduce((a,k)=>a+(FRUIT_W[k]||1),0);
+ if(GS.weight>13&&!GS.heavyWarned&&GS.mode==='play'){GS.heavyWarned=true;banner(t2().heavy,1700);}}
+const basketMul=()=>clamp(1.07-GS.weight*(owned.bigbasket?.004:.008),.80,1.07);
+function stealFruit(n){const lost=Math.min(n,GS.kinds.length);
+ GS.kinds.splice(GS.kinds.length-lost,lost);syncBasket();return lost;}
+/* ride a crossing deer/sheep */
+function mountAnimal(a){
+ GS.ride=4.5;GS.rideAnimal=a;a.state='ride';a.hit=true;a.warn.visible=false;
+ if(crossingAnimal===a){crossingAnimal=null;nextCrossAt=GS.distance+rand(85,135);}
+ GS.invuln=Math.max(GS.invuln,4.6);GS.sliding=0;
+ missionProgress('ride',1);sfx.deposit();banner(t2().ride,1500);
+ burst(GS.x,1.6,-.5,[0xffd166,0xffffff,0x37c978],36,2.4,4);hud();}
+function dismount(hop){
+ const a=GS.rideAnimal;GS.ride=0;GS.rideAnimal=null;
+ if(a){a.state='walk';a.timer=rand(3,6);a.targetHeading=a.side*Math.PI/2;a.speed=2.8;}
+ if(hop){GS.vy=7.6;banner(t2().rideEnd,900);}}
+/* reverse chase: full basket flips the hunt */
+function startReverse(){
+ GS.reverse=9;GS.reverseGot=0;GS.reverseDrop=.4;GS.nextReverseAt=GS.distance+260;
+ sfx.honk();banner(t2().reverse,2100);
+ burst(GS.x,2,-2,[0xffd166,0xff7a59,0xffffff],50,3,5);hud();}
+function endReverse(won){
+ GS.reverse=0;
+ if(won){GS.score+=500;GS.goose=.96;missionProgress('reverse',1);
+  banner(t2().reverseWin,1800);sfx.deposit();
+  burst(GS.gooseX,1.6,-7,[0xffd166,0x37c978,0xffffff],60,3,5);}
+ else{GS.goose=Math.max(GS.goose,.55);banner(t2().reverseEnd,1300);}
+ hud();}
+/* weather that changes the rules */
+const WEATHER_FOG=[[70,300],[42,175],[58,250],[15,68],[38,155]];
+function setWeather(idx,announce){
+ GS.weather=idx;rain.visible=idx===1||idx===4;GS.treasureDone=false;
+ if(announce&&GS.mode==='play')banner(t2().weather[idx],2000);}
+function updateWeather(dt){
+ const seg=Math.floor(GS.distance/180);
+ if(seg!==GS.weatherSeg){GS.weatherSeg=seg;
+  setWeather(seg===0?0:(seg+curStage)%5,true);}
+ const f=WEATHER_FOG[GS.weather];
+ scene.fog.near=lerp(scene.fog.near,f[0],dt*1.5);
+ scene.fog.far=lerp(scene.fog.far,f[1],dt*1.5);
+ if(rain.visible){const pos=rainGeo.attributes.position.array;
+  for(let i=0;i<RAIN_N;i++){pos[i*3+1]-=dt*17;pos[i*3]+=GS.weather===4?dt*4:dt*1.5;
+   if(pos[i*3+1]<0){pos[i*3+1]=16;pos[i*3]=GS.x+rand(-16,16);pos[i*3+2]=rand(-46,10);}}
+  rainGeo.attributes.position.needsUpdate=true;}
+ if(GS.weather===2){GS.windT-=dt;
+  if(GS.windT<=-3.6){GS.windT=1.25;GS.windDir=Math.random()<.5?-1:1;
+   banner(t2().windGust+(GS.windDir>0?' ▶':' ◀'),900);sfx.slide();}
+  if(GS.windT>0)GS.windOff=clamp(GS.windOff+GS.windDir*dt*.85,-.62,.62);}
+ else GS.windOff=lerp(GS.windOff,0,dt*2.2);
+ if(GS.weather===2&&GS.windT<=0)GS.windOff=lerp(GS.windOff,0,dt*1.4);
+ if(GS.weather===4){GS.flashT-=dt;
+  if(GS.flashT<=-rand(3.2,5.5)){GS.flashT=.16;tone(70,38,.7,'sawtooth',.16);
+   if(!GS.treasureDone){GS.treasureDone=true;
+    for(let l=0;l<3;l++){const sp=specials.find(o=>!o.active&&o.type==='golden');
+     if(sp){sp.active=true;sp.lane=l;sp.z=-34-l*5;sp.g.visible=true;
+      sp.g.position.set(LANES[l],0,sp.z);}}}}}
+ hemi.intensity+=GS.flashT>0?.9:0;
+ if(GS.flashT>0)GS.flashT-=dt;
+}
+/* bosses: fox thief / monkey coconuts / eagle swoop */
+const BOSS_TYPES=['fox','monkey','eagle'];
+function spawnBoss(type){
+ const g=type==='fox'?foxBoss.root:type==='monkey'?monkeyBoss.root:eagleBoss.root;
+ g.visible=true;
+ GS.boss={type,g,timer:14,atk:2.6,phase:'stalk',phaseT:0,targetLane:1,dodges:0};
+ banner(t2().boss[type],2200);sfx.honk();hud();}
+function endBoss(beaten){
+ if(!GS.boss)return;GS.boss.g.visible=false;shadowRing.visible=false;
+ coconuts.forEach(c=>{c.active=false;c.g.visible=false;});
+ if(beaten){GS.score+=400;GS.goose=clamp(GS.goose+.22,0,1);
+  missionProgress('boss',1);banner(t2().bossWin,1900);sfx.deposit();
+  burst(GS.x,2.4,-4,[0xffd166,0xff7a59,0x37c978,0xffffff],70,3.2,6);}
+ GS.boss=null;hud();}
+function bossSteal(n){
+ const lost=stealFruit(n);GS.shake=.4;sfx.stumble();
+ banner(t2().bossSteal+' -'+lost+' 🍎',1400);
+ burst(GS.x,1.6,-.6,[0xff7a59,0xffd166],30,2.2,4);hud();}
+function bossDodged(){GS.boss.dodges++;GS.score+=100;banner(t2().bossDodge,1000);sfx.collect();hud();}
+function updateBoss(dt){
+ /* spawn at 450 m and 750 m, type rotates by stage */
+ [440,740].forEach((d,i)=>{
+  if(!GS.boss&&!GS.bossSpawned[i]&&GS.distance>=d&&GS.reverse<=0){
+   GS.bossSpawned[i]=true;spawnBoss(BOSS_TYPES[(curStage+i)%3]);}});
+ const B=GS.boss;if(!B)return;
+ B.timer-=dt;if(B.timer<=0){endBoss(true);return;}
+ const tm=GS.time;
+ if(B.type==='fox'){
+  foxBoss.phase+=dt*7;
+  foxBoss.legs.forEach(L=>{L.hip.rotation.x=Math.sin(foxBoss.phase+L.phase)*.8;
+   L.knee.rotation.x=Math.max(0,-Math.cos(foxBoss.phase+L.phase))*.9+.06;});
+  foxBoss.body.position.y=foxBoss.cfg.bodyY+Math.abs(Math.sin(foxBoss.phase))*.07;
+  foxBoss.tail.rotation.y=Math.sin(tm*6)*.3;
+  if(B.phase==='stalk'){B.g.position.set(Math.sin(tm*1.15)*2.5,0,-8.5);
+   B.g.rotation.y=Math.cos(tm*1.15)*.5;
+   B.atk-=dt;if(B.atk<=0){B.phase='dash';B.phaseT=.95;B.targetLane=GS.lane;
+    banner('🦊💨',800);sfx.warn();}}
+  else{B.phaseT-=dt;const u=1-B.phaseT/.95;
+   B.g.position.set(lerp(B.g.position.x,LANES[B.targetLane],dt*7),0,lerp(-8.5,-1.1,u*u));
+   B.g.rotation.y=0;
+   if(B.phaseT<=0){if(GS.lane===B.targetLane&&GS.y<.8&&GS.ride<=0)bossSteal(3);else bossDodged();
+    B.phase='stalk';B.atk=rand(2.2,3.0);}}
+ }else if(B.type==='monkey'){
+  monkeyBoss.root.scale.setScalar(1.35);monkeyBoss.root.position.set(Math.sin(tm*.8)*2.2,2.5+Math.sin(tm*2.2)*.14,-8.8);
+  monkeyBoss.arms.forEach((A,i)=>{A.sh.rotation.x=-2.4+Math.sin(tm*5+i*Math.PI)*.8;});
+  monkeyBoss.tailSegs.forEach((sg,i)=>{sg.rotation.y=Math.sin(tm*4-i*.7)*.3;});
+  monkeyBoss.head.rotation.y=Math.sin(tm*1.7)*.4;
+  B.atk-=dt;
+  if(B.atk<=0){B.atk=rand(1.7,2.3);
+   const c=coconuts.find(c=>!c.active);
+   if(c){c.active=true;c.lane=GS.lane;c.z=-10;c.g.visible=true;
+    c.g.position.set(monkeyBoss.root.position.x,2.6,-10);sfx.slide();}}
+ }else{ /* eagle */
+  const circling=B.phase==='stalk';
+  if(circling){eagleBoss.root.position.set(Math.sin(tm*1.5)*3.1,3.6+Math.sin(tm*2.6)*.35,-9);
+   eagleBoss.root.rotation.y=Math.cos(tm*1.5)*.55;
+   B.atk-=dt;
+   if(B.atk<=0){B.phase='warn';B.phaseT=.95;B.targetLane=GS.lane;
+    shadowRing.visible=true;shadowRing.position.set(LANES[B.targetLane],.06,-1.2);
+    banner('🦅⬇',800);sfx.warn();}}
+  else if(B.phase==='warn'){B.phaseT-=dt;
+   const pu=1+Math.sin(tm*16)*.14;shadowRing.scale.set(pu,pu,1);
+   eagleBoss.root.position.y=lerp(eagleBoss.root.position.y,2.6,dt*4);
+   eagleBoss.root.position.x=lerp(eagleBoss.root.position.x,LANES[B.targetLane],dt*5);
+   if(B.phaseT<=0){B.phase='swoop';B.phaseT=.42;}}
+  else{B.phaseT-=dt;
+   eagleBoss.root.position.set(LANES[B.targetLane],
+    lerp(2.6,1.15,1-B.phaseT/.42),lerp(-9,-1.2,1-B.phaseT/.42));
+   if(B.phaseT<=0){shadowRing.visible=false;
+    if(GS.lane===B.targetLane&&GS.sliding<=0&&GS.ride<=0)bossSteal(3);else bossDodged();
+    B.phase='stalk';B.atk=rand(2.4,3.2);}}
+  eagleBoss.wings.forEach(W=>{W.w.rotation.z=W.s*(.15+Math.sin(tm*9)*.55);});
+ }
+ /* coconuts fly at the cat's lane: slide or switch lane */
+ for(const c of coconuts){if(!c.active)continue;
+  c.z+=GS.speed*dt*.92;c.g.position.z=c.z;
+  c.g.position.x=lerp(c.g.position.x,LANES[c.lane],dt*5);
+  c.g.position.y=lerp(c.g.position.y,1.25,dt*2.2);c.g.rotation.x+=dt*8;
+  if(c.z>=-.4){c.active=false;c.g.visible=false;
+   if(GS.lane===c.lane&&GS.sliding<=0&&GS.ride<=0)bossSteal(2);else bossDodged();}
+  if(c.z>12){c.active=false;c.g.visible=false;}}
+}
 
 function banner(txt,ms){const b=$('banner');b.textContent=txt;b.classList.add('show');
  clearTimeout(banner._h);banner._h=setTimeout(()=>b.classList.remove('show'),ms||1500);}
-function hud(){
+function hud(){syncBasket();
  $('fruitN').textContent=GS.carried;$('savedN').textContent=GS.saved;
  $('scoreN').textContent=Math.floor(GS.score);
  $('progressFill').style.width=clamp(GS.distance/STAGE*100,0,100)+'%';
  $('distLabel').textContent=Math.floor(GS.distance)+' m / '+STAGE+' m';
  $('gooseFill').style.width=clamp(GS.goose*100,0,100)+'%';
  $('jamN').textContent=GS.jam;
- $('seasonLabel').textContent=t().stage+' '+(curStage+1)+' · '+t().seasons[GS.season]+(GS.shield?' · 🌸🛡️':'')+(GS.streak===2?' · 🍓🍓':'');
+ $('seasonLabel').textContent=t().stage+' '+(curStage+1)+' · '+t().seasons[GS.season]
+  +' · '+['☀️','🌧️','💨','🌫️','⛈️'][GS.weather]+' · ⚖️'+GS.weight.toFixed(1)
+  +(GS.shield?' · 🌸🛡️':'')+(GS.streak===2?' · 🍓🍓':'')
+  +(GS.ride>0?' · 🦌'+Math.ceil(GS.ride):'')+(GS.reverse>0?' · 🔄'+GS.reverseGot+'/4':'')
+  +(GS.boss?' · 👑'+Math.ceil(GS.boss.timer):'');
  shieldBubble.visible=GS.shield&&GS.mode==='play';
  cat.pileFruit.forEach((f,i)=>f.visible=GS.carried>i);
+ cat.basket.rotation.z=Math.sin(GS.runPhase)*.10+clamp(GS.weight*.012,0,.22);
 }
 function applyLang(){
  const L1=t();document.documentElement.lang=lang;document.documentElement.dir=L1.dir;
@@ -1611,20 +1956,30 @@ function applyLang(){
  $('gooseLabel').textContent=L1.goose;$('title').innerHTML=L1.title;
  $('subtitle').textContent=L1.sub;$('playBtn').textContent=L1.play;
  $('howBtn').textContent=L1.how;$('howTitle').textContent=L1.howT;
- $('howBody').innerHTML=L1.howB;$('howClose').textContent=L1.ok;
+ $('howBody').innerHTML=L1.howB+t2().howExtra;$('howClose').textContent=L1.ok;
  $('againBtn').textContent=L1.again;$('endMenuBtn').textContent=L1.menu;
  $('reviveBtn').textContent=L1.revive;
  $('bestLabel').textContent=best?L1.best(best):'';
  $('stageLabel').textContent=L1.stage+' '+(curStage+1)+'/6 · '+L1.stageNames[curStage];
  $('stageRule').textContent=L1.stageRules[curStage]+' · 🏁900m';
  $('nextBtn').textContent=L1.next;
+ $('shopBtn').textContent=t2().shop;$('missionBtn').textContent=t2().missions;
+ $('walletLabel').textContent='🍎 '+t2().wallet+': '+wallet+(ghostData?' · '+t2().ghost+': '+ghostData.score:'');
+ renderShop();renderMissions();
 }
 function reset(){
  seed=1234567;
  GS.lane=1;GS.x=0;GS.y=0;GS.vy=0;GS.sliding=0;GS.distance=0;GS.speed=stageDef().speed;
  GS.carried=0;GS.saved=0;GS.score=0;GS.goose=.68;GS.stumbles=0;GS.invuln=0;
  GS.nextSpawn=2;GS.deposited=[false,false];GS.revived=false;GS.bannerFlags={};GS.shake=0;
- GS.jam=0;GS.shield=curStage===3;GS.streakKind='';GS.streak=0;GS.season=stageDef().route[0];curSeason=-1;updateSeason(0);GS.tossCd=0;GS.boost=0;tossAnim.t=1;tossFruit.visible=false;
+ GS.jam=0;GS.shield=curStage===3||!!owned.shieldcharm;GS.streakKind='';GS.streak=0;GS.season=stageDef().route[0];curSeason=-1;updateSeason(0);GS.tossCd=0;GS.boost=0;tossAnim.t=1;tossFruit.visible=false;
+ GS.kinds=[];GS.weight=0;GS.heavyWarned=false;GS.ride=0;GS.rideAnimal=null;
+ GS.reverse=0;GS.reverseGot=0;GS.nextReverseAt=0;GS.weatherSeg=-1;setWeather(0,false);
+ GS.windT=0;GS.windOff=0;GS.flashT=0;scene.fog.near=70;scene.fog.far=300;
+ if(GS.boss){GS.boss.g.visible=false;GS.boss=null;}
+ GS.bossSpawned=[false,false];shadowRing.visible=false;
+ coconuts.forEach(c=>{c.active=false;c.g.visible=false;});
+ GS.ghostRec=[];GS.runFruit=0;loadGhost();applyOutfit();
  obstacles.forEach(o=>{o.active=false;o.g.visible=false;});
  specials.forEach(o=>{o.active=false;o.g.visible=false;});
  pickups.forEach(p=>{p.active=false;p.g.visible=false;});
@@ -1641,7 +1996,7 @@ function start(){
  sfx.honk();banner(t().stage+' '+(curStage+1)+' · '+t().stageNames[curStage],1900);
 }
 function toMenu(){
- GS.mode='menu';reset();
+ GS.mode='menu';ghostCat.root.visible=false;reset();
  $('menuScreen').classList.remove('hidden');$('endScreen').classList.add('hidden');
  $('controls').style.display='none';$('langBtn').style.display='';
  ['topbar','progressWrap','gooseWrap'].forEach(i=>$(i).style.display='none');
@@ -1649,10 +2004,18 @@ function toMenu(){
 }
 function end(win){
  GS.mode='end';
- if(win){GS.saved+=GS.carried;GS.score+=GS.carried*50+500;GS.carried=0;sfx.win();
+ missionProgress('distance',Math.floor(GS.distance),true);
+ if(win){wallet+=GS.carried;saveMeta();GS.saved+=GS.carried;GS.score+=GS.carried*50+500;
+  GS.kinds=[];syncBasket();sfx.win();
   burst(GS.x,2.4,-2,[0xffd166,0xff7a59,0x37c978,0x4ab8ff],90,3.4,6);}
  else sfx.lose();
  if(GS.score>best){best=Math.floor(GS.score);try{localStorage.setItem('catOrchardBest',best);}catch(e){}}
+ if(!ghostData||GS.score>ghostData.score){
+  try{localStorage.setItem('catOrchardGhost'+curStage,
+   JSON.stringify({score:Math.floor(GS.score),rec:GS.ghostRec}));}catch(e){}
+  loadGhost();}
+ if(GS.boss){GS.boss.g.visible=false;GS.boss=null;shadowRing.visible=false;}
+ GS.ride=0;GS.rideAnimal=null;GS.reverse=0;ghostCat.root.visible=false;
  if(win&&curStage<5&&unlocked<curStage+1){unlocked=curStage+1;
   try{localStorage.setItem('catOrchardUnlocked',unlocked);}catch(e){}}
  const goal=stageDef().goal;
@@ -1673,18 +2036,19 @@ function end(win){
 function move(dir){if(GS.mode!=='play')return;
  const nl=clamp(GS.lane+dir,0,2);if(nl!==GS.lane){GS.lane=nl;sfx.lane();}}
 function jump(){if(GS.mode!=='play')return;
+ if(GS.ride>0){dismount(false);GS.vy=8.6;GS.sliding=0;sfx.jump();return;}
  if(GS.y<=.01){GS.vy=8.6;GS.sliding=0;sfx.jump();
   burst(GS.x,.15,.4,[0xfff2d0,0xd9c9a0],10,1.2,1.6);}}
 function slide(){if(GS.mode!=='play')return;
  if(GS.y>.25)GS.vy=Math.min(GS.vy,-13);
- GS.sliding=1;GS.slideT=GS.season===3?1.05:.72;sfx.slide();}
+ GS.sliding=1;GS.slideT=(GS.season===3?1.05:.72)*(GS.weather===1?1.35:1);sfx.slide();}
 function stumble(o){
  if(GS.invuln>0)return;
  if(GS.shield){GS.shield=false;GS.invuln=1.6;GS.shake=.25;sfx.deposit();
   burst(GS.x,1.4,-.5,[0xffc7d9,0xffffff,0xff9fc0],36,2.2,3.6);
   banner(t().shieldUsed,1300);hud();return;}
  GS.invuln=1.3;GS.stumbles++;GS.shake=.55;GS.streak=0;GS.streakKind='';
- const lost=Math.min(3,GS.carried);GS.carried-=lost;
+ stealFruit(3);
  GS.goose-=.30;GS.speed=Math.max(8,GS.speed*.62);sfx.stumble();sfx.honk();
  burst(GS.x,1.2,-.6,[0xff7a59,0xffd166,0xe8322a],34,2.4,4);
  banner(GS.goose<.34?t().gooseNear:t().stumble,1200);
@@ -1695,7 +2059,9 @@ function stumble(o){
 function toss(){
  if(GS.mode!=='play'||GS.tossCd>0)return;
  if(GS.carried<=0){banner(t().noFruit,900);return;}
- GS.carried--;GS.tossCd=1.1;GS.goose=clamp(GS.goose+(curStage===2?.32:.20),0,1);
+ {let hi=0;GS.kinds.forEach((k,i)=>{if((FRUIT_W[k]||1)>(FRUIT_W[GS.kinds[hi]]||1))hi=i;});
+  GS.kinds.splice(hi,1);syncBasket();}
+ GS.tossCd=1.1;GS.goose=clamp(GS.goose+(curStage===2?.32:.20),0,1);
  tossAnim.t=0;tossAnim.x0=GS.x;tossFruit.visible=true;
  sfx.honk();banner(t().tossed,1100);hud();
 }
@@ -1735,7 +2101,8 @@ function spawnRow(){
 }
 function deposit(i){
  GS.deposited[i]=true;
- const n=GS.carried;GS.saved+=n;GS.score+=n*50+150;GS.carried=0;
+ const n=GS.carried;GS.saved+=n;GS.score+=n*50+150;GS.kinds=[];syncBasket();
+ wallet+=n;saveMeta();missionProgress('deposit',n);
  GS.goose=clamp(GS.goose+.30,0,1);sfx.deposit();
  burst(GS.x,2.2,-3,[0xffd166,0xff7a59,0x37c978,0xffffff],70,3.2,6);
  banner(t().deposit(n),1700);hud();
@@ -1757,6 +2124,7 @@ function animateCat(dt){
  cat.head.rotation.x=slide?-.7:(air?-.25:Math.sin(ph*2)*.05);
  cat.legs.forEach((L,i)=>{
   const p=ph+i*Math.PI;
+  if(GS.ride>0){L.hip.rotation.x=-.55+Math.sin(ph*1.4+i*Math.PI)*.35;L.knee.rotation.x=.9;return;}
   if(slide){L.hip.rotation.x=-1.25;L.knee.rotation.x=.25;}
   else if(air){L.hip.rotation.x=i? .75:-.95;L.knee.rotation.x=i?1.5:.5;}
   else{L.hip.rotation.x=Math.sin(p)*1.05;L.knee.rotation.x=Math.max(0,-Math.cos(p))*1.5+.15;}
@@ -1774,10 +2142,11 @@ function animateCat(dt){
 }
 function animateGoose(dt){
  const gap=GS.mode==='menu'?.62:GS.goose;
- const gz=lerp(1.95,5.3,gap),gx=(GS.mode==='menu'?1.55:GS.x*.82-1.18);
+ let gz=lerp(1.95,5.3,gap),gx=(GS.mode==='menu'?1.55:GS.x*.82-1.18);
+ if(GS.reverse>0&&GS.mode==='play'){gz=-7.6+Math.sin(GS.time*2.1)*.5;gx=Math.sin(GS.time*1.35)*2.3;}
  GS.gooseX=lerp(GS.gooseX,gx,dt*3.2);
  goose.root.position.set(GS.gooseX,Math.abs(Math.sin(GS.runPhase*1.06))*.16,gz);
- goose.root.rotation.y=GS.mode==='menu'?-.35:(GS.x-GS.gooseX)*.10;
+ goose.root.rotation.y=GS.reverse>0?Math.cos(GS.time*1.35)*.4:(GS.mode==='menu'?-.35:(GS.x-GS.gooseX)*.10);
  const flap=Math.sin(GS.time*(GS.mode==='play'?13:6));
  goose.wings.forEach(W=>{W.w.rotation.z=W.s*(.25+flap*.75);});
  goose.legs.forEach((L,i)=>{L.hip.rotation.x=Math.sin(GS.runPhase*1.06+i*Math.PI)*1.0;});
@@ -1790,7 +2159,8 @@ function update(dt){
  GS.time+=dt;
  const playing=GS.mode==='play';
  if(playing){
-  const target=(stageDef().speed+clamp(GS.distance/STAGE,0,1)*(8+curStage*.7))*(GS.boost>0?1.42:1);
+  const target=(stageDef().speed+clamp(GS.distance/STAGE,0,1)*(8+curStage*.7))
+   *(GS.boost>0?1.42:1)*basketMul()*(GS.ride>0?1.5:1)*(GS.reverse>0?1.16:1);
   GS.speed=lerp(GS.speed,target,dt*.8);
   const move=GS.speed*dt;GS.distance+=move;GS.score+=move*1.4;
   GS.goose=clamp(GS.goose+dt*(GS.season===2?.009:.017),0,1); /* desert heat slows recovery */
@@ -1800,7 +2170,8 @@ function update(dt){
   if(GS.y<=0){if(GS.vy<-4)burst(GS.x,.12,.3,[0xfff2d0,0xd9c9a0],12,1.4,1.8);GS.y=0;GS.vy=0;}
   if(GS.sliding>0){GS.slideT-=dt;if(GS.slideT<=0)GS.sliding=0;
    if(Math.random()<dt*22)burst(GS.x,.1,.7,[0xfff2d0],2,.7,1);}
-  GS.x=lerp(GS.x,LANES[GS.lane],Math.min(1,dt*(GS.season===1?15:GS.season===3?7.5:12))); /* sea quick, snow slippery */
+  GS.x=lerp(GS.x,LANES[GS.lane]+GS.windOff,Math.min(1,dt*
+   (GS.season===1?15:GS.season===3?7.5:12)*(GS.weather===1?.62:1)));
   /* world scroll */
   trackTex.offset.y=(GS.distance/10)%1;waterTex.offset.y=(GS.distance/10)%1;
   updateScenery(move,dt);updateAnimals(move,dt);
@@ -1816,17 +2187,23 @@ function update(dt){
     if(o.type==='crate')crash=GS.y<.72;
     else if(o.type==='branch')crash=GS.sliding<=0;
     else crash=GS.y<1.45;
-    if(crash){o.hit=true;stumble(o);if(GS.mode!=='play')return;}
+    if(crash){o.hit=true;
+     if(GS.ride>0){GS.score+=30;GS.shake=Math.max(GS.shake,.18);sfx.stumble();
+      burst(GS.x,1,-.6,[0xd9a05a,0xfff2d0,0xffd166],26,2.4,4);}
+     else{stumble(o);if(GS.mode!=='play')return;}}
    }}
   /* pickups */
   for(const p of pickups){if(!p.active)continue;p.z+=move;
    p.g.position.z=p.z;p.g.position.y=p.y+Math.sin(GS.time*4+p.z)*.07;
    p.f.rotation.y+=dt*3.2;
    if(p.z>14){p.active=false;p.g.visible=false;continue;}
-   if(Math.abs(p.z)<.75+move*.55&&Math.abs(GS.x-LANES[p.lane])<.95&&Math.abs((GS.y+1.0)-p.y)<1.05){
-    p.active=false;p.g.visible=false;GS.carried++;GS.score+=25;sfx.collect();
+   if(Math.abs(p.z)<(.75+move*.55)*(owned.magnet?1.7:1)&&Math.abs(GS.x-LANES[p.lane])<(owned.magnet?1.55:.95)&&Math.abs((GS.y+1.0)-p.y)<1.05){
+    p.active=false;p.g.visible=false;GS.kinds.push(p.kind);syncBasket();
+    GS.runFruit++;missionProgress('collect',1);GS.score+=25;sfx.collect();
+    if(GS.reverse>0){GS.reverseGot++;if(GS.reverseGot>=4)endReverse(true);}
+    else if(GS.carried>=12&&GS.distance>=GS.nextReverseAt&&GS.ride<=0)startReverse();
     if(p.kind===GS.streakKind)GS.streak++;else{GS.streakKind=p.kind;GS.streak=1;}
-    if(GS.streak>=3){GS.streak=0;GS.streakKind='';GS.jam++;
+     if(GS.streak>=3){GS.streak=0;GS.streakKind='';GS.jam++;missionProgress('jam',1);
      const pts=(curStage===1||curStage===5)?600:300;GS.score+=pts;
      GS.goose=clamp(GS.goose+.13,0,1);sfx.deposit();
      burst(GS.x,GS.y+1.7,-.7,[0xff5a7a,0xffd166,0xffffff],34,2.2,4);
@@ -1841,7 +2218,9 @@ function update(dt){
     if(sp.type==='ring'){sp.active=false;sp.g.visible=false;GS.shield=true;sfx.deposit();
      burst(GS.x,1.5,-.6,[0xffc7d9,0xffffff],30,2,3.4);banner(t().shieldOn,1300);hud();}
     else if(sp.type==='golden'&&Math.abs((GS.y+1.0)-.95)<1.25){
-     sp.active=false;sp.g.visible=false;GS.carried+=3;GS.score+=200;sfx.deposit();
+     sp.active=false;sp.g.visible=false;GS.kinds.push('golden','golden','golden');
+     syncBasket();GS.score+=200;sfx.deposit();
+     if(GS.reverse<=0&&GS.carried>=12&&GS.distance>=GS.nextReverseAt&&GS.ride<=0)startReverse();
      burst(GS.x,1.5,-.6,[0xffd166,0xfff3b0,0xffffff],40,2.4,4.2);banner(t().golden,1300);hud();}
     else if(sp.type==='leaf'&&GS.sliding>0){
      sp.active=false;sp.g.visible=false;GS.boost=1.6;GS.invuln=Math.max(GS.invuln,1.2);
@@ -1858,6 +2237,26 @@ function update(dt){
    if(u>=1){tossFruit.visible=false;
     burst(GS.gooseX,1.1,gz,[0xffd166,0xff7a59,0xffffff],20,1.6,2.8);}}
   GS.boost=Math.max(0,GS.boost-dt);
+  if(GS.ride>0){GS.ride-=dt;GS.invuln=Math.max(GS.invuln,.3);
+   GS.y=GS.rideAnimal&&GS.rideAnimal.kind==='deer'?1.12:.82;GS.vy=0;GS.sliding=0;
+   if(GS.ride<=0)dismount(true);}
+  if(GS.reverse>0){GS.reverse-=dt;GS.reverseDrop-=dt;
+   if(GS.reverseDrop<=0){GS.reverseDrop=.78;
+    const p=pickups.find(p=>!p.active);
+    if(p){p.active=true;p.lane=Math.floor(Math.random()*3);p.z=-17;p.y=.85;
+     p.g.visible=true;p.g.position.set(LANES[p.lane],p.y,p.z);}}
+   if(GS.reverse<=0)endReverse(false);}
+  updateWeather(dt);updateBoss(dt);
+  /* ghost: record + replay synced by distance */
+  {const gi=Math.floor(GS.distance/2);
+   if(!GS.ghostRec[gi])GS.ghostRec[gi]=[+GS.x.toFixed(2),+GS.y.toFixed(2),GS.sliding>0?1:0];
+   if(ghostData&&ghostData.rec&&ghostData.rec[gi]){
+    const r=ghostData.rec[gi];ghostCat.root.visible=true;
+    ghostCat.root.position.set(r[0],r[1],0);
+    ghostCat.body.rotation.x=r[2]?.58:.14;
+    ghostCat.body.position.y=r[2]?.55:.92+Math.abs(Math.sin(GS.distance*1.4))*.13;
+    ghostCat.legs.forEach((L,i)=>{L.hip.rotation.x=Math.sin(GS.distance*2.6+i*Math.PI)*1.0;});
+   }else ghostCat.root.visible=false;}
   /* season changes the orchard and its rules */
   const sIdx=updateSeason(GS.distance);
   if(sIdx!==GS.season){GS.season=sIdx;banner(t().seasonB[sIdx],2100);sfx.deposit();hud();}
@@ -1908,6 +2307,44 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 
+/* ---------- shop & daily missions UI ---------- */
+function buyItem(id){
+ const it=SHOP.find(i=>i.id===id);if(!it)return false;
+ if(!owned[id]){
+  if(wallet<it.price){banner(t2().notEnough,1300);sfx.stumble();return false;}
+  wallet-=it.price;owned[id]=true;}
+ if(it.type==='hat')equipped.hat=equipped.hat===id?'':id;
+ if(it.type==='scarf')equipped.scarf=equipped.scarf===id?'':id;
+ saveMeta();applyOutfit();renderShop();applyLang();sfx.deposit();return true;}
+function renderShop(){
+ const el=$('shopList');if(!el)return;
+ $('shopWallet').textContent='🍎 '+t2().wallet+': '+wallet;
+ el.innerHTML=SHOP.map(it=>{
+  const isEq=equipped[it.type]===it.id;
+  const label=isEq?t2().equipped:owned[it.id]?(it.type==='gear'?t2().owned+' ✓':t2().equip)
+   :'🍎 '+it.price+' · '+t2().buy;
+  return '<button class="shopItem'+(isEq?' eq':'')+'" data-shop="'+it.id+'">'
+   +'<span class="shopIcon">'+it.icon+'</span><span>'+(lang==='ar'?it.ar:it.en)
+   +'</span><b>'+label+'</b></button>';}).join('');
+ el.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>buyItem(b.dataset.shop));}
+function claimMission(id){
+ const m=dailyMissions().find(m=>m.id===id);if(!m)return false;
+ if(missionState.claimed[id]||(missionState.prog[id]||0)<m.goal)return false;
+ missionState.claimed[id]=true;wallet+=m.reward;saveMissions();saveMeta();
+ renderMissions();applyLang();sfx.deposit();return true;}
+function renderMissions(){
+ const el=$('missionList');if(!el)return;
+ el.innerHTML=dailyMissions().map(m=>{
+  const prog=Math.min(missionState.prog[m.id]||0,m.goal),done=prog>=m.goal;
+  const claimed=!!missionState.claimed[m.id];
+  return '<div class="missionRow"><span class="shopIcon">'+m.icon+'</span>'
+   +'<span class="missionTxt">'+(lang==='ar'?m.ar:m.en)
+   +'<small>'+prog+'/'+m.goal+' · 🍎 +'+m.reward+'</small></span>'
+   +(claimed?'<b>'+t2().claimed+'</b>'
+     :done?'<button class="btn alt claimBtn" data-claim="'+m.id+'">'+t2().claim+'</button>'
+     :'<b>'+Math.floor(prog/m.goal*100)+'%</b>')+'</div>';}).join('');
+ el.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claimMission(b.dataset.claim));}
+
 /* ---------- input ---------- */
 $('playBtn').onclick=start;$('againBtn').onclick=start;$('endMenuBtn').onclick=toMenu;
 const pickStage=d=>{const n=clamp(curStage+d,0,5);
@@ -1919,6 +2356,10 @@ $('nextBtn').onclick=()=>{if(curStage<5){curStage++;
  try{localStorage.setItem('catOrchardStage',curStage);}catch(e){}start();}};
 $('menuBtn').onclick=()=>{if(GS.mode==='play'||GS.mode==='end')toMenu();};
 $('howBtn').onclick=()=>$('howScreen').classList.remove('hidden');
+$('shopBtn').onclick=()=>{renderShop();$('shopScreen').classList.remove('hidden');};
+$('shopClose').onclick=()=>$('shopScreen').classList.add('hidden');
+$('missionBtn').onclick=()=>{renderMissions();$('missionScreen').classList.remove('hidden');};
+$('missionClose').onclick=()=>$('missionScreen').classList.add('hidden');
 $('howClose').onclick=()=>$('howScreen').classList.add('hidden');
 $('langBtn').onclick=()=>{lang=lang==='en'?'ar':'en';applyLang();};
 $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)audio();};
@@ -1951,9 +2392,19 @@ canvas.addEventListener('touchend',e=>{
 reset();applyLang();hud();['topbar','progressWrap','gooseWrap'].forEach(i=>$(i).style.display='none');
 requestAnimationFrame(loop);
 /* test hooks (not shown in UI) */
-window.__game={G:GS,start,toMenu,move,jump,slide,toss,obstacles,pickups,specials,LANES,animals,pickStage,get stage(){return curStage;},
+window.__game={G:GS,start,toMenu,move,jump,slide,toss,obstacles,pickups,specials,LANES,animals,pickStage,
+ startReverse,setWeather,spawnBoss,buyItem,claimMission,dailyMissions,missionProgress,
+ get wallet(){return wallet;},set wallet(v){wallet=v;saveMeta();},
+ get owned(){return owned;},get equipped(){return equipped;},
+ get missions(){return missionState;},get ghost(){return ghostData;},
+ mountTest:()=>{const a=animals.find(a=>a.kind==='deer'||a.kind==='sheep');
+  if(a){a.x=GS.x;a.z=0;a.state='cross';mountAnimal(a);}return !!a;},
+ get stage(){return curStage;},
  state:()=>({mode:GS.mode,distance:Math.floor(GS.distance),carried:GS.carried,saved:GS.saved,
-  score:Math.floor(GS.score),goose:+GS.goose.toFixed(2),stumbles:GS.stumbles,lane:GS.lane,y:+GS.y.toFixed(2),jam:GS.jam,shield:GS.shield,season:GS.season,streak:GS.streak,stage:curStage+1,speed:+GS.speed.toFixed(1)})};
+  score:Math.floor(GS.score),goose:+GS.goose.toFixed(2),stumbles:GS.stumbles,lane:GS.lane,y:+GS.y.toFixed(2),jam:GS.jam,shield:GS.shield,season:GS.season,streak:GS.streak,stage:curStage+1,speed:+GS.speed.toFixed(1),
+  weight:+GS.weight.toFixed(1),kinds:GS.kinds.slice(),ride:+GS.ride.toFixed(1),
+  reverse:+GS.reverse.toFixed(1),reverseGot:GS.reverseGot,weather:GS.weather,
+  boss:GS.boss?GS.boss.type:null,wallet,ghost:!!ghostData})};
 
 })();
 </script>
