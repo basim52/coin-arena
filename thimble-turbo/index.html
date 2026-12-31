@@ -576,7 +576,7 @@ const STR={
   diffs:[['🌸 Gentle','relaxed rivals'],['🎪 Festival','real competition'],['👑 Champion','fast & clever']],
   cars:[['🧵 Classic Thimble','balanced · 3 sugar'],['🪶 Feather Spool','quick · thirsty'],['🧊 Sugar Cart','carries 4 sugar'],['🪡 Needle Rocket','fastest · 2 sugar']],
   locked:'🔒 Locked',best:'Best',go:'GO!',draft:'💨 Drafting! +Steam',gate:'♨️ Steam gate! +Pressure',sugarGot:'🧊 Sugar loaded!',
-  banked:'★ Sugar banked',jam:'🍓 Jam! Slippery & slow',button:'🔘 Button bounce!',lowSteam:'💨 Steam low — draft or find a gate!',
+  banked:'★ Sugar banked',passed:'passed! +100',passedYou:'passed you!',bump:'💥 Bump!',battle:'⚔️ Wheel to wheel!',jam:'🍓 Jam! Slippery & slow',button:'🔘 Button bounce!',lowSteam:'💨 Steam low — draft or find a gate!',
   lapMsg:'Lap',finalLap:'🏁 Final lap!',win:'🏆 You win!',finishPos:'You finished',timeUp:'⏰ Time up!',
   howList:['🏎️ Your thimble accelerates by itself. Steer with ◀ ▶ (or arrow keys), hold 💨 BOOST to burn steam, 🛑 BRAKE for tight turns.',
    '💨 STEAM LAW: pressure always drains. Refill it by drafting right behind a rival, driving through ♨️ steam gates, or grabbing sugar. Empty tank = slow car (you never die).',
@@ -593,7 +593,7 @@ const STR={
   diffs:[['🌸 هادئة','منافسون ألطف'],['🎪 المهرجان','منافسة حقيقية'],['👑 البطل','سريعون وأذكياء']],
   cars:[['🧵 الكشتبان الكلاسيكي','متوازنة · ٣ سكر'],['🪶 بكرة الريشة','سريعة · تعطش'],['🧊 عربة السكر','تحمل ٤ سكر'],['🪡 صاروخ الإبرة','الأسرع · ٢ سكر']],
   locked:'🔒 مقفلة',best:'الأفضل',go:'انطلق!',draft:'💨 خلف المنافس! +بخار',gate:'♨️ بوابة بخار! +ضغط',sugarGot:'🧊 حمّلت سكر!',
-  banked:'★ سلّمت السكر',jam:'🍓 مربى! زلق وبطيء',button:'🔘 صدمة زر!',lowSteam:'💨 البخار قليل — اقترب من منافس أو بوابة!',
+  banked:'★ سلّمت السكر',passed:'تجاوزته! +١٠٠',passedYou:'تجاوزك!',bump:'💥 صدام!',battle:'⚔️ جنباً إلى جنب!',jam:'🍓 مربى! زلق وبطيء',button:'🔘 صدمة زر!',lowSteam:'💨 البخار قليل — اقترب من منافس أو بوابة!',
   lapMsg:'لفة',finalLap:'🏁 اللفة الأخيرة!',win:'🏆 فزت!',finishPos:'أنهيت في المركز',timeUp:'⏰ انتهى الوقت!',
   howList:['🏎️ الكشتبان يتسارع وحده. وجّه بـ ◀ ▶ (أو الأسهم)، واضغط 💨 دفع لحرق البخار، و🛑 فرامل للمنعطفات.',
    '💨 قانون البخار: الضغط ينقص دائماً. اشحنه بالاقتراب خلف منافس، أو عبور ♨️ بوابات البخار، أو أخذ السكر. الخزان الفارغ = سيارة بطيئة (لا تموت أبداً).',
@@ -608,14 +608,14 @@ const t=k=>STR[lang][k];
 
 /* ---------- stages ---------- */
 const STAGES=[
- {laps:2,time:62,rivals:3,puddles:3,barriers:2,gates:3,rival:[20.6,21.6,22.6,23.4,24.2],sky:0xf3d9e2,fog:0xf6e3d8,edge:0xe8a2b8,accent:0x7a2e5a,sun:0xffe3c2,amb:1.0,skyTop:'#8f7fc4',skyMid:'#e79ab4',skyLow:'#ffcf9e',hill:'#a5c69a',hill2:'#84ad78',pud:[0xd6336c,0xe08a2e],bar:[0xd98cb0,0x8f7fc4]},
- {laps:2,time:60,rivals:4,puddles:4,barriers:3,gates:3,rival:[21.4,22.4,23.4,24.2,25.0],sky:0xe9d5f0,fog:0xf2e2ea,edge:0xc9a0dc,accent:0x8e2a63,sun:0xffe0ec,amb:0.95,skyTop:'#7d5ba6',skyMid:'#d98cb0',skyLow:'#ffc4a3',hill:'#9d8ae0',hill2:'#7a68b8',pud:[0xc2568a,0xe08a2e],bar:[0xf0b429,0xa8c69a,0xc2568a]},
- {laps:2,time:58,rivals:5,puddles:4,barriers:3,gates:3,rival:[22.2,23.2,24.0,24.8,25.5],sky:0xf0c8d8,fog:0xf6dcc8,edge:0xd98cb0,accent:0x6d2350,sun:0xffd9a8,amb:0.9,skyTop:'#463a75',skyMid:'#a85a8e',skyLow:'#ff9e7a',hill:'#6d5aa8',hill2:'#4c3d80',pud:[0x7d5ba6,0xe08a2e],bar:[0xa4133c,0xf0b429,0x8f7fc4]},
- {laps:3,time:88,rivals:5,puddles:5,barriers:3,gates:4,rival:[22.6,23.5,24.3,25.0,25.7],sky:0xf6e0e6,fog:0xf6e8d8,edge:0xa8c69a,accent:0x7a2e5a,sun:0xffe8c2,amb:1.02,skyTop:'#7fae9e',skyMid:'#e79ab4',skyLow:'#ffe3a8',hill:'#8fbf7d',hill2:'#6d9e63',pud:[0xd6336c,0xc2568a],bar:[0xa8c69a,0xf0b429,0xd98cb0]},
- {laps:3,time:86,rivals:5,puddles:6,barriers:4,gates:4,rival:[23.0,23.9,24.7,25.4,26.0],sky:0xfbeecd,fog:0xf6e3c8,edge:0xf0b429,accent:0x8e2a63,sun:0xffe0a8,amb:1.0,skyTop:'#c98a6b',skyMid:'#e8a2b8',skyLow:'#ffe9a8',hill:'#d9b86c',hill2:'#b8934a',pud:[0xe08a2e,0xd98a1f],bar:[0xf0b429,0xc2568a,0xa8c69a]},
- {laps:3,time:84,rivals:5,puddles:6,barriers:5,gates:4,rival:[23.4,24.3,25.1,25.7,26.3],sky:0xe6d5f2,fog:0xf2dcc8,edge:0xf0b429,accent:0x6d2350,sun:0xffd98a,amb:0.95,skyTop:'#3d2c63',skyMid:'#8e2a63',skyLow:'#ffb37a',hill:'#5d4a8e',hill2:'#42336e',pud:[0xa4133c,0xe08a2e],bar:[0xf0b429,0xa4133c,0x8f7fc4]}
+ {laps:2,time:62,rivals:3,puddles:3,barriers:2,gates:3,rival:[23.4,24.3,25.2,26.0,26.8],sky:0xf3d9e2,fog:0xf6e3d8,edge:0xe8a2b8,accent:0x7a2e5a,sun:0xffe3c2,amb:1.0,skyTop:'#8f7fc4',skyMid:'#e79ab4',skyLow:'#ffcf9e',hill:'#a5c69a',hill2:'#84ad78',pud:[0xd6336c,0xe08a2e],bar:[0xd98cb0,0x8f7fc4]},
+ {laps:2,time:60,rivals:4,puddles:4,barriers:3,gates:3,rival:[24.1,25.0,25.9,26.6,27.3],sky:0xe9d5f0,fog:0xf2e2ea,edge:0xc9a0dc,accent:0x8e2a63,sun:0xffe0ec,amb:0.95,skyTop:'#7d5ba6',skyMid:'#d98cb0',skyLow:'#ffc4a3',hill:'#9d8ae0',hill2:'#7a68b8',pud:[0xc2568a,0xe08a2e],bar:[0xf0b429,0xa8c69a,0xc2568a]},
+ {laps:2,time:58,rivals:5,puddles:4,barriers:3,gates:3,rival:[24.8,25.7,26.5,27.2,27.8],sky:0xf0c8d8,fog:0xf6dcc8,edge:0xd98cb0,accent:0x6d2350,sun:0xffd9a8,amb:0.9,skyTop:'#463a75',skyMid:'#a85a8e',skyLow:'#ff9e7a',hill:'#6d5aa8',hill2:'#4c3d80',pud:[0x7d5ba6,0xe08a2e],bar:[0xa4133c,0xf0b429,0x8f7fc4]},
+ {laps:3,time:88,rivals:5,puddles:5,barriers:3,gates:4,rival:[25.1,26.0,26.8,27.4,28.0],sky:0xf6e0e6,fog:0xf6e8d8,edge:0xa8c69a,accent:0x7a2e5a,sun:0xffe8c2,amb:1.02,skyTop:'#7fae9e',skyMid:'#e79ab4',skyLow:'#ffe3a8',hill:'#8fbf7d',hill2:'#6d9e63',pud:[0xd6336c,0xc2568a],bar:[0xa8c69a,0xf0b429,0xd98cb0]},
+ {laps:3,time:86,rivals:5,puddles:6,barriers:4,gates:4,rival:[25.5,26.4,27.1,27.7,28.3],sky:0xfbeecd,fog:0xf6e3c8,edge:0xf0b429,accent:0x8e2a63,sun:0xffe0a8,amb:1.0,skyTop:'#c98a6b',skyMid:'#e8a2b8',skyLow:'#ffe9a8',hill:'#d9b86c',hill2:'#b8934a',pud:[0xe08a2e,0xd98a1f],bar:[0xf0b429,0xc2568a,0xa8c69a]},
+ {laps:3,time:84,rivals:5,puddles:6,barriers:5,gates:4,rival:[25.9,26.7,27.4,28.0,28.6],sky:0xe6d5f2,fog:0xf2dcc8,edge:0xf0b429,accent:0x6d2350,sun:0xffd98a,amb:0.95,skyTop:'#3d2c63',skyMid:'#8e2a63',skyLow:'#ffb37a',hill:'#5d4a8e',hill2:'#42336e',pud:[0xa4133c,0xe08a2e],bar:[0xf0b429,0xa4133c,0x8f7fc4]}
 ];
-const DIFFS=[{speed:.93,time:1.14,skill:.7,aggro:.45},{speed:1,time:1,skill:1,aggro:1},{speed:1.055,time:.92,skill:1.3,aggro:1.55}];
+const DIFFS=[{speed:.93,time:1.14,skill:.7,aggro:.45,pace:.55},{speed:1,time:1,skill:1,aggro:1,pace:1},{speed:1.05,time:.92,skill:1.3,aggro:1.55,pace:.8}];
 let diffIdx=clamp(parseInt(localStorage.getItem('thimbleDiff')||'1'),0,2);
 /* selectable carts: real trade-offs, same Golden Stitch identity */
 const CARS=[
@@ -1153,11 +1153,11 @@ const camPos=new THREE.Vector3(0,26,60),camLook=new THREE.Vector3();
 function newRacerState(s,lat){return{s,lat,total:s,speed:0,lap:1,finished:false};}
 function resetRace(){
  const st=STAGES[stageIdx];
- P=newRacerState(-26,-2.4);P.steam=82;P.sugar=0;P.banked=0;P.score=0;P.steerVis=0;P.drafting=false;
+ P=newRacerState(-18.5,0);P.prevPos=99;P.passCool=0;P.steam=82;P.sugar=0;P.banked=0;P.score=0;P.steerVis=0;P.drafting=false;
  rivals=RIVAL_DEFS.slice(0,st.rivals).map((d,i)=>{
-  const r=newRacerState(-5-i*4.2,[2.4,-2.4,2.4,-2.4,0][i]);
+  const r=newRacerState(-3-i*3.2,[2.6,-2.6,0,2.6,-2.6][i]);
   r.base=st.rival[i];r.wob=Math.random()*TAU;r.def=d;r.steam=70+((i*13)%25);r.sugar=0;
-  r.steerVis=0;r.burstT=2+i*1.7;r.mistakeT=4+Math.random()*6;r.mistake=0;r.boosting=false;r.drafting=false;
+  r.steerVis=0;r.bumpCool=0;r.wobble=0;r.wasAhead=true;r.burstT=2+i*1.7;r.mistakeT=4+Math.random()*6;r.mistake=0;r.boosting=false;r.drafting=false;
   return r;});
  raceTime=0;timeLeft=Math.round(st.time*DIFFS[diffIdx].time);lowSteamWarned=false;shake=0;
  pickups.forEach(p=>{p.taken=false;p.grp.visible=true;});
@@ -1192,7 +1192,8 @@ function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+Strin
 function banner(msg){const b=$('banner');b.textContent=msg;b.style.opacity=1;bannerT=2.1;}
 function updateHUD(){
  if(!P)return;const st=STAGES[stageIdx];
- $('posV').textContent=positionOf()+'/'+(rivals.length+1);
+ let near=null;rivals.forEach(r=>{const g=r.total-P.total;if(!near||Math.abs(g)<Math.abs(near))near=g;});
+ $('posV').textContent=positionOf()+'/'+(rivals.length+1)+(near!==null&&Math.abs(near)<120?' · '+(near>=0?'+':'')+Math.round(near)+'m':'');
  $('lapV').textContent=Math.min(P.lap,st.laps)+'/'+st.laps;
  $('timeV').textContent=fmtTime(timeLeft);
  $('timeV').parentElement.style.color=timeLeft<12?'#a4133c':'';
@@ -1282,18 +1283,26 @@ function updateRace(dt){
    b.cool=5;P.speed*=.55;shake=.55;P.lat+=P.lat<b.lat?-1.6:1.6;
    if(P.sugar>0)P.sugar--;
    banner(t('button'));beep(180,.28,'square',.1,90);}});
- /* rival bump: gentle */
- rivals.forEach(r=>{const ds=wrapDist(r.s-P.s,TRACK_LEN);
-  if(Math.abs(ds)<2.2&&Math.abs(r.lat-P.lat)<1.9&&P.speed>r.speed+2){
-   P.speed=r.speed+1;P.lat+=P.lat<r.lat?-.9:.9;shake=Math.max(shake,.25);beep(220,.15,'square',.07,140);
-   if(r.def.trait!=='blocker'){r.lat+=r.lat<P.lat?-.8:.8;r.speed*=.96;}}});
+ /* wheel-to-wheel contact: real bumps both ways, never death */
+ rivals.forEach(r=>{r.bumpCool=Math.max(0,(r.bumpCool||0)-dt);
+  const ds=wrapDist(r.s-P.s,TRACK_LEN),dlat=P.lat-r.lat;
+  if(Math.abs(ds)<2.7&&Math.abs(dlat)<2.05){
+   const side=dlat>=0?1:-1,press=(2.05-Math.abs(dlat));
+   P.lat=clamp(P.lat+side*press*dt*9,-HALF_W-2.4,HALF_W+2.4);
+   r.lat=clamp(r.lat-side*press*dt*(r.def.trait==='blocker'?4.5:8),-HALF_W-.6,HALF_W+.6);
+   if(r.bumpCool<=0){r.bumpCool=.85;r.wobble=1;
+    if(ds>1.1){const rel=Math.max(0,P.speed-r.speed);P.speed-=1.4+rel*.5;r.speed+=1.5;shake=Math.max(shake,.55);}
+    else if(ds<-1.1){P.speed+=1.1;r.speed-=1.8;shake=Math.max(shake,.4);}
+    else{P.speed*=.95;r.speed*=.94;shake=Math.max(shake,.45);P.score+=25;}
+    beep(165,.2,'square',.11,85);
+    if(raceTime>3&&(!P.bumpWarn||raceTime-P.bumpWarn>5)){P.bumpWarn=raceTime;banner(t('bump'));}}}});
  /* rivals: personalities + real decisions (dodge, draft, gates, sugar, block) */
  const diff=DIFFS[diffIdx];
  rivals.forEach((r,ri)=>{
   const skill=(0.72+ri*0.11+stageIdx*0.045)*diff.skill;
   const trait=r.def.trait;
   /* desired line: racing line, then decisions override */
-  let wantLat=Math.sin(r.total*.011+r.wob)*(trait==='steady'?1.9:2.9);
+  let wantLat=[-3.1,3.1,-1.3,1.5,0][ri]+Math.sin(r.total*.011+r.wob)*1.25;
   /* dodge puddles & barriers ahead (better rivals react earlier) */
   const look=16+22*skill;
   const dodge=(sPos,lat,rad)=>{const ds=wrapDist(sPos-r.s,TRACK_LEN);
@@ -1309,8 +1318,13 @@ function updateRace(dt){
    if(best&&(trait==='hunter'||bd<34))wantLat=best.lat;}
   /* Zaid blocks the player when just ahead (not forever: phases) */
   const pGap=r.total-P.total;
-  if(trait==='blocker'&&pGap>3&&pGap<26&&Math.sin(raceTime*.45+r.wob)>-0.25)
-   wantLat=clamp(P.lat,-4.2,4.2)*Math.min(1,diff.aggro);
+  /* battle for position: defend the line, attack from behind, hold alongside */
+  if(pGap>2&&pGap<24&&Math.sin(raceTime*.5+r.wob)>-0.85)
+   wantLat=lerp(wantLat,clamp(P.lat,-4.3,4.3),(trait==='blocker'?.85:.5)*Math.min(1.2,diff.aggro));
+  else if(pGap<-3&&pGap>-26)
+   wantLat=clamp(P.lat+(r.lat<P.lat?-3.5:3.5),-4.4,4.4);
+  else if(Math.abs(pGap)<=3)
+   wantLat=clamp(P.lat+(r.lat<P.lat?-2.7:2.7),-4.4,4.4);
   /* drafting anyone just ahead */
   r.drafting=false;
   const all=[P].concat(rivals);
@@ -1325,6 +1339,10 @@ function updateRace(dt){
   if(trait==='hunter')r.boosting=pGap<-34&&r.steam>30;
   if(trait==='steady')r.boosting=r.steam>72;
   if(trait==='blocker')r.boosting=pGap>0&&pGap<14&&r.steam>40;
+  if(pGap<-13&&r.steam>32)r.boosting=true;            /* chase the player down */
+  if(pGap>0&&pGap<20&&r.steam>44)r.boosting=true;     /* defend the lead */
+  if(Math.abs(pGap)<7&&r.steam>46)r.boosting=true;    /* wheel to wheel */
+  if(pGap<-20)r.steam=clamp(r.steam+dt*4.2,0,100);    /* comeback steam */
   if(r.steam<=2)r.boosting=false;
   if(r.boosting)r.steam-=dt*15;
   /* mistakes: rarer for skilled / steady rivals */
@@ -1333,11 +1351,22 @@ function updateRace(dt){
    r.mistake=Math.random()<clamp(1.15-skill,.08,.6)?1.1:0;}
   r.mistake=Math.max(0,r.mistake-dt);
   /* target speed: base x difficulty, gentle rubber-band, traits, cargo, jam */
-  let target=r.base*diff.speed-clamp(pGap*.010,-2.4,2.2);
-  if(pGap<-110)target+=2.2; if(pGap>90)target-=1.8;
+  /* pack racing: rivals live around the player, lead swaps all race.
+     Pacing fades on the final stretch so skill decides the finish,
+     and only while the player is actually racing (no waiting for a stopped car). */
+  const finalStretch=P.total>(st.laps-.38)*TRACK_LEN;
+  /* each rival has a slowly rotating slot around the player: some ahead,
+     some behind, slots swap -> constant overtaking, never a lonely field */
+  const slot=8+Math.sin(raceTime*.055+ri*2.4+r.wob)*23;
+  let pace=clamp(-(pGap-slot)*.10,-5.2,7.6)*diff.pace*clamp(P.speed/21,0,1);
+  if(finalStretch)pace*=.3;
+  let target=r.base*diff.speed+pace+Math.sin(raceTime*.16+ri*2.1+r.wob)*1.7;
+  if(!finalStretch&&pGap<-30)target=Math.max(target,P.speed+2.2);  /* hard chase */
+  if(!finalStretch&&pGap>46)target=Math.min(target,Math.max(19,P.speed-2.4));
   if(trait==='champion'&&r.lap>=st.laps)target+=1.5;
   if(trait==='hunter'&&pGap<-34)target+=1.4;
-  if(r.boosting)target+=5.2;
+  if(r.boosting)target+=6.8;
+  r.wobble=Math.max(0,(r.wobble||0)-dt*.9);target-=r.wobble*2.0;
   if(r.drafting)target+=1.1;
   target-=r.sugar*.75;
   if(r.steam<=0.5)target=Math.min(target,18.5);
@@ -1348,11 +1377,12 @@ function updateRace(dt){
   barriers.forEach(b=>{const ds=wrapDist(b.s-r.s,TRACK_LEN);
    if(Math.abs(ds)<1.8&&Math.abs(b.lat-r.lat)<2.3&&r.mistake>0){target*=.6;if(r.sugar>0)r.sugar--;}});
   if(r.mistake>0){target-=3.2;wantLat+=Math.sin(raceTime*9+r.wob)*2.2;}
-  r.speed=lerp(r.speed,target,dt*(r.speed<target?.55*skill+.25:1.6));
+  if(pGap>0&&pGap<20&&P.speed>r.speed+2)target+=3.2; /* answer a closing player */
+  r.speed=lerp(r.speed,target,dt*(r.speed<target?.95*skill+.45:1.8));
   /* steering toward chosen line, rate by skill */
   const latStep=clamp(wantLat-r.lat,-1,1)*(5.2+4.6*skill)*dt;
   r.lat=clamp(r.lat+latStep,-HALF_W-.6,HALF_W+.6);
-  r.steerVis=lerp(r.steerVis||0,clamp((wantLat-r.lat)*.5,-1,1),dt*6);
+  r.steerVis=lerp(r.steerVis||0,clamp((wantLat-r.lat)*.5,-1,1),dt*6)+Math.sin(raceTime*17+ri)*r.wobble*.35;
   r.s+=r.speed*dt;r.total+=r.speed*dt;
   /* gates refill rival steam; sugar pickups are really taken */
   gates.forEach(g=>{const ds=wrapDist(g.s-r.s,TRACK_LEN);
@@ -1365,10 +1395,21 @@ function updateRace(dt){
  /* rival-rival separation so they race, not overlap */
  for(let i=0;i<rivals.length;i++)for(let j=i+1;j<rivals.length;j++){
   const a=rivals[i],b=rivals[j],ds=wrapDist(b.s-a.s,TRACK_LEN);
-  if(Math.abs(ds)<2.4&&Math.abs(a.lat-b.lat)<1.9){
-   const push=(a.lat<b.lat?-1:1)*dt*2.4;a.lat=clamp(a.lat+push,-5,5);b.lat=clamp(b.lat-push,-5,5);}}
+  if(Math.abs(ds)<2.6&&Math.abs(a.lat-b.lat)<2.0){
+   const push=(a.lat<b.lat?-1:1)*dt*5.5;a.lat=clamp(a.lat+push,-5,5);b.lat=clamp(b.lat-push,-5,5);
+   if(ds>0&&b.speed>a.speed){b.speed-=dt*7;a.speed+=dt*4;a.wobble=Math.max(a.wobble||0,.7);}
+   if(ds<0&&a.speed>b.speed){a.speed-=dt*7;b.speed+=dt*4;b.wobble=Math.max(b.wobble||0,.7);}}}
  if(engineOsc){engineOsc.frequency.value=55+P.speed*4.2+(wantBoost?26:0);
   engineGain.gain.value=soundOn?.028:0;}
+ /* overtake calls: name the rival you just passed / who passed you */
+ P.passCool=Math.max(0,(P.passCool||0)-dt);
+ rivals.forEach(r=>{const ahead=r.total>P.total;
+  if(raceTime>3.5&&ahead!==r.wasAhead&&P.passCool<=0){
+   const nm=r.def.name.split(' · ')[lang==='ar'?1:0];
+   if(!ahead){P.score+=100;banner('🏎️ '+nm+' — '+t('passed'));beep(920,.16,'sine',.11,1380);}
+   else{banner('🏎️ '+nm+' '+t('passedYou'));beep(420,.18,'sine',.09,300);}
+   P.passCool=2.6;}
+  r.wasAhead=ahead;});
  placeRacers(dt);updateHUD();
 }
 function finishRace(completed){
